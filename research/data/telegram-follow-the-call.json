@@ -1,0 +1,1930 @@
+{
+  "summary": {
+    "total_calls_tested": 40,
+    "assessable_calls": 17,
+    "coverage_pct": 42.5,
+    "stopped_early_credit_cap": false,
+    "median_R0": -0.357,
+    "median_R60s_1k": -0.697,
+    "by_delay_and_size": {
+      "d30_s100": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 6,
+        "material_pct_of_assessable": 35.3,
+        "flip_count": 2,
+        "flip_pct_of_assessable": 11.8,
+        "median_Rd_s": -0.347
+      },
+      "d30_s1000": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 13,
+        "material_pct_of_assessable": 76.5,
+        "flip_count": 2,
+        "flip_pct_of_assessable": 11.8,
+        "median_Rd_s": -0.697
+      },
+      "d60_s100": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 7,
+        "material_pct_of_assessable": 41.2,
+        "flip_count": 2,
+        "flip_pct_of_assessable": 11.8,
+        "median_Rd_s": -0.3286
+      },
+      "d60_s1000": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 13,
+        "material_pct_of_assessable": 76.5,
+        "flip_count": 3,
+        "flip_pct_of_assessable": 17.6,
+        "median_Rd_s": -0.697
+      },
+      "d300_s100": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 12,
+        "material_pct_of_assessable": 70.6,
+        "flip_count": 1,
+        "flip_pct_of_assessable": 5.9,
+        "median_Rd_s": -0.4672
+      },
+      "d300_s1000": {
+        "assessable": 17,
+        "with_Pd": 17,
+        "material_count": 12,
+        "material_pct_of_assessable": 70.6,
+        "flip_count": 3,
+        "flip_pct_of_assessable": 17.6,
+        "median_Rd_s": -0.8111
+      }
+    },
+    "kill_criteria": {
+      "K1": {
+        "pass": true,
+        "measured": "40 parsed calls (top channel spacemancallzsolana had 52 in 14d)"
+      },
+      "K2": {
+        "pass": false,
+        "measured": "17/40 (42.5%)"
+      },
+      "K3": {
+        "pass": true,
+        "measured": "13/17 (76.5%) at d=60s, s=$1,000"
+      },
+      "K4": {
+        "pass": true,
+        "measured": "3/17 (17.6%) flipped R0>0 to Rd,s<=0 at d=60s, s=$1,000"
+      },
+      "K5": {
+        "pass": true,
+        "measured": "161 credits (<= 2,000 cap)"
+      }
+    },
+    "verdict_k1_to_k5": "NO-GO",
+    "coingecko": {
+      "requests": 163,
+      "statuses": {
+        "200": 161,
+        "transport_error": 2
+      },
+      "estimated_rest_credits": 161,
+      "median_ms": 1580,
+      "p95_ms": 7382,
+      "cache_hits": 31,
+      "total_cached_cg_responses_on_disk": 222,
+      "latency_note": "measured via WARP"
+    },
+    "jupiter": {
+      "requests": 24,
+      "median_ms": 1197.0,
+      "latency_note": "measured via WARP"
+    }
+  },
+  "calls": [
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29742,
+      "post_url": "https://t.me/spacemancallzsolana/29742",
+      "post_time_utc": "2026-12-06T05:05:12Z",
+      "mint": "35nd15nRQLdUQuo6mG24PeAWyTGwCSy5wWsiFg6Epump",
+      "ticker": "$PATE",
+      "pool": "766u3fht6AqnDzDesT9djaFEJkNYnJvdAbYE8tFT2Cxk",
+      "pool_name": "PATE / PEPE",
+      "reserve_in_usd_current": 2520.8861,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 1,
+      "trade_count_10m": 298,
+      "P0": 5.7231755660640494e-06,
+      "P0_ts": 1796533512,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29743,
+      "post_url": "https://t.me/spacemancallzsolana/29743",
+      "post_time_utc": "2026-12-06T05:07:44Z",
+      "mint": "GocXFZi8bRbybVKwC6AwbDJFYba5e4XrN7Yeorbupump",
+      "ticker": "$PINU",
+      "pool": "GmQMjy9xxGJ5YbpFdppA7v5jdPcd5WHdSB6X8FjnNV2b",
+      "pool_name": "Pinu / SOL",
+      "reserve_in_usd_current": 4359.6046,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 6,
+      "trade_count_10m": 1408,
+      "P0": 4.543230584672299e-05,
+      "P0_ts": 1796533664,
+      "Pd": {
+        "30": {
+          "ts": 1796533694,
+          "price": 5.5132926264452536e-05
+        },
+        "60": {
+          "ts": 1796533724,
+          "price": 5.683915456098614e-05
+        },
+        "300": {
+          "ts": 1796533964,
+          "price": 7.138495292557565e-05
+        }
+      },
+      "PX": 0.00019473913511715724,
+      "PX_candle_ts": 1796537220,
+      "R0": 3.286358164918096,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.04587572001369115,
+          "Rd_s": 2.222308074868762,
+          "material": true,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.4587572001369115,
+          "Rd_s": 0.3105431122538968,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.04587572001369115,
+          "Rd_s": 2.125579098867005,
+          "material": true,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.4587572001369115,
+          "Rd_s": 0.27120252460395955,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.04587572001369115,
+          "Rd_s": 1.4886935721356973,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.4587572001369115,
+          "Rd_s": 0.01217516875875393,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.062089969780069836812457086",
+        "1000": "0.2867334485794276626760147605"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29746,
+      "post_url": "https://t.me/spacemancallzsolana/29746",
+      "post_time_utc": "2026-12-06T05:14:21Z",
+      "mint": "8ptiHdJWCYp7jFYWVKAsi9xqf3qAttJqv3hyhNdmpump",
+      "ticker": "$DONNY",
+      "pool": "53TRponeZuBU4eB7D6ase4Xn18yEKydfpDmiABqL6oY8",
+      "pool_name": "DONNY / SOL",
+      "reserve_in_usd_current": 5050.2225,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 4,
+      "trade_count_10m": 906,
+      "P0": 1.041185436813757e-05,
+      "P0_ts": 1796534061,
+      "Pd": {
+        "30": {
+          "ts": 1796534091,
+          "price": 8.325842478651733e-06
+        },
+        "60": {
+          "ts": 1796534121,
+          "price": 8.264466580763558e-06
+        },
+        "300": {
+          "ts": 1796534361,
+          "price": 1.708847654615715e-05
+        }
+      },
+      "PX": 7.4606781807450566e-06,
+      "PX_candle_ts": 1796537640,
+      "R0": -0.2834438595706566,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.03960221554594872,
+          "Rd_s": -0.17218351598440182,
+          "material": true,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.39602215545948716,
+          "Rd_s": -0.6123151641542216,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.03960221554594872,
+          "Rd_s": -0.16603575321029249,
+          "material": true,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.39602215545948716,
+          "Rd_s": -0.6094360303752735,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.03960221554594872,
+          "Rd_s": -0.5966714979811866,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.39602215545948716,
+          "Rd_s": -0.8111123091695512,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0755621754743447767831183739",
+        "1000": "0.4487369002904212272232948355"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29750,
+      "post_url": "https://t.me/spacemancallzsolana/29750",
+      "post_time_utc": "2026-12-06T05:27:50Z",
+      "mint": "GhDyN6MSJnSndrZnhZV541vEdvhAD87gihWuvH6zpump",
+      "ticker": "$POGE",
+      "pool": "3Uv7EP2yiUPyoSYBkbmcqUbDbsCcQEjhH3cEGANn3Sck",
+      "pool_name": "POGE / SOL",
+      "reserve_in_usd_current": 1179.001,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 3,
+      "trade_count_10m": 649,
+      "P0": 4.556859089568033e-05,
+      "P0_ts": 1796534870,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29754,
+      "post_url": "https://t.me/spacemancallzsolana/29754",
+      "post_time_utc": "2026-12-06T06:49:55Z",
+      "mint": "BkZGxdv9BwMgmeS2Uc9qZy5ThYUUaqTjm4eWF923pump",
+      "ticker": "$POPDOG",
+      "pool": "Fcgw8LP7CNVhxoBovizTnjb8jsXRXwxNWhGdCTnck8K8",
+      "pool_name": "POPDOG / SOL",
+      "reserve_in_usd_current": 1274.3396,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 556,
+      "P0": 3.2278957274679594e-05,
+      "P0_ts": 1796539795,
+      "Pd": {
+        "30": {
+          "ts": 1796539825,
+          "price": 3.14634106718604e-05
+        },
+        "60": {
+          "ts": 1796539855,
+          "price": 3.671452436020405e-05
+        },
+        "300": {
+          "ts": 1796540095,
+          "price": 1.3227214411908356e-05
+        }
+      },
+      "PX": 9.67225764010154e-06,
+      "PX_candle_ts": 1796543340,
+      "R0": -0.7003540864782304,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.1569440359539953,
+          "Rd_s": -0.7759906680553643,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 1.569440359539953,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.1569440359539953,
+          "Rd_s": -0.8080297177173072,
+          "material": true,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 1.569440359539953,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.1569440359539953,
+          "Rd_s": -0.46715178375290994,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 1.569440359539953,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.041884305800904060656345482",
+        "1000": "0.4427824655944548100961993356"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29755,
+      "post_url": "https://t.me/spacemancallzsolana/29755",
+      "post_time_utc": "2026-12-06T07:55:44Z",
+      "mint": "2Y9n2ngPjrVkptTaCkra1EKDangmtxytgtvS11xYpump",
+      "ticker": "$BOOM",
+      "pool": "3PHUtapoxCNUUG1kh3intz6uSvJPgqhZgsW2UNrWM354",
+      "pool_name": "BOOM / SOL",
+      "reserve_in_usd_current": 1619.7764,
+      "assessable": false,
+      "reason": "no_trade_within_10m",
+      "trade_pages": 1,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29757,
+      "post_url": "https://t.me/spacemancallzsolana/29757",
+      "post_time_utc": "2026-12-06T09:05:29Z",
+      "mint": "HUstXtGH1icQkwmzZZ7bD988BkBEpe2Fe2MTkvy9pump",
+      "ticker": "$PICOLAS",
+      "pool": "CBmswMAcF4d5SCyH4HmuNmEJt9B8a1rC9hF9ATinyAAo",
+      "pool_name": "Picolas / SOL",
+      "reserve_in_usd_current": 1339.0111,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 3,
+      "trade_count_10m": 447,
+      "P0": 1.4297046080577739e-05,
+      "P0_ts": 1796548229,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29762,
+      "post_url": "https://t.me/spacemancallzsolana/29762",
+      "post_time_utc": "2026-12-06T18:42:19Z",
+      "mint": "EFXC6P572dNJgN8heXwd2uDcF5wn2fgA124jLhVspump",
+      "ticker": "$FUSION",
+      "pool": "13K11SwpkGeg3qbWwT7RMzY7Fo2431afYaBqZxjHdJzA",
+      "pool_name": "$Fusion / SOL",
+      "reserve_in_usd_current": 3691.07,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 1,
+      "trade_count_10m": 210,
+      "P0": 2.650297265377195e-05,
+      "P0_ts": 1796582678,
+      "Pd": {
+        "30": {
+          "ts": 1796582678,
+          "price": 2.650297265377195e-05
+        },
+        "60": {
+          "ts": 1796582678,
+          "price": 2.650297265377195e-05
+        },
+        "300": {
+          "ts": 1796582839,
+          "price": 2.965777264177726e-05
+        }
+      },
+      "PX": 2.702247986174374e-05,
+      "PX_candle_ts": 1796586120,
+      "R0": 0.01960184673464747,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.05418482987318041,
+          "Rd_s": -0.08521270008508566,
+          "material": true,
+          "flip": true
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.5418482987318041,
+          "Rd_s": -0.6970309458577104,
+          "material": true,
+          "flip": true
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.05418482987318041,
+          "Rd_s": -0.08521270008508566,
+          "material": true,
+          "flip": true
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.5418482987318041,
+          "Rd_s": -0.6970309458577104,
+          "material": true,
+          "flip": true
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.05418482987318041,
+          "Rd_s": -0.18252179330854895,
+          "material": true,
+          "flip": true
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.5418482987318041,
+          "Rd_s": -0.729258813402547,
+          "material": true,
+          "flip": true
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0513266129402511404149328852",
+        "1000": "0.3017169742762578159062886303"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29774,
+      "post_url": "https://t.me/spacemancallzsolana/29774",
+      "post_time_utc": "2026-12-06T23:26:03Z",
+      "mint": "DZmXWwSuzxfCw7WFVT4V2WqUYeFogYnbnYKiru7JETCH",
+      "ticker": "$SATS",
+      "pool": "2tUdX36xs36grMVtJFS7m9KwmK3SDpqfZaPTDmbnwg4Q",
+      "pool_name": "SATS / WBTC",
+      "reserve_in_usd_current": 32135.0485,
+      "assessable": false,
+      "reason": "no_trade_within_10m",
+      "trade_pages": 1,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29777,
+      "post_url": "https://t.me/spacemancallzsolana/29777",
+      "post_time_utc": "2026-12-07T03:10:02Z",
+      "mint": "AZjYocLo1SC2gaAXzazLbD1KQSbch5ts6kbPxUFpump",
+      "ticker": "$OXBOOB5",
+      "pool": "EFMqTvMb282vSs83RRgQgi6Ufc33QGhQpJCc1G4HEK7d",
+      "pool_name": "0xB00B5 / SOL",
+      "reserve_in_usd_current": 1584.4914,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 534,
+      "P0": 1.8916392973833836e-05,
+      "P0_ts": 1796613002,
+      "Pd": {
+        "30": {
+          "ts": 1796613032,
+          "price": 1.7119364741645486e-05
+        },
+        "60": {
+          "ts": 1796613062,
+          "price": 1.8830127609669482e-05
+        },
+        "300": {
+          "ts": 1796613303,
+          "price": 5.7158894476229675e-06
+        }
+      },
+      "PX": 3.805081739317624e-06,
+      "PX_candle_ts": 1796616600,
+      "R0": -0.7988473941844507,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.1262234683003013,
+          "Rd_s": -0.827554387715128,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 1.262234683003013,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.1262234683003013,
+          "Rd_s": -0.8432214907940859,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 1.262234683003013,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.1262234683003013,
+          "Rd_s": -0.48351706906633724,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 1.262234683003013,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0689073283407248126637950584",
+        "1000": "0.4331411492562518209830899797"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29784,
+      "post_url": "https://t.me/spacemancallzsolana/29784",
+      "post_time_utc": "2026-12-07T07:53:00Z",
+      "mint": "HfDxB8dNHYkxvErseqguTugvsBg4Xuicw3N1S4Qwpump",
+      "ticker": "$BUNKCARD",
+      "pool": "4abmuYQ6H2PpNUBzSz9b2UqvVQ3Rw4CNLfSFwVi6ZsVs",
+      "pool_name": "Bunkcard / hSOL",
+      "reserve_in_usd_current": 2309.5758,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 3,
+      "trade_count_10m": 544,
+      "P0": 1.3606115805309491e-05,
+      "P0_ts": 1796629980,
+      "Pd": {
+        "30": {
+          "ts": 1796630010,
+          "price": 1.5673709438213407e-05
+        },
+        "60": {
+          "ts": 1796630040,
+          "price": 1.4915778187497735e-05
+        },
+        "300": {
+          "ts": 1796630280,
+          "price": 1.2641396966308085e-05
+        }
+      },
+      "PX": 1.6340017262894174e-05,
+      "PX_candle_ts": 1796633580,
+      "R0": 0.20093180865900306,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.08659598875256659,
+          "Rd_s": -0.12365414558040339,
+          "material": true,
+          "flip": true
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.865959887525666,
+          "Rd_s": -0.9251118331874563,
+          "material": true,
+          "flip": true
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.08659598875256659,
+          "Rd_s": -0.07912345457988458,
+          "material": true,
+          "flip": true
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.865959887525666,
+          "Rd_s": -0.9213064613709452,
+          "material": true,
+          "flip": true
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.08659598875256659,
+          "Rd_s": 0.08655636130751924,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.865959887525666,
+          "Rd_s": -0.9071482866878859,
+          "material": true,
+          "flip": true
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0125859149606609505989279122",
+        "1000": "0.2315399173984540946865862032"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29800,
+      "post_url": "https://t.me/spacemancallzsolana/29800",
+      "post_time_utc": "2026-12-07T15:18:37Z",
+      "mint": "FXTTchXm231WjTdA7c887E7gZj1zB4pXTnXtfzne6Ky8",
+      "ticker": "$LAURA",
+      "pool": "8Q4SuMoke1iooX2yRwhT6VifFALwv5Z6o8PECrti1X1s",
+      "pool_name": "LAURA / WBTC",
+      "reserve_in_usd_current": 2585.5913,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 1,
+      "trade_count_10m": 266,
+      "P0": 8.262921411229423e-06,
+      "P0_ts": 1796656717,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29808,
+      "post_url": "https://t.me/spacemancallzsolana/29808",
+      "post_time_utc": "2026-12-07T22:31:21Z",
+      "mint": "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump",
+      "ticker": "$SOLTUM",
+      "pool": "NVsquG6Bvo5FEhLEtXB7YmdQEZaMCzXynoCtgqNnZg4",
+      "pool_name": "SOLTUM / SOL",
+      "reserve_in_usd_current": 8740.3807,
+      "assessable": false,
+      "reason": "no_trade_within_10m",
+      "trade_pages": 1,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29813,
+      "post_url": "https://t.me/spacemancallzsolana/29813",
+      "post_time_utc": "2026-12-08T00:33:53Z",
+      "mint": "HE4hYXZBft5FB4wBWhEWrVx8rh8YUiJ8iq7L3KsT3YPA",
+      "ticker": "$INU",
+      "pool": "HYMcY22jbXCTZEonhCGSDXrsri33jx58hMbMBgABafXN",
+      "pool_name": "STONK / Inu",
+      "reserve_in_usd_current": 4130.6462,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 361,
+      "P0": 1.6059362470482475e-05,
+      "P0_ts": 1796690033,
+      "Pd": {
+        "30": {
+          "ts": 1796690063,
+          "price": 1.989994590643213e-05
+        },
+        "60": {
+          "ts": 1796690093,
+          "price": 2.658324258583753e-05
+        },
+        "300": {
+          "ts": 1796690337,
+          "price": 2.057431199253652e-05
+        }
+      },
+      "PX": 6.325904193684148e-05,
+      "PX_candle_ts": 1796693580,
+      "R0": 2.939075542576066,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.04841857431411095,
+          "Rd_s": 1.8852401302367958,
+          "material": true,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.4841857431411095,
+          "Rd_s": 0.10477999220569782,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.04841857431411095,
+          "Rd_s": 1.1598615117543416,
+          "material": true,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.4841857431411095,
+          "Rd_s": -0.1729728977790449,
+          "material": true,
+          "flip": true
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.04841857431411095,
+          "Rd_s": 1.7906703533808344,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.4841857431411095,
+          "Rd_s": 0.06856851842127874,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0557941248355943276725410576",
+        "1000": "0.3271207279657394676244342253"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29821,
+      "post_url": "https://t.me/spacemancallzsolana/29821",
+      "post_time_utc": "2026-12-08T03:07:54Z",
+      "mint": "Hz6WCHUu5jx63ujxm5o58jWfVwtrcvX2MQeFteynpump",
+      "ticker": "$HO",
+      "pool": "3e2cobAQWjWJTxJSf6K9YNAyk8Rs3fKqvumQWMmN5wSk",
+      "pool_name": "HO-PE / SOL",
+      "reserve_in_usd_current": 1779.7079,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 3,
+      "trade_count_10m": 885,
+      "P0": 2.2448032413502457e-05,
+      "P0_ts": 1796699274,
+      "Pd": {
+        "30": {
+          "ts": 1796699304,
+          "price": 3.2859827060459864e-05
+        },
+        "60": {
+          "ts": 1796699334,
+          "price": 2.6585940829801277e-05
+        },
+        "300": {
+          "ts": 1796699575,
+          "price": 2.902587001405269e-06
+        }
+      },
+      "PX": 1.5985919812413433e-06,
+      "PX_candle_ts": 1796702820,
+      "R0": -0.9287869889086674,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.11237799191653866,
+          "Rd_s": -0.9611806704308062,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 1.1237799191653866,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.11237799191653866,
+          "Rd_s": -0.9520198865854379,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 1.1237799191653866,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.11237799191653866,
+          "Rd_s": -0.5605311897182993,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 1.1237799191653866,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0702672289058587771570820418",
+        "1000": "0.4313893847141161049162548925"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29828,
+      "post_url": "https://t.me/spacemancallzsolana/29828",
+      "post_time_utc": "2026-12-08T05:02:49Z",
+      "mint": "9vU7ZPhAoRoxQRhQ4bB3bHLSqVhaHczyAkwvMYaQpump",
+      "ticker": "$SHIBE",
+      "pool": "CJ2t8kBuEoYZZPXzeexP3fvv3q7BpVo6jXDSJP5snbcn",
+      "pool_name": "Shibe / SOL",
+      "reserve_in_usd_current": 5237.7942,
+      "assessable": false,
+      "reason": "no_trade_within_10m",
+      "trade_pages": 1,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29832,
+      "post_url": "https://t.me/spacemancallzsolana/29832",
+      "post_time_utc": "2026-12-08T07:44:56Z",
+      "mint": "3MQcHAYRjH2QvRPpEwK82Cwq2h9ns7trFcez2dFapump",
+      "ticker": "$ZO",
+      "pool": "AH7X6EoVaV3bsGEFdzdwwqNgD3Vcaxnm2vi3Yb6Pb8aE",
+      "pool_name": "z0 / SOL",
+      "reserve_in_usd_current": 1706.9762,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 440,
+      "P0": 1.3334028514264119e-05,
+      "P0_ts": 1796715896,
+      "Pd": {
+        "30": {
+          "ts": 1796715926,
+          "price": 9.353894406205508e-06
+        },
+        "60": {
+          "ts": 1796715959,
+          "price": 8.914026659818062e-06
+        },
+        "300": {
+          "ts": 1796716196,
+          "price": 7.434979331497475e-06
+        }
+      },
+      "PX": 4.9607979476295855e-06,
+      "PX_candle_ts": 1796719440,
+      "R0": -0.6279595515846725,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.11716624988678812,
+          "Rd_s": -0.5808975532366641,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 1.1716624988678812,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.11716624988678812,
+          "Rd_s": -0.5602167031788278,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 1.1716624988678812,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.11716624988678812,
+          "Rd_s": -0.4727302044003079,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 1.1716624988678812,
+          "Rd_s": -1.0,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0629351945058716727949271714",
+        "1000": "0.3359221414557349515562770828"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29846,
+      "post_url": "https://t.me/spacemancallzsolana/29846",
+      "post_time_utc": "2026-12-08T13:39:48Z",
+      "mint": "22vE8ia6jYv2ZHVnekHMgNzqvatLK9iPo6kDnVLdpump",
+      "ticker": "$QTC",
+      "pool": "67E6oN12Ap83FuQWNGK6YZy14Y3tQygLtwpwSmUmmtrA",
+      "pool_name": "QTC / SOL",
+      "reserve_in_usd_current": 1214.0614,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 6,
+      "trade_count_10m": 1353,
+      "P0": 4.0309030211825964e-05,
+      "P0_ts": 1796737188,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29885,
+      "post_url": "https://t.me/spacemancallzsolana/29885",
+      "post_time_utc": "2026-12-09T14:58:29Z",
+      "mint": "26r1Qs8rThk4gGG7oq7qRPMbCJ5FMDoc8zpSgZmCpump",
+      "ticker": "$QUANT",
+      "pool": "D8noRZqmhdyeAD2vr413MEAu3C52WFfYPXJnqcmZgb6h",
+      "pool_name": "Quant / SOL",
+      "reserve_in_usd_current": 1842.7808,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 1,
+      "trade_count_10m": 29,
+      "P0": 5.061237560044211e-06,
+      "P0_ts": 1796828335,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29895,
+      "post_url": "https://t.me/spacemancallzsolana/29895",
+      "post_time_utc": "2026-12-10T03:54:50Z",
+      "mint": "FtkoCAwCNfoMmy6AEJJznuywZcRSUJ3Rth3pawcfwnCv",
+      "ticker": "$QFART",
+      "pool": "FtR347wMFLYz2jMF5qYBEMSAGDXScr7eapZq8XLaC99G",
+      "pool_name": "QFART / WBTC",
+      "reserve_in_usd_current": 6125.2551,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 342,
+      "P0": 1.2672601255801511e-05,
+      "P0_ts": 1796874890,
+      "Pd": {
+        "30": {
+          "ts": 1796874923,
+          "price": 1.1856133297118031e-05
+        },
+        "60": {
+          "ts": 1796874950,
+          "price": 1.178085738298185e-05
+        },
+        "300": {
+          "ts": 1796875191,
+          "price": 2.1349953091682896e-05
+        }
+      },
+      "PX": 2.3966528195544313e-05,
+      "PX_candle_ts": 1796878440,
+      "R0": 0.8912082619637737,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.03265170131444811,
+          "Rd_s": 0.8936122758712669,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.3265170131444811,
+          "Rd_s": 0.026303613476226336,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.03265170131444811,
+          "Rd_s": 0.9057118532154099,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.3265170131444811,
+          "Rd_s": 0.03286136561379919,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.03265170131444811,
+          "Rd_s": 0.05156762918297848,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.3265170131444811,
+          "Rd_s": -0.4300693592892148,
+          "material": true,
+          "flip": true
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.035299691551077872672874755",
+        "1000": "0.1548147881550336543726086847"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29901,
+      "post_url": "https://t.me/spacemancallzsolana/29901",
+      "post_time_utc": "2026-12-10T04:51:56Z",
+      "mint": "RUtf7e9q71RpdAR5hQ9BjqVW6zxSCNVRtt5wQKfpump",
+      "ticker": "$QSOL",
+      "pool": "ChjjpUYb7bL4RPnjx9XQWcEVd4jq83TSdVqq2kKHtQ21",
+      "pool_name": "QSOL / SOL",
+      "reserve_in_usd_current": 5079.58,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 3,
+      "trade_count_10m": 594,
+      "P0": 1.571913892244453e-05,
+      "P0_ts": 1796878317,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29905,
+      "post_url": "https://t.me/spacemancallzsolana/29905",
+      "post_time_utc": "2026-12-10T05:45:43Z",
+      "mint": "21REyeN9GyQLDgEZML7kYujTcuQMgDyFqcN1EyyYpump",
+      "ticker": "$DODGY",
+      "pool": "HE1hn4nReeDwTxsXu86eFA1RkK6TBsAYJJifGjqQaNmm",
+      "pool_name": "dodgy / SOL",
+      "reserve_in_usd_current": 1417.1473,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 3,
+      "trade_count_10m": 488,
+      "P0": 8.883879549232257e-06,
+      "P0_ts": 1796881543,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29908,
+      "post_url": "https://t.me/spacemancallzsolana/29908",
+      "post_time_utc": "2026-12-10T06:10:47Z",
+      "mint": "E8FEUmNVVNGwE3XpJJ8phUW8BEiciWSvjN8s4kZnpump",
+      "ticker": "$AC",
+      "pool": "4zGV2SpT5ciJyLeQJDWKQjr7Sj6gziDkzHMaoAFHUJ5N",
+      "pool_name": "AC / NVDAx",
+      "reserve_in_usd_current": 4238.3369,
+      "assessable": false,
+      "reason": "no_trade_within_10m",
+      "trade_pages": 1,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29917,
+      "post_url": "https://t.me/spacemancallzsolana/29917",
+      "post_time_utc": "2026-12-10T08:42:15Z",
+      "mint": "HyqD2h4a4tKgLnMeQEtDtf8CRkYpzjk7wetoVcAhpump",
+      "ticker": "$RUNEBELL",
+      "pool": "96TBj77oDjYxmZ6JrB8S7JHyuucKb1GVbDXFUBMUxHMa",
+      "pool_name": "RUNEBELL / SOL",
+      "reserve_in_usd_current": 13425.0632,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 422,
+      "P0": 2.3014268618146085e-05,
+      "P0_ts": 1796892135,
+      "Pd": {
+        "30": {
+          "ts": 1796892165,
+          "price": 2.1995889540222303e-05
+        },
+        "60": {
+          "ts": 1796892198,
+          "price": 2.139440775948683e-05
+        },
+        "300": {
+          "ts": 1796892436,
+          "price": 2.3079409428575025e-05
+        }
+      },
+      "PX": 1.479865567503776e-05,
+      "PX_candle_ts": 1796895720,
+      "R0": -0.35697910193985266,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.014897509011354226,
+          "Rd_s": -0.3469597254715996,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.14897509011354226,
+          "Rd_s": -0.5016753224684749,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.014897509011354226,
+          "Rd_s": -0.3286001694777605,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.14897509011354226,
+          "Rd_s": -0.4876654364367767,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.014897509011354226,
+          "Rd_s": -0.37761831435519444,
+          "material": false,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.14897509011354226,
+          "Rd_s": -0.5250704054593702,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0192907205030710761694260157",
+        "1000": "0.1349648714156549248784118781"
+      }
+    },
+    {
+      "channel": "spacemancallzsolana",
+      "post_id": 29920,
+      "post_url": "https://t.me/spacemancallzsolana/29920",
+      "post_time_utc": "2026-12-10T09:52:49Z",
+      "mint": "GuLhPtVevAzZqAMAGGU8JpeeykNBFBnGc1Cd4ejaETCH",
+      "ticker": "$QBTC",
+      "pool": "6k9uj4AFa9L8y3mzQSrfHTUbroQENGaPZY3dwh1v5AZ7",
+      "pool_name": "QBTC / WBTC",
+      "reserve_in_usd_current": 7023.4902,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 1,
+      "trade_count_10m": 54,
+      "P0": 1.6765016448529675e-05,
+      "P0_ts": 1796896377,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107737,
+      "post_url": "https://t.me/pumpfunearlytrending/107737",
+      "post_time_utc": "2026-12-10T03:58:24Z",
+      "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+      "ticker": "Starknet",
+      "pool": "2ZhvXhKB4Gvptbj3NZarnB7XQGQ13ZdLhcpeyrt3Vz1b",
+      "pool_name": "Starknet / SOL",
+      "reserve_in_usd_current": 1250.6568,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 1,
+      "trade_count_10m": 8,
+      "P0": 1.2525022637037388e-06,
+      "P0_ts": 1796875148,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107740,
+      "post_url": "https://t.me/pumpfunearlytrending/107740",
+      "post_time_utc": "2026-12-10T04:24:52Z",
+      "mint": "D51jtmhhjvk9e3Jh7uWVT6UsE1KJidC51jPRqSq4pump",
+      "ticker": "Quantum Doge",
+      "pool": "EmH5x9y6JZVZWzBHcNiF9tBrWz4hhNKNpuWdb2gsT3LL",
+      "pool_name": "QOGE / WBTC",
+      "reserve_in_usd_current": 22037.7781,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 5,
+      "trade_count_10m": 1067,
+      "P0": 4.9492790265625955e-05,
+      "P0_ts": 1796876692,
+      "Pd": {
+        "30": {
+          "ts": 1796876722,
+          "price": 4.469152974442131e-05
+        },
+        "60": {
+          "ts": 1796876752,
+          "price": 6.263505316587532e-05
+        },
+        "300": {
+          "ts": 1796876992,
+          "price": 9.715028889159863e-05
+        }
+      },
+      "PX": 0.00023810892637947566,
+      "PX_candle_ts": 1796880240,
+      "R0": 3.8109820663081218,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.0090753250664594,
+          "Rd_s": 4.2319973197989045,
+          "material": true,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.090753250664594,
+          "Rd_s": 3.441254878888849,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.0090753250664594,
+          "Rd_s": 2.733148644757882,
+          "material": true,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.090753250664594,
+          "Rd_s": 2.168935994941507,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.0090753250664594,
+          "Rd_s": 1.4068478489181941,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.090753250664594,
+          "Rd_s": 1.0430868172084455,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0446379714655135677134417159",
+        "1000": "0.26616873907574689930137334"
+      }
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107745,
+      "post_url": "https://t.me/pumpfunearlytrending/107745",
+      "post_time_utc": "2026-12-10T04:45:01Z",
+      "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+      "ticker": "FIGHT",
+      "pool": "8rUkQa3DwHpZYuCxroZ8NiacfKdb6drrT5ApowvSftZv",
+      "pool_name": "FIGHT / SOL",
+      "reserve_in_usd_current": 1188.555,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 6,
+      "trade_count_10m": 1628,
+      "P0": 4.401716086644067e-05,
+      "P0_ts": 1796877901,
+      "Pd": {
+        "30": {
+          "ts": 1796877931,
+          "price": 4.1034742476617827e-05
+        },
+        "60": {
+          "ts": 1796877961,
+          "price": 4.122065719700199e-05
+        },
+        "300": {
+          "ts": 1796878201,
+          "price": 4.390870755486089e-05
+        }
+      },
+      "PX": 1.1640639383955899e-06,
+      "PX_candle_ts": 1796881500,
+      "R0": -0.9735543157377265,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.16827155663810256,
+          "Rd_s": -0.9798041157189962,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 1.6827155663810256,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.16827155663810256,
+          "Rd_s": -0.9798952038392332,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 1.6827155663810256,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.16827155663810256,
+          "Rd_s": -0.9811260008160541,
+          "material": false,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 1.6827155663810256,
+          "Rd_s": -1.0,
+          "material": false,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0814128468765827576049870456",
+        "1000": "0.4691957997725077232647520913"
+      }
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107750,
+      "post_url": "https://t.me/pumpfunearlytrending/107750",
+      "post_time_utc": "2026-12-10T05:05:09Z",
+      "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+      "ticker": "Starknet",
+      "pool": "2Eu4hU5dhikiZMYYvzkuYHvgHesUBLevy4KKEWA8aqY8",
+      "pool_name": "Starknet / SOL",
+      "reserve_in_usd_current": 1251.9956,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 6,
+      "trade_count_10m": 1751,
+      "P0": 6.821087867581281e-05,
+      "P0_ts": 1796879109,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107753,
+      "post_url": "https://t.me/pumpfunearlytrending/107753",
+      "post_time_utc": "2026-12-10T05:25:18Z",
+      "mint": "4wq4SaywsTBNK6HNT7mV8ySw54JqWZwQkZqhpYPdpump",
+      "ticker": "Bitcoin Cat",
+      "pool": "EoUBpEfVgZv5FQ6Q6kNR1nEdEQTVY2JKew7vqJmJ722S",
+      "pool_name": "BITCAT / SOL",
+      "reserve_in_usd_current": 1213.99,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 6,
+      "trade_count_10m": 1350,
+      "P0": 5.1717658896636524e-05,
+      "P0_ts": 1796880318,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107756,
+      "post_url": "https://t.me/pumpfunearlytrending/107756",
+      "post_time_utc": "2026-12-10T05:45:25Z",
+      "mint": "CQvS5hovmDdV8ihX2cdYKraVhbpuemh4Ztb4qqwxpump",
+      "ticker": "BOXABL",
+      "pool": "xYBEuBsY8UVEGQJxKzcuPLJEjN7be7fVUTDahDwxmQ5",
+      "pool_name": "BOXABL / SOL",
+      "reserve_in_usd_current": 1268.2262,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 5,
+      "trade_count_10m": 1187,
+      "P0": 5.675150347493549e-05,
+      "P0_ts": 1796881525,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107757,
+      "post_url": "https://t.me/pumpfunearlytrending/107757",
+      "post_time_utc": "2026-12-10T06:05:33Z",
+      "mint": "xG664DgUrE1HKHmVD8pzaxZnfoWzDKsw98CMnw7pump",
+      "ticker": "Quantum Inu",
+      "pool": "CqhZxMw7oEgoQL7JeL9zDELEfXMxYR6q79YsWRC6uf3L",
+      "pool_name": "QINU / WBTC",
+      "reserve_in_usd_current": 10735.073,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 380,
+      "P0": 5.690551512752452e-05,
+      "P0_ts": 1796882733,
+      "Pd": {
+        "30": {
+          "ts": 1796882764,
+          "price": 4.9532440513357595e-05
+        },
+        "60": {
+          "ts": 1796882798,
+          "price": 5.007363487350769e-05
+        },
+        "300": {
+          "ts": 1796883033,
+          "price": 4.2170864590775734e-05
+        }
+      },
+      "PX": 3.9345757905827375e-05,
+      "PX_candle_ts": 1796886300,
+      "R0": -0.30857742316093534,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.01863052072398576,
+          "Rd_s": -0.23471350144126873,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.1863052072398576,
+          "Rd_s": -0.4551545997669812,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.01863052072398576,
+          "Rd_s": -0.24298469521350513,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.1863052072398576,
+          "Rd_s": -0.46104327268846373,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.01863052072398576,
+          "Rd_s": -0.10112092001482034,
+          "material": true,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.1863052072398576,
+          "Rd_s": -0.36004341770309245,
+          "material": false,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.0195335797121185619303909347",
+        "1000": "0.1436283711977540897856404673"
+      }
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107760,
+      "post_url": "https://t.me/pumpfunearlytrending/107760",
+      "post_time_utc": "2026-12-10T06:25:40Z",
+      "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+      "ticker": "FIGHT",
+      "pool": null,
+      "pool_name": null,
+      "reserve_in_usd_current": null,
+      "assessable": false,
+      "reason": "pool_lookup_error: CoinGecko transport failed for /onchain/networks/solana/tokens/DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump/pools: URLError.",
+      "trade_pages": 0,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107764,
+      "post_url": "https://t.me/pumpfunearlytrending/107764",
+      "post_time_utc": "2026-12-10T06:46:49Z",
+      "mint": "E8FEUmNVVNGwE3XpJJ8phUW8BEiciWSvjN8s4kZnpump",
+      "ticker": "Artificial Chimp",
+      "pool": "4zGV2SpT5ciJyLeQJDWKQjr7Sj6gziDkzHMaoAFHUJ5N",
+      "pool_name": "AC / NVDAx",
+      "reserve_in_usd_current": 4238.3369,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 2,
+      "trade_count_10m": 368,
+      "P0": 4.127578875532979e-05,
+      "P0_ts": 1796885211,
+      "Pd": {
+        "30": {
+          "ts": 1796885239,
+          "price": 3.985828789494072e-05
+        },
+        "60": {
+          "ts": 1796885272,
+          "price": 4.050346807783094e-05
+        },
+        "300": {
+          "ts": 1796885509,
+          "price": 3.108186875853087e-05
+        }
+      },
+      "PX": 5.4216258176605526e-06,
+      "PX_candle_ts": 1796888760,
+      "R0": -0.868648765265316,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.04718832049429577,
+          "Rd_s": -0.8762363288222358,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.4718832049429577,
+          "Rd_s": -0.9511946389092643,
+          "material": false,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.04718832049429577,
+          "Rd_s": -0.8782077616845329,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.4718832049429577,
+          "Rd_s": -0.9519720600361178,
+          "material": false,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.04718832049429577,
+          "Rd_s": -0.8412898505214823,
+          "material": false,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.4718832049429577,
+          "Rd_s": -0.9374137331225566,
+          "material": false,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.054569305475541802925638956",
+        "1000": "0.2616606466211395958779004945"
+      }
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107767,
+      "post_url": "https://t.me/pumpfunearlytrending/107767",
+      "post_time_utc": "2026-12-10T07:06:58Z",
+      "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+      "ticker": "YouTube",
+      "pool": "E4mTPviiffTop8imikPQUTXG8EuRNvPHNPKSodKhn9bF",
+      "pool_name": "YouTube / SOL",
+      "reserve_in_usd_current": 1247.3191,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 6,
+      "trade_count_10m": 1789,
+      "P0": 4.0433198572511946e-05,
+      "P0_ts": 1796886418,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107770,
+      "post_url": "https://t.me/pumpfunearlytrending/107770",
+      "post_time_utc": "2026-12-10T07:27:06Z",
+      "mint": "AYfYF9hPJcoHM8qa7J1QrNQrydYQFNbBgTT3p3ZBpump",
+      "ticker": "predict",
+      "pool": "DQvpp2BSEQYEcD24g3qspAV9TRfU8UXCLXx27EuVe9zF",
+      "pool_name": "PREDICT / SOL",
+      "reserve_in_usd_current": 1346.4468,
+      "assessable": false,
+      "reason": "trades_error: CoinGecko transport failed for /onchain/networks/solana/pools/DQvpp2BSEQYEcD24g3qspAV9TRfU8UXCLXx27EuVe9zF/trades/range: URLError.",
+      "trade_pages": 0,
+      "trade_count_10m": 0,
+      "P0": null,
+      "P0_ts": null,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107773,
+      "post_url": "https://t.me/pumpfunearlytrending/107773",
+      "post_time_utc": "2026-12-10T07:47:14Z",
+      "mint": "8eYf2gz2w2ptFZqHE6BKmF12oF5299uh7CaWUouDpump",
+      "ticker": "Asian Lives Matter",
+      "pool": "AnJEWHXd8j9UaRwrNAy3XV41BVLWpsStxnXWFsqJ92Lc",
+      "pool_name": "ALM / SOL",
+      "reserve_in_usd_current": 1163.8179,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 8,
+      "trade_count_10m": 1277,
+      "P0": 4.3520648291989715e-05,
+      "P0_ts": 1796888834,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107779,
+      "post_url": "https://t.me/pumpfunearlytrending/107779",
+      "post_time_utc": "2026-12-10T08:46:03Z",
+      "mint": "Cqzc2CfXu1poaRDsboa73MGfnj15FQFS8qTJm2mPpump",
+      "ticker": "Debtdog",
+      "pool": "9DuvB3ckrhGnjr6QFatyrNBP9yjBP7b2rsTgi7BhUGiu",
+      "pool_name": "DEBTDOG / SOL",
+      "reserve_in_usd_current": 2541.634,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 3,
+      "trade_count_10m": 844,
+      "P0": 3.869684527813153e-05,
+      "P0_ts": 1796892363,
+      "Pd": {
+        "30": {
+          "ts": 1796892393,
+          "price": 3.5900906848584756e-05
+        },
+        "60": {
+          "ts": 1796892423,
+          "price": 4.5184237268569416e-05
+        },
+        "300": {
+          "ts": 1796892663,
+          "price": 5.021443441177967e-05
+        }
+      },
+      "PX": 5.179571437432099e-06,
+      "PX_candle_ts": 1796895960,
+      "R0": -0.8661500336731792,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.07868953594419968,
+          "Rd_s": -0.8767752497978631,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.7868953594419967,
+          "Rd_s": -0.982793909833928,
+          "material": true,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.07868953594419968,
+          "Rd_s": -0.9020923989011466,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.7868953594419967,
+          "Rd_s": -0.9863289882131043,
+          "material": true,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.07868953594419968,
+          "Rd_s": -0.9119002268915478,
+          "material": false,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.7868953594419967,
+          "Rd_s": -0.9876984726101865,
+          "material": true,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.076728081055616972403402656",
+        "1000": "0.3907476534948860700470146413"
+      }
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107782,
+      "post_url": "https://t.me/pumpfunearlytrending/107782",
+      "post_time_utc": "2026-12-10T09:18:11Z",
+      "mint": "4k9NCdJwc8LzQixXbBVwPTdAUZGQ3Vyd6tchHQPXpump",
+      "ticker": "Starknet",
+      "pool": "8PKZc657i2F2b7a5EjjfBeoAdS2zLHowzHLqi2UqREHt",
+      "pool_name": "Starknet / SOL",
+      "reserve_in_usd_current": 1198.8502,
+      "assessable": false,
+      "reason": "no_exit_candle_at_T_plus_60m",
+      "trade_pages": 7,
+      "trade_count_10m": 1426,
+      "P0": 5.72439532242009e-05,
+      "P0_ts": 1796894291,
+      "Pd": {},
+      "PX": null,
+      "PX_candle_ts": null,
+      "R0": null,
+      "metrics": {},
+      "jupiter_price_impact_pct": {}
+    },
+    {
+      "channel": "pumpfunearlytrending",
+      "post_id": 107785,
+      "post_url": "https://t.me/pumpfunearlytrending/107785",
+      "post_time_utc": "2026-12-10T09:38:23Z",
+      "mint": "ALcRNeHJn7mavuBNozTDCVjYQFoKK3otHZobrDDopump",
+      "ticker": "Nupu",
+      "pool": "BhVDrbvKY6AWzSLiYdeWAJB8icBVuywLsG2rK4LdnK6g",
+      "pool_name": "NUPU / SOL",
+      "reserve_in_usd_current": 13782.0183,
+      "assessable": true,
+      "reason": null,
+      "trade_pages": 3,
+      "trade_count_10m": 725,
+      "P0": 6.627432519816493e-05,
+      "P0_ts": 1796895503,
+      "Pd": {
+        "30": {
+          "ts": 1796895533,
+          "price": 5.7222937479477066e-05
+        },
+        "60": {
+          "ts": 1796895563,
+          "price": 5.542692935495559e-05
+        },
+        "300": {
+          "ts": 1796895804,
+          "price": 5.9502130401858366e-05
+        }
+      },
+      "PX": 2.601808360191581e-05,
+      "PX_candle_ts": 1796899080,
+      "R0": -0.6074183550851722,
+      "metrics": {
+        "d30_s100": {
+          "cost_s_estimate": 0.014511662635072833,
+          "Rd_s": -0.5583282705257873,
+          "material": false,
+          "flip": false
+        },
+        "d30_s1000": {
+          "cost_s_estimate": 0.14511662635072833,
+          "Rd_s": -0.6605605562489287,
+          "material": false,
+          "flip": false
+        },
+        "d60_s100": {
+          "cost_s_estimate": 0.014511662635072833,
+          "Rd_s": -0.5440167071081718,
+          "material": false,
+          "flip": false
+        },
+        "d60_s1000": {
+          "cost_s_estimate": 0.14511662635072833,
+          "Rd_s": -0.6495616427991894,
+          "material": false,
+          "flip": false
+        },
+        "d300_s100": {
+          "cost_s_estimate": 0.014511662635072833,
+          "Rd_s": -0.5752462375470503,
+          "material": false,
+          "flip": false
+        },
+        "d300_s1000": {
+          "cost_s_estimate": 0.14511662635072833,
+          "Rd_s": -0.673562577732017,
+          "material": false,
+          "flip": false
+        }
+      },
+      "jupiter_price_impact_pct": {
+        "100": "0.013587734248824561236470094",
+        "1000": "0.1314787519071186768608714393"
+      }
+    }
+  ]
+}
