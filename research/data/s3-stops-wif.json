@@ -1,0 +1,66 @@
+{
+  "assets": [
+    {
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "pool": "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx",
+      "name": "$WIF / SOL",
+      "tier": "major",
+      "reserve": 3393204.8058,
+      "price": 0.1197572357,
+      "bars": 959,
+      "active": 920,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.002646810592244533,
+        "5000": 0.00440778146939109
+      },
+      "tiers": {
+        "5": [
+          863,
+          357,
+          197,
+          86
+        ],
+        "10": [
+          863,
+          137,
+          44,
+          31
+        ],
+        "15": [
+          863,
+          96,
+          37,
+          0
+        ],
+        "20": [
+          863,
+          95,
+          78,
+          0
+        ],
+        "25": [
+          863,
+          10,
+          10,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "requests": 2,
+    "statuses": {
+      "200": 2
+    },
+    "estimated_rest_credits": 2,
+    "median_ms": 1183.0,
+    "p95_ms": 1402
+  }
+}

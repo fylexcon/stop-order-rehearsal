@@ -1,0 +1,986 @@
+{
+  "assets": [
+    {
+      "mint": "21AErpiB8uSb94oQKRcwuHqyHF93njAxBSbdUrpupump",
+      "pool": "32vFAmd12dTHMwo9g5QuCE9sgvdv72yUfK9PMP2dtBj7",
+      "name": "Wif / SOL",
+      "tier": "major",
+      "reserve": 19299.8491,
+      "price": 3.008233661874778e-05,
+      "bars": 911,
+      "active": 12
+    },
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "pool": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+      "name": "Bonk / USDC",
+      "tier": "major",
+      "reserve": 189468.0784,
+      "price": 1.8817430218221664e-06,
+      "bars": 957,
+      "active": 700,
+      "impact": {
+        "100": 9.496212221898675e-05,
+        "1000": 0.0005982018186136462,
+        "5000": 0.003282281219256469
+      },
+      "tiers": {
+        "5": [
+          861,
+          361,
+          206,
+          31
+        ],
+        "10": [
+          861,
+          118,
+          26,
+          0
+        ],
+        "15": [
+          861,
+          96,
+          58,
+          0
+        ],
+        "20": [
+          861,
+          81,
+          81,
+          0
+        ],
+        "25": [
+          861,
+          1,
+          1,
+          0
+        ],
+        "30": [
+          861,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+      "name": "JUP / SOL",
+      "tier": "major",
+      "reserve": 1385700.3611,
+      "price": 0.20088813706590442,
+      "bars": 959,
+      "active": 661,
+      "impact": {
+        "100": 0.0,
+        "1000": 9.823113566844977e-05,
+        "5000": 0.0008222161905708818
+      },
+      "tiers": {
+        "5": [
+          863,
+          386,
+          170,
+          92
+        ],
+        "10": [
+          863,
+          209,
+          92,
+          50
+        ],
+        "15": [
+          863,
+          96,
+          14,
+          0
+        ],
+        "20": [
+          863,
+          96,
+          69,
+          0
+        ],
+        "25": [
+          863,
+          19,
+          19,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+      "pool": "G2FiE1yn9N9ZJx5e1E2LxxMnHvb1H3hCuHLPfKJ98smA",
+      "name": "JTO / JitoSOL",
+      "tier": "major",
+      "reserve": 479733.1267,
+      "price": 0.16054348641175703,
+      "bars": 959,
+      "active": 895,
+      "impact": {
+        "100": 0.005650285967101366,
+        "1000": 0.007224040302462193,
+        "5000": 0.013892983426116393
+      },
+      "tiers": {
+        "5": [
+          863,
+          435,
+          171,
+          8
+        ],
+        "10": [
+          863,
+          208,
+          57,
+          0
+        ],
+        "15": [
+          863,
+          114,
+          17,
+          0
+        ],
+        "20": [
+          863,
+          89,
+          48,
+          0
+        ],
+        "25": [
+          863,
+          60,
+          46,
+          0
+        ],
+        "30": [
+          863,
+          12,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+      "pool": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+      "name": "Fartcoin / SOL",
+      "tier": "major",
+      "reserve": 3651199.2467,
+      "price": 0.05835183015321843,
+      "bars": 959,
+      "active": 917,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0012059106841304608,
+        "5000": 0.003396072917504077
+      },
+      "tiers": {
+        "5": [
+          863,
+          418,
+          199,
+          48
+        ],
+        "10": [
+          863,
+          207,
+          92,
+          18
+        ],
+        "15": [
+          863,
+          110,
+          8,
+          0
+        ],
+        "20": [
+          863,
+          96,
+          2,
+          0
+        ],
+        "25": [
+          863,
+          96,
+          12,
+          0
+        ],
+        "30": [
+          863,
+          85,
+          43,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "pool": "FRhB8L7Y9Qq41qZXYLtC2nw8An1RJfLLxRF2x9RwLLMo",
+      "name": "POPCAT / SOL",
+      "tier": "major",
+      "reserve": 1996574.7145,
+      "price": 0.02459849720451332,
+      "bars": 959,
+      "active": 928,
+      "impact": {
+        "100": 0.004127738707269743,
+        "1000": 0.0057687000221361305,
+        "5000": 0.008617657496033214
+      },
+      "tiers": {
+        "5": [
+          863,
+          267,
+          157,
+          56
+        ],
+        "10": [
+          863,
+          123,
+          26,
+          12
+        ],
+        "15": [
+          863,
+          96,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          96,
+          40,
+          0
+        ],
+        "25": [
+          863,
+          79,
+          69,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "pool": "6UmmUiYoBjSrhakAobJw8BvkmJtDVxaeBtbt7rxWo1mg",
+      "name": "RAY / USDC",
+      "tier": "major",
+      "reserve": 5319023.4955,
+      "price": 1.1841866996018344,
+      "bars": 959,
+      "active": 932,
+      "impact": {
+        "100": 0.0008023090676261324,
+        "1000": 0.0010000092480024335,
+        "5000": 0.0018708095738816481
+      },
+      "tiers": {
+        "5": [
+          863,
+          327,
+          149,
+          40
+        ],
+        "10": [
+          863,
+          178,
+          78,
+          3
+        ],
+        "15": [
+          863,
+          96,
+          48,
+          0
+        ],
+        "20": [
+          863,
+          81,
+          70,
+          0
+        ],
+        "25": [
+          863,
+          14,
+          14,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "pool": "9n3dSLrERZQp95dHXywft7xV8D8xnGFLaUHtEhQVaXaC",
+      "name": "PYTH / SOL 0.25%",
+      "tier": "major",
+      "reserve": 258157.3811,
+      "price": 0.04277472420102347,
+      "bars": 959,
+      "active": 924,
+      "impact": {
+        "100": 0.0014544506867625036,
+        "1000": 0.004715238875275604,
+        "5000": 0.007201774458969723
+      },
+      "tiers": {
+        "5": [
+          863,
+          303,
+          109,
+          33
+        ],
+        "10": [
+          863,
+          194,
+          98,
+          5
+        ],
+        "15": [
+          863,
+          103,
+          75,
+          0
+        ],
+        "20": [
+          863,
+          88,
+          82,
+          0
+        ],
+        "25": [
+          863,
+          50,
+          50,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+      "name": "NVDAx / USDC",
+      "tier": "xstock",
+      "reserve": 2488760.3741,
+      "price": 132.8662818758927,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 4.6895551714862e-05,
+        "1000": 0.0,
+        "5000": 0.00031835099119607103
+      },
+      "tiers": {
+        "5": [
+          863,
+          283,
+          123,
+          1
+        ],
+        "10": [
+          863,
+          43,
+          29,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "pool": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+      "name": "TSLAx / USDC",
+      "tier": "xstock",
+      "reserve": 1910870.1938,
+      "price": 352.49500025292434,
+      "bars": 959,
+      "active": 945,
+      "impact": {
+        "100": 0.0011950505500686376,
+        "1000": 0.002169845464105959,
+        "5000": 0.00278452481158865
+      },
+      "tiers": {
+        "5": [
+          863,
+          135,
+          37,
+          0
+        ],
+        "10": [
+          863,
+          96,
+          26,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "pool": "4kdxjt8pKEW4qV4ji4HANixwswDJw3Egn8L4x2BEWQqT",
+      "name": "WBTC / SOL",
+      "tier": "tail",
+      "reserve": 206333.3642,
+      "price": 48345.179614550616,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0
+      },
+      "quote_error": "<urlopen error _ssl.c:1011: The handshake operation timed out>",
+      "tiers": {
+        "5": [
+          863,
+          300,
+          64,
+          13
+        ],
+        "10": [
+          863,
+          201,
+          46,
+          0
+        ],
+        "15": [
+          863,
+          90,
+          69,
+          0
+        ],
+        "20": [
+          863,
+          4,
+          4,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "pool": "Hz1EtXTGaFEtAWRgRNpDMFV6vnSZtQUY9UqmdM6vfKSS",
+      "name": "cbBTC / SOL",
+      "tier": "tail",
+      "reserve": 118881.3094,
+      "price": 48307.19853779469,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 3.316786094448331e-05,
+        "1000": 0.00011368220862448685,
+        "5000": 0.0
+      },
+      "tiers": {
+        "5": [
+          863,
+          304,
+          71,
+          14
+        ],
+        "10": [
+          863,
+          196,
+          40,
+          0
+        ],
+        "15": [
+          863,
+          97,
+          61,
+          0
+        ],
+        "20": [
+          863,
+          43,
+          42,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+      "pool": "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
+      "name": "SPYx / USDC",
+      "tier": "tail",
+      "reserve": 268832.3786,
+      "price": 724.3334955930916,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0001454956123942051,
+        "5000": 0.0003783050803111816
+      },
+      "tiers": {
+        "5": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "10": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+      "pool": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
+      "name": "ANT / USDC",
+      "tier": "tail",
+      "reserve": 265289.7567,
+      "price": 120.5721819679022,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0005843038113472652,
+        "1000": 0.0006879095223658935,
+        "5000": 0.0008679613314927431
+      },
+      "tiers": {
+        "5": [
+          863,
+          219,
+          137,
+          64
+        ],
+        "10": [
+          863,
+          52,
+          46,
+          1
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "pool": "ASAxmEaTT1HFe3mVC3zbKDE4tuB28W7732XQrEMBM5W2",
+      "name": "SPCXx / USDC",
+      "tier": "tail",
+      "reserve": 138837.7208,
+      "price": 138.95253612112833,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0,
+        "5000": 0.0006152459521813735
+      },
+      "tiers": {
+        "5": [
+          863,
+          133,
+          92,
+          0
+        ],
+        "10": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "D4BPL1zvhhJbxUdgi2qVUtjx4jeQWyUr2PAUjKc9rN5x",
+      "pool": "GeUkx21Vc6yg63YZ1BdXY95ZATm9LeBYCgSN1uJ3o18S",
+      "name": "MUSK / USDC",
+      "tier": "tail",
+      "reserve": 104881.0047,
+      "price": 1.5674291150230397,
+      "bars": 959,
+      "active": 946,
+      "impact": {
+        "100": 0.00020001266716580435,
+        "1000": 0.008885498876782636,
+        "5000": 0.028418013807917693
+      },
+      "tiers": {
+        "5": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "10": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "7BMb4jNt2tQG81jX7W22H2h2UyL4SW9QJgz25HRhpump",
+      "pool": "AFG4tFCp7PFSA7wqoXedrL76GvrR1KSwR7fhVfVp1xEw",
+      "name": "loulou / SOL",
+      "tier": "tail",
+      "reserve": 73388.083,
+      "price": 0.0009045057674836558,
+      "bars": 958,
+      "active": 315
+    },
+    {
+      "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+      "pool": "6NUiVmsNjsi4AfsMsEiaezsaV9N4N1ZrD4jEnuWNRvyb",
+      "name": "JLP / USDC",
+      "tier": "tail",
+      "reserve": 419683.7413,
+      "price": 3.3008610522923587,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0,
+        "5000": 0.0
+      },
+      "tiers": {
+        "5": [
+          863,
+          255,
+          128,
+          37
+        ],
+        "10": [
+          863,
+          132,
+          103,
+          0
+        ],
+        "15": [
+          863,
+          69,
+          69,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "pool": "58iQRQbAKgPU2ADzRLS4QJxBS2RsdUTEd567dPpMcLHe",
+      "name": "SPCX / SOL",
+      "tier": "tail",
+      "reserve": 135563.9965,
+      "price": 138.86248935569034,
+      "bars": 959,
+      "active": 959,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0,
+        "5000": 0.0
+      },
+      "tiers": {
+        "5": [
+          863,
+          131,
+          91,
+          0
+        ],
+        "10": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "15": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "mint": "METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m",
+      "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+      "name": "MPLX / USDC",
+      "tier": "tail",
+      "reserve": 737191.357,
+      "price": 0.04438560565358475,
+      "bars": 959,
+      "active": 954,
+      "impact": {
+        "100": 0.0,
+        "1000": 0.0,
+        "5000": 0.0005367307700105044
+      },
+      "tiers": {
+        "5": [
+          863,
+          277,
+          45,
+          13
+        ],
+        "10": [
+          863,
+          189,
+          78,
+          0
+        ],
+        "15": [
+          863,
+          126,
+          105,
+          0
+        ],
+        "20": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "25": [
+          863,
+          0,
+          0,
+          0
+        ],
+        "30": [
+          863,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "requests": 40,
+    "statuses": {
+      "200": 40
+    },
+    "estimated_rest_credits": 40,
+    "median_ms": 1483.0,
+    "p95_ms": 6442
+  }
+}

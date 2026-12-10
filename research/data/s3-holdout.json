@@ -1,0 +1,15 @@
+{
+  "period_end_utc": "2026-11-26T12:00:00Z",
+  "risk_columns": ["unhedged", "one_to_one_SOL_short", "frozen_beta_SOL_short"],
+  "source": "s3-holdout.py stdout from first run; daily return standard deviations rounded here",
+  "rows": [
+    ["WIF",329,14,0.94802,0.052040,0.028508,0.029219],
+    ["FARTCOIN",333,14,1.22924,0.046135,0.026611,0.026668],
+    ["POPCAT",335,14,1.09746,0.052326,0.035583,0.035320],
+    ["NVDAx",335,14,0.56851,0.062109,0.058400,0.057596],
+    ["SPCXx",335,14,0.61122,0.040337,0.033494,0.032267]
+  ],
+  "FUNNY": "transport error; missing; even a pass would be insufficient for the two-mint gate",
+  "successful_rest_calls": 6,
+  "requests": 7
+}

@@ -1,0 +1,366 @@
+{
+  "rows": [
+    {
+      "symbol": "WIF",
+      "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "pool": "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx",
+      "sessions": [
+        {
+          "start": 1795003200,
+          "entry": 0.13462480128147203,
+          "low": 0.1291181033057211,
+          "close": 0.13499132891279586,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795262400,
+          "entry": 0.11553500026110584,
+          "low": 0.1147771218011016,
+          "close": 0.1206828915855163,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795348800,
+          "entry": 0.1206828915855163,
+          "low": 0.11810248913202454,
+          "close": 0.12308578543650514,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795435200,
+          "entry": 0.12308578543650514,
+          "low": 0.12071284861119735,
+          "close": 0.12319097789283169,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795521600,
+          "entry": 0.12319097789283169,
+          "low": 0.11872914498383616,
+          "close": 0.11889153512408449,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795608000,
+          "entry": 0.11889153512408449,
+          "low": 0.11489690438753658,
+          "close": 0.13280039037954264,
+          "touch20": false,
+          "recovered": false
+        }
+      ]
+    },
+    {
+      "symbol": "FARTCOIN",
+      "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+      "pool": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+      "sessions": [
+        {
+          "start": 1794916800,
+          "entry": 0.09357840517030923,
+          "low": 0.08679952369158841,
+          "close": 0.08880448066335606,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795003200,
+          "entry": 0.08880448066335606,
+          "low": 0.0831967848986274,
+          "close": 0.08771247042767037,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795089600,
+          "entry": 0.08771247042767037,
+          "low": 0.08090871737423135,
+          "close": 0.08093329813612718,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795176000,
+          "entry": 0.08093329813612718,
+          "low": 0.07188997555829356,
+          "close": 0.07553876905158512,
+          "touch20": false,
+          "recovered": true
+        },
+        {
+          "start": 1795262400,
+          "entry": 0.07553876905158512,
+          "low": 0.07553876905158512,
+          "close": 0.07867519845080584,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795435200,
+          "entry": 0.08230113528646579,
+          "low": 0.07957019791468567,
+          "close": 0.08083478442231305,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795521600,
+          "entry": 0.08083478442231305,
+          "low": 0.07668314355848582,
+          "close": 0.07668314355848582,
+          "touch20": false,
+          "recovered": false
+        }
+      ]
+    },
+    {
+      "symbol": "POPCAT",
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "pool": "FRhB8L7Y9Qq41qZXYLtC2nw8An1RJfLLxRF2x9RwLLMo",
+      "sessions": [
+        {
+          "start": 1794916800,
+          "entry": 0.028378422237216185,
+          "low": 0.027699418555945085,
+          "close": 0.02790296296586572,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795003200,
+          "entry": 0.02790296296586572,
+          "low": 0.026991796918192902,
+          "close": 0.02828561878400614,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795089600,
+          "entry": 0.02828561878400614,
+          "low": 0.025703006677764196,
+          "close": 0.025722051038613594,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795262400,
+          "entry": 0.02368031268382381,
+          "low": 0.02368031268382381,
+          "close": 0.024632872325471705,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795348800,
+          "entry": 0.024632872325471705,
+          "low": 0.023963161930313545,
+          "close": 0.02587383895498809,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795435200,
+          "entry": 0.02587383895498809,
+          "low": 0.024815721579462865,
+          "close": 0.024947603239511618,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795521600,
+          "entry": 0.024947603239511618,
+          "low": 0.024120831655091365,
+          "close": 0.025278631393854625,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795608000,
+          "entry": 0.025278631393854625,
+          "low": 0.023210870306151307,
+          "close": 0.02732357139407409,
+          "touch20": false,
+          "recovered": false
+        }
+      ]
+    },
+    {
+      "symbol": "NVDAx",
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+      "sessions": [
+        {
+          "start": 1794916800,
+          "entry": 158.52696682067253,
+          "low": 150.16518550920395,
+          "close": 160.1458060446331,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795003200,
+          "entry": 160.1458060446331,
+          "low": 149.82671963780473,
+          "close": 154.29900208811577,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795089600,
+          "entry": 154.29900208811577,
+          "low": 141.6857671144299,
+          "close": 143.20991198227634,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795176000,
+          "entry": 143.20991198227634,
+          "low": 124.79123834237218,
+          "close": 128.9194702571517,
+          "touch20": false,
+          "recovered": true
+        },
+        {
+          "start": 1795262400,
+          "entry": 128.9194702571517,
+          "low": 128.00111147644876,
+          "close": 133.30778761631757,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795348800,
+          "entry": 133.30778761631757,
+          "low": 130.25858316886647,
+          "close": 137.1162948251289,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795435200,
+          "entry": 137.1162948251289,
+          "low": 134.09702588552148,
+          "close": 157.44066149613786,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795521600,
+          "entry": 157.44066149613786,
+          "low": 146.45810132260718,
+          "close": 147.70002832346395,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795608000,
+          "entry": 147.70002832346395,
+          "low": 141.10712335475074,
+          "close": 150.93449882259378,
+          "touch20": false,
+          "recovered": false
+        }
+      ]
+    },
+    {
+      "symbol": "SPCXx",
+      "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "pool": "ASAxmEaTT1HFe3mVC3zbKDE4tuB28W7732XQrEMBM5W2",
+      "sessions": [
+        {
+          "start": 1794916800,
+          "entry": 138.70274118093155,
+          "low": 137.15686893200476,
+          "close": 142.48070646840407,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795003200,
+          "entry": 142.48070646840407,
+          "low": 141.07782756208292,
+          "close": 147.1769018409458,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795089600,
+          "entry": 147.1769018409458,
+          "low": 131.75970172403598,
+          "close": 132.01200381467243,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795176000,
+          "entry": 132.01200381467243,
+          "low": 127.06681319368191,
+          "close": 129.81034386668324,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795262400,
+          "entry": 129.81034386668324,
+          "low": 129.11104479223224,
+          "close": 130.6619618977946,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795348800,
+          "entry": 130.6619618977946,
+          "low": 129.48681862702216,
+          "close": 132.0444093005829,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795435200,
+          "entry": 132.0444093005829,
+          "low": 130.20314768048672,
+          "close": 131.29386456610305,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795521600,
+          "entry": 131.29386456610305,
+          "low": 121.66955647214405,
+          "close": 122.85422008027822,
+          "touch20": false,
+          "recovered": false
+        },
+        {
+          "start": 1795608000,
+          "entry": 122.85422008027822,
+          "low": 113.88649148718656,
+          "close": 128.8080836688984,
+          "touch20": false,
+          "recovered": false
+        }
+      ]
+    },
+    {
+      "symbol": "FUNNY",
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "pool": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+      "sessions": []
+    }
+  ],
+  "stats": {
+    "requests": 6,
+    "statuses": {
+      "200": 6
+    },
+    "estimated_rest_credits": 6,
+    "median_ms": 2597.0,
+    "p95_ms": 20590
+  }
+}
