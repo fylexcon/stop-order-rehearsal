@@ -279,6 +279,9 @@ export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefaul
               <button className="btn" type="button" onClick={share}>
                 {copied ? "Link copied" : "Copy share link"}
               </button>
+              <a className="btn" href={typeof window !== "undefined" ? window.location.search.replace(/^/, "/r") : "/r"}>
+                Open share page
+              </a>
             </div>
           </>
         ) : null}

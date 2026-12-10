@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Header, Footer, PoweredBy } from "../components/site";
+import { ReplayChart } from "../components/chart";
+import { price, bps, pct, usd, utc } from "../components/format";
+import type { Candle, Result } from "../components/rehearsal";
+import { runQuery } from "@/lib/api-replay.mjs";
+import { VERDICTS } from "@/lib/replay.mjs";
+import { pickQuery } from "../site-url";
+
+type SP = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const qs = new URLSearchParams(pickQuery(await searchParams)).toString();
+  return {
+    title: "A stop-loss replay · Stop Rehearsal",
+    description: "See what this stop-loss met on a real Solana pool, trade by trade.",
+    openGraph: { images: [`/api/og?${qs}`] },
+    twitter: { card: "summary_large_image", images: [`/api/og?${qs}`] },
+  };
+}
+
+export default async function SharePage({ searchParams }: { searchParams: SP }) {
+  const q = pickQuery(await searchParams);
+  const qs = new URLSearchParams(q).toString();
+  const out = Object.keys(q).length ? await runQuery(q) : { status: 400, body: { error: "This share link has no replay in it." } };
+  const r: Result | undefined = out.body?.result;
+  return (
+    <>
+      <Header />
+      <main className="wrap" style={{ padding: "32px 20px 56px" }}>
+        {out.status !== 200 || !r ? (
+          <div className="card stack">
+            <h1 style={{ margin: 0 }}>This replay couldn&apos;t load</h1>
+            <p className="muted">{out.body?.error ?? "Unknown error."}</p>
+            <Link className="btn primary" href="/app">
+              Open the app
+            </Link>
+          </div>
+        ) : (
+          <div className="card stack">
+            <div className="verdict">
+              <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
+              <div>
+                <h1 style={{ margin: 0, fontSize: 26 }}>{VERDICTS[r.verdict]}</h1>
+                <div className="hint">
+                  {out.body.pool?.name} · window from {utc(r.window?.from)} · {out.body.source.kind === "replay" ? "recorded replay" : "live data"}
+                </div>
+              </div>
+            </div>
+            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
+            <div className="metrics">
+              <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
+              <div className="metric"><div className="k">First trade ≤ stop</div><div className="v">{price(r.print?.price)}</div></div>
+              <div className="metric"><div className="k">Gap below stop</div><div className="v">{bps(r.print?.gapBps)}</div></div>
+              <div className="metric"><div className="k">Volume ≤ stop</div><div className="v">{usd(r.depth?.usd)}</div></div>
+              <div className="metric"><div className="k">Stopped vs held</div><div className="v">{pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}</div></div>
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <Link className="btn primary" href={`/app?${qs}`}>
+                Open this replay in the app
+              </Link>
+              <Link className="btn" href="/app">
+                Try your own stop
+              </Link>
+              <PoweredBy />
+            </div>
+            <p className="hint">Observed data for one pool and one window. Not a fill guarantee. Not financial advice.</p>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}

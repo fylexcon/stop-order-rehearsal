@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
+import { siteUrl } from "./site-url";
 
 export const metadata: Metadata = {
   title: "Stop Rehearsal",
   description: "Replay your stop-loss against a Solana pool's real trades before you set it.",
+  metadataBase: new URL(siteUrl()),
+  openGraph: {
+    title: "Stop Rehearsal",
+    description: "Replay your stop-loss against a Solana pool's real trades before you set it.",
+    images: ["/api/og"],
+  },
+  twitter: { card: "summary_large_image", images: ["/api/og"] },
 };
 
 import "./globals.css";
