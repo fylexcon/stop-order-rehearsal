@@ -60,11 +60,12 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
             <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
             <div className="metrics">
               <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
-              <div className="metric"><div className="k">First sell ≤ stop</div><div className="v">{price(r.print?.price)}</div></div>
+              <div className="metric"><div className="k">First sell ≤ stop</div><div className="v">{r.print?.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print?.price)}</div></div>
               <div className="metric"><div className="k">Gap below stop</div><div className="v">{gapText(r)}</div></div>
               <div className="metric"><div className="k">Sell volume ≤ stop</div><div className="v">{usd(r.depth?.sellUsd)}</div></div>
-              <div className="metric"><div className="k">Hypothetical: stopped vs held</div><div className="v">{pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}</div></div>
+              <div className="metric"><div className="k">Hypothetical: stopped vs held</div><div className="v">{r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}</div></div>
             </div>
+            {r.print?.tie ? <p className="hint">{r.print.tie.count} sells could have come first. The prices and returns show the range.</p> : null}
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
               <Link className="btn primary" href={`/app?${qs}`}>
                 Open this replay in the app

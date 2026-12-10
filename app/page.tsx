@@ -132,8 +132,8 @@ export default function Home() {
                 <div className="step-n">3</div>
                 <h3>Read the verdict</h3>
                 <p className="muted">
-                  No touch, wick only, gap through, clean stop-out, or abstain. Each one comes from a fixed rule, with every number shown and the
-                  trade verified on Solana.
+                  Fixed rules use the prices and trades shown to distinguish a wick, a gap through the stop and a break that holds. When the
+                  first sell is identifiable, we check its transaction and show the Solana RPC result.
                 </p>
               </div>
             </div>

@@ -10,7 +10,7 @@ export function ReplayChart({
   interval = 900,
 }: {
   candles: Candle[];
-  stop: number;
+  stop: number | null;
   entry?: number | null;
   printT?: number | null;
   printPrice?: number | null;
@@ -23,7 +23,9 @@ export function ReplayChart({
   const padR = 78;
   const padT = 12;
   const padB = 26;
-  const values = candles.flatMap((c) => [c[2], c[3]]).concat([stop], entry ? [entry] : []);
+  const values = candles.flatMap((c) => [c[2], c[3]]);
+  if (stop) values.push(stop);
+  if (entry) values.push(entry);
   let lo = Math.min(...values);
   let hi = Math.max(...values);
   const span = hi - lo || hi * 0.01 || 1;
@@ -69,10 +71,14 @@ export function ReplayChart({
           </text>
         </g>
       ) : null}
-      <line x1={padL} x2={W - padR} y1={y(stop)} y2={y(stop)} stroke="var(--accent)" strokeWidth="1.5" />
-      <text x={W - padR + 6} y={y(stop) + 4} fill="var(--accent)" fontSize="11" fontFamily="var(--mono)">
-        {fmt(stop)}
-      </text>
+      {stop ? (
+        <g>
+          <line x1={padL} x2={W - padR} y1={y(stop)} y2={y(stop)} stroke="var(--accent)" strokeWidth="1.5" />
+          <text x={W - padR + 6} y={y(stop) + 4} fill="var(--accent)" fontSize="11" fontFamily="var(--mono)">
+            {fmt(stop)}
+          </text>
+        </g>
+      ) : null}
       {printT && printPrice ? (
         <g>
           <circle cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />

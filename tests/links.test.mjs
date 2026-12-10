@@ -75,3 +75,30 @@ test("hostile or malformed queries never 500", async () => {
   }
   assert.deepEqual(bad, []);
 });
+
+test("the share page shows a price and return range for recorded tied sells", async () => {
+  const res = await fetch(`${BASE}/r?demo=fartcoin-2026-11-20&stop=0.07648538356082782`);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /\$0\.076450–\$0\.076485/);
+  assert.match(html, /-5\.54% to -5\.50%/);
+  assert.match(html, /2(?:<!-- -->)? sells could have come first/);
+});
+
+test("a rate-limited live OG request serves an uncached fallback image", async () => {
+  const q = "mint=9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump&stop=0.07&start=1795176000";
+  let res;
+  for (let i = 0; i <= 20; i++) res = await fetch(`${BASE}/api/replay?${q}`);
+  assert.equal(res.status, 429);
+  const og = await fetch(`${BASE}/api/og?${q}`);
+  assert.equal(og.headers.get("content-type"), "image/png");
+  assert.match(og.headers.get("cache-control") ?? "", /no-store/);
+});
+
+test("landing describes the RPC check without promising success and shows the updated demo", async () => {
+  const html = await (await fetch(BASE + "/")).text();
+  assert.match(html, /show the Solana RPC result/);
+  assert.doesNotMatch(html, /trade verified on Solana/i);
+  assert.match(html, /39\.4 bps/);
+  assert.match(html, /-10\.35%/);
+});

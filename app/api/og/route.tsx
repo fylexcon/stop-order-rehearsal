@@ -27,7 +27,9 @@ export async function GET(request: Request) {
   let pool = "Solana pools · real trades";
   let lines: string[] = ["Replay a stop against a pool's real CoinGecko trades."];
   let verified = false;
+  let cacheControl = "public, max-age=3600";
   if (Object.keys(q).length) {
+    cacheControl = "no-store";
     try {
       const out = await runQuery(q, { ip: clientIp(request) });
       const r = out.body?.result;
@@ -37,11 +39,13 @@ export async function GET(request: Request) {
         pool = `${out.body.pool?.name ?? "Pool"} · ${new Date((r.window?.from ?? 0) * 1000).toISOString().slice(0, 10)}`;
         const tie = r.print?.tie;
         const gap = tie ? `${tie.gapBpsMin.toFixed(1)}–${tie.gapBpsMax.toFixed(1)}` : r.print?.gapBps?.toFixed(1);
+        const sell = tie ? `${fmt(tie.priceMin)}–${fmt(tie.priceMax)}` : fmt(r.print?.price);
         lines = [
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
-          r.print ? `First sell at or below stop: ${fmt(r.print.price)} (${gap} bps below)` : "No sell at or below the stop",
+          r.print ? `First sell at or below stop: ${sell} (${gap} bps below)` : "First sell at or below the stop unavailable",
         ];
         verified = isVerified(out.body);
+        cacheControl = "public, max-age=3600";
       }
     } catch {
       /* fall back to the generic card */
@@ -77,6 +81,6 @@ export async function GET(request: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { "cache-control": "public, max-age=3600" } },
+    { width: 1200, height: 630, headers: { "cache-control": cacheControl } },
   );
 }

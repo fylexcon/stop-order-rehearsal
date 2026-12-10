@@ -6,7 +6,7 @@
 - how much traded down there;
 - whether price came back.
 
-The trade is then checked on Solana mainnet.
+When the first sell is identifiable, the app checks its transaction on Solana mainnet and shows the result.
 
 Long Tail hackathon (CoinGecko API × Superteam), **Trading & Financial Markets** track. Built from scratch during the hackathon, starting 10 Dec 2026. Research and the build plan are in [`research/`](research/).
 
@@ -27,7 +27,7 @@ Long Tail hackathon (CoinGecko API × Superteam), **Trading & Financial Markets*
 
 Every number is labelled **observed** (from the named pool) or **hypothetical** (the two returns). The app never claims your order would have filled, and never predicts.
 
-**Same-slot ties.** CoinGecko publishes each trade's slot (`block_number`) but not its order inside a slot. When several sells share the first slot at or below the stop, the app shows the range; if the verdict depends on which came first, it abstains (`print_order_ambiguous`).
+**Order uncertainty.** CoinGecko can supply a trade's slot (`block_number`). Sells in the same slot remain unordered, and a missing slot leaves the deciding second unordered. The app shows the price and hypothetical return ranges for multiple possible first sells. If their order changes the verdict, it abstains (`print_order_ambiguous`).
 
 ![App with the FARTCOIN demo replay](docs/screenshots/app.png)
 
@@ -43,14 +43,14 @@ CoinGecko is the core data source. Without it there is no replay.
 | `GET /onchain/networks/solana/pools/{pool}/trades/range` | Individual trades, **only for the trigger candle**: first sell ≤ stop, gap, depth below the stop | 1–3 pages |
 
 - **Budget:** a replay costs 3–5 calls. Past windows are cached for 24 h (bounded in-memory cache), so repeat views and share-card renders are usually free.
-- **Abstaining:** if the trade feed hits its page cap, doesn't explicitly end its cursor, or returns a row without a positive price, the app abstains instead of reporting a partial answer. Malformed responses become a clear "live data unavailable" error.
+- **Abstaining:** the app abstains if a candle is missing a valid OHLC price or the trade feed is capped, unconfirmed or missing a valid price. An unreadable upstream response returns a clear error.
 - **Rate limits:** one per-IP limit covers every live entry point (`/api/replay`, `/r` share pages, `/api/og` cards), and one upstream budget per server instance caps CoinGecko calls (`COINGECKO_CALLS_PER_10MIN`, default 150).
 - **Window and basis:** the start rounds **up** to the next 15-minute candle. Without an entry price, the entry (and a % stop) is the open of the candle at that start; if CoinGecko has no candle there, the app abstains (`opening_price_unavailable`) rather than using a later open.
 - **Key handling:** the API key only lives server-side (`lib/coingecko.mjs`, Route Handlers) and is never sent to the browser.
 
 ## How Solana is used
 
-- **Onchain verification:** the first sell at or below the stop is fetched with Solana JSON-RPC `getTransaction` (`jsonParsed`, `maxSupportedTransactionVersion: 1`). The app checks that the transaction succeeded and that the pool account is among its account keys. The slot is shown and linked to Solscan.
+- **Onchain verification:** when the first sell is identifiable, the app looks it up with Solana JSON-RPC `getTransaction` (`jsonParsed`, `maxSupportedTransactionVersion: 1`) and checks the transaction status and pool account. The app shows the outcome and links the transaction to Solscan.
 - **Solana-native markets:** every replay runs on a Solana DEX pool (Raydium, Orca, Meteora, PumpSwap and others) through its pool address and token mint.
 - **Read-only by design:** no wallet connection, no signing, no custody. A stop rehearsal is a pre-trade check.
 

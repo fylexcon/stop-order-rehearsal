@@ -11,7 +11,7 @@ export type Candle = [number, number, number, number, number, number];
 export type Result = {
   verdict: keyof typeof VERDICTS;
   reason?: string;
-  stop: number;
+  stop: number | null;
   entry?: number;
   window?: { from: number; to: number; candles: number; open: number; low: number; close: number };
   trigger?: { candleStart: number; candleOpen: number; candleLow: number; openGapBps: number; lowGapBps: number };
@@ -19,10 +19,10 @@ export type Result = {
     t: number;
     slot?: number | null;
     side: string;
-    price: number;
+    price: number | null;
     usd: number | null;
-    tx: string;
-    gapBps: number;
+    tx: string | null;
+    gapBps: number | null;
     tie: { count: number; gapBpsMin: number; gapBpsMax: number; priceMin: number; priceMax: number } | null;
   };
   depth?: { usd: number; sellUsd: number; count: number; sellCount: number; unknownUsd: number };
@@ -68,12 +68,13 @@ const SOURCE_ERRORS: Record<string, string> = {
 
 const ABSTAIN_REASONS: Record<string, string> = {
   too_few_candles: `Fewer than ${RULES.MIN_CANDLES} candles with trades in this window.`,
+  candles_incomplete: "CoinGecko returned a candle with missing or invalid prices. The price path is incomplete.",
   trades_incomplete:
     "The trade feed for the trigger candle was capped, unconfirmed, had rows without a price, or was outside the stored sample, so the first sell can't be confirmed.",
   no_trade_at_or_below_stop: "The candle low reached your stop, but no individual trade at or below it was returned.",
   no_sell_at_or_below_stop: "Only buys printed at or below your stop in that candle. A stop-sell needs a sell, so there is nothing to judge.",
   print_order_ambiguous:
-    "Several sells share the first Solana slot at or below your stop, and the verdict depends on which came first. CoinGecko doesn't publish the order inside a slot.",
+    "The order of the earliest sells at or below your stop is unknown. Their prices lead to different verdicts.",
   opening_price_unavailable: "CoinGecko has no candle at the window start, so there is no opening price to use. Enter an entry price.",
   stop_not_below_entry: "The stop must be below the entry.",
   invalid_stop: "The stop price is not valid.",
@@ -289,15 +290,14 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 />
                 <Metric k="Gap below stop" v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"} />
                 <Metric
-                  k="Sell volume ≤ stop after it"
+                  k="Sell volume ≤ stop from the trigger slot or second"
                   v={r.depth ? `${usd(r.depth.sellUsd)} · ${r.depth.sellCount} sells${r.depth.unknownUsd ? ` (+${r.depth.unknownUsd} unsized)` : ""}` : "—"}
                 />
                 <Metric k="Candle closes ≤ stop" v={r.closesBelow != null ? String(r.closesBelow) : "—"} />
               </div>
               {r.print?.tie ? (
                 <div className="notice">
-                  {r.print.tie.count} sells share the first Solana slot at or below your stop. CoinGecko doesn&apos;t publish their order inside a
-                  slot, so the range is shown; the verdict is the same for all of them.
+                  {r.print.tie.count} sells could have come first. CoinGecko&apos;s data leaves their order unresolved, so these metrics show the range.
                 </div>
               ) : null}
               {r.buysAtOrBelow ? (
@@ -324,13 +324,13 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </div>
             ) : null}
 
-            {r.print ? (
+            {r.print?.tx ? (
               <div className="card stack">
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
-                  The first sell at or below your stop{r.print.tie ? " (least adverse of the tied sells)" : ""}, {utc(r.print.t)}
+                  The first sell at or below your stop, {utc(r.print.t)}
                   {r.print.slot != null ? `, slot ${r.print.slot}` : ""}, {usd(r.print.usd)}.{" "}
                   {data.proof?.ok
                     ? `Solana RPC confirms slot ${data.proof.slot}, ${data.proof.succeeded ? "succeeded" : "failed"}, ${data.proof.poolInKeys ? "and the pool account is in the transaction" : "but the pool account was not found in it"}.`
