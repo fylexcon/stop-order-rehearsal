@@ -117,3 +117,29 @@ The data supports a **per-call execution check**, not a channel leaderboard. Whe
 **NO-GO** (per Section 1 predeclared rules: **K2 failed** at 42.5% coverage vs the ≥ 70% requirement).
 
 The execution effect itself is real and large on calls that stay liquid (K3 passed at 76.5% material; K4 passed at 17.6% flipped; median return fell from -35.7% to -69.7%). However, 40% of tested calls had zero trades in the exact 1-minute candle at `T + 60 min`, and another 12.5% had no trades within 10 minutes on their top CoinGecko pool. Under Section 1, kill criteria are not relaxed after seeing data, so this fails K2 and stops at **NO-GO**. If Selim later wants to revisit it, the data problem to solve first is handling illiquid/empty-minute exits (e.g., carry-forward last trade price or live quote checks before entry rather than a strict 1-minute candle at `T + 60 min`).
+
+---
+
+## 6. Internal audit and independent review
+
+### Internal audit (read-only over cached run outputs)
+- **Why K2 failed (`17 / 40 = 42.5%`):**
+  - **16 / 40 (`no_exit_candle_at_T_plus_60m`):** `fetch_exit_price` (`research/scripts/telegram-follow-the-call.py:205-222`) queried `ohlcv/minute` with CoinGecko's default `include_empty_intervals=false` and required an exact timestamp match at `((T + 3600) // 60) * 60`. All 16 missed calls have earlier cached closes (`-60 s` to `-3000 s`; two also had `+60 s`). Carrying forward the prior cached close yields `33 / 40 (82.5%)` in diagnostic sensitivity, but violates Section 1's exact `T + 60 min` rule and introduces prices up to 50 minutes stale, so **K2 remains FAIL**.
+  - **5 / 40 (`no_trade_within_10m`):** Four of the five top-reserve pools were created after the 10-minute entry window (`$AC` failed at `06:10` UTC on `spacemancallzsolana` and later became assessable at `06:46` UTC on `pumpfunearlytrending` on the same `E8FEUm...pump` mint); the fifth (`$SHIBE`) already existed.
+  - **2 / 40:** Transient CoinGecko `URLError` failures over WARP.
+- **Delay vs. current post-crash reserve bias (17 assessable calls):**
+  - **Delay alone (`d = 60 s`, zero size cost):** **7 / 17 (41.2%)** material (`4` worse, `3` better due to negative 60s drift) and **0 / 17 (0.0%)** flipped from `R0 > 0` to `Rd,s <= 0`.
+  - **Live Jupiter `$1,000` buy quote (`priceImpactPct`) applied symmetrically as a sensitivity check:** **2 / 17 (11.8%)** flipped (below K4's 15% bar; `$INU` stayed positive at `+20.7%`).
+  - **Baseline bias:** **11 / 17 (64.7%)** assessable calls were already negative at `T = 0` before any delay or modeled slippage (`median R0 = -35.7%`). K4's `3 / 17 (17.6%)` pass relied on applying current post-crash reserves (`$1.2k–$22.0k`, `$2.3k–$4.1k` on the three flips) through linear `cost_s = s / (R / 2)`.
+
+### Independent review (read-only)
+- **Verdict:** **Agree with NO-GO.** Predeclared K2 is `17 / 40 (42.5%) < 70%` and thresholds must not be relaxed after inspecting results.
+- **Reconciliation & script checks:**
+  - Confirmed all 40 JSON calls reconcile with `research/data/telegram-calls.csv` (`11/25` `spacemancallzsolana`, `6/15` `pumpfunearlytrending`), and confirmed K3 (`13/17 = 76.5%`) and K4 (`3/17 = 17.6%`).
+  - Independently verified K1 via `67` distinct Solana calls in cached `pumpfunearlytrending` HTML (noting `summarize()` checks `total >= 30` across combined CSV rows and hard-codes the `52`-call `spacemancallzsolana` text).
+  - Noted K5 (`161` final-run credits, `222` distinct cached CoinGecko responses) leaves whole-session total spend unverified because identical cache keys overwrite across runs.
+  - Identified minor script deviations from Section 1 (`select_best_pool` inspects only page 1; `trades/range` returns newest-first so timestamp-only sorting can pick a later block within the same second, e.g., `$PINU` `P0` = `0.0000454323` vs `0.0000438820` in the earliest cached block; bounded sub-window queries can skip the true first delayed trade when a narrow slice is empty; undeclared zero-proceeds clamp `max(0, 1 - cost_s)` affects five `$1,000` calls). None of these alter the K3/K4 counts (`13/17` and `3/17`).
+- **Differentiation on a live-only pasted-call alternative:** Confirmed a live-only pre-trade check on a pasted Telegram call **fails differentiation as scoped** against `Soundings` (live quote sizing), `Tidepool` (exit-capacity checks), and `TailGuard` (generic token-risk warnings), while `SolGuard`'s exact scope was not verified locally.
+
+### Recommendation
+- Keep **NO-GO** and pause the Trading track unless Selim explicitly decides to pursue a distinct, verified mechanism. Do not pivot to a generic live pre-trade call checker without new mechanism-level differentiation.
