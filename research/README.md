@@ -1,4 +1,6 @@
-﻿# Trading & Financial Markets decision
+# Trading & Financial Markets decision
+
+**Status 10 Dec 12:50 TR: Limit Sell Evidence is NO-GO as framed.** A recount with a seller-side metric (USD traded at or above the floor) found 2 thin touches of 11 at a $1,000 ticket, not 9 of 11, and 5 of 11 at $5,000. The long-tail case was not assessable. See the correction at the top of [limit-sell-evidence-report.md](limit-sell-evidence-report.md). No idea in this repo has passed a real-data go/no-go.
 
 **Hold Settlement Currency Check at the build decision.** It is the best of the selected two because CoinGecko trade prints determine the value of the settlement assets and the scope fits one read-only flow. Its usefulness depends on a recurring choice with a material effect. That test is **not run: network blocked**. The known 26 Dec 2025 USX episode is insufficient evidence of normal-day demand. [Phase 4 report](settlement-currency-check-report.md)
 

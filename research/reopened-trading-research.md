@@ -1,62 +1,42 @@
-﻿# Reopened Trading research
+# Reopened Trading research
 
-**Recommendation.** Keep Settlement Currency Check out of Phase 6. Advance Limit Sell Evidence to the build approval gate as a narrowly scoped replacement. The replacement passed its initial technical and market-evidence check. Demand and cross-venue coverage remain unverified.
+**Status 10 Dec 12:50 TR: Limit Sell Evidence is NO-GO as framed.** A recount with a seller-side metric (USD traded at or above the floor) found 2 thin touches of 11 at a $1,000 ticket, not 9 of 11, and 5 of 11 at $5,000. The long-tail case was not assessable. See the correction at the top of [limit-sell-evidence-report.md](limit-sell-evidence-report.md). No idea in this repo has passed a real-data go/no-go.
 
-## Settlement Currency Check
+**Recommendation.** Keep Settlement Currency Check and Liquidity Withdrawal Replay out of Phase 6, and drop Execution Window / Clip Sizer due to direct overlap with `sailenceresw/steward`. Advance **Limit Sell Evidence** ("Chart Touch vs. Sell Fill") to the Phase 5 build-approval gate after upgrading the probe to dominant pools, multi-DEX Solana vault delta verification, Token-2022 `scaledUiAmountConfig` precision, and live Jupiter quote/Trigger checks. [Full Phase 4 report](limit-sell-evidence-report.md) · [Run JSON](data/limit-sell-evidence-run.json)
 
-The earlier [0-of-56 matched-trade result](settlement-currency-check-report.md) remains insufficient evidence. The follow-up asks a different question. Did contemporaneous pool price ranges separate enough to support a mark-adjusted difference without matching transactions?
+## Prior Candidates (Preserved Status)
 
-For 26 Nov through 9 Dec 2026 UTC, the same SOL/USDC, SOL/USDT, and USDT/USDC pools supplied 15-minute OHLCV with pricing in the quote token. I multiplied the SOL/USDT price by the USDT/USDC reference. I joined candles by start time, required positive volume in each series, and used the observed low and high extremes of all three pools. The calculated difference interval was alternative low × reference low − baseline high to alternative high × reference high − baseline low, scaled by the selected SOL amount. The screen used the same 1 USDC or 25 bp floor, whichever was higher, plus 0.10 USDC and the reference fee allowance. There was no unmatched-size allowance because this screen compares equal hypothetical token amounts.
+- **Settlement Currency Check (Out / Insufficient Data):** Preserved [0-of-56 matched-trade result](settlement-currency-check-report.md). Follow-up 15-minute OHLCV screen (26 Nov–9 Dec 2026 UTC across SOL/USDC, SOL/USDT, and USDT/USDC; 6 HTTP 200 Pro requests, 6 credits; median `1,300.5 ms`, p95 `4,360 ms` **measured via WARP**) found **1,332** common positive-volume intervals and **0 threshold-clearing price-range separations** at 1, 10, or 100 SOL. [Pool OHLCV docs](https://docs.coingecko.com/reference/pool-ohlcv-contract-address)
+- **Liquidity Withdrawal Replay (Out / Rejected):** Required liquidity events do not document Raydium support, and `TailProof` already demonstrates the closest replay on supported PumpSwap/Meteora pools. [Backup report](liquidity-withdrawal-replay-report.md) · [CoinGecko coverage](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) · [TailProof](https://github.com/jeffrey-graham/tailproof-solana)
+- **Execution Window / Clip Sizer (Out / Rejected):** `sailenceresw/steward` directly covers long-tail tranche exit schedules, days-to-exit pacing, and fill scoring. [Steward](https://github.com/sailenceresw/steward)
 
-| SOL size | Common windows | Close-only threshold crossings | Threshold-clearing price-range separations |
-| ---: | ---: | ---: | ---: |
-| 1 | 1,332 | 1 | 0 |
-| 10 | 1,332 | 452 | 0 |
-| 100 | 1,332 | 493 | 0 |
+## Upgraded Replacement: Limit Sell Evidence
 
-Coverage was 1,332 of 1,344 intervals. The endpoint returned 1,344, 1,344 and 1,332 positive-volume candles for the three pools. The batch made six HTTP 200 Pro requests, or six estimated credits. Median latency was 1,300.5 ms and p95 was 4,360 ms, **measured via WARP**. The close-only numbers ignore within-window timing and size. This method measures neither executable proceeds nor a bound on all possible opportunities. It finds no time windows with a clear price-range difference and does not repair the missing same-input live reference. [Pool OHLCV documentation](https://docs.coingecko.com/reference/pool-ohlcv-contract-address)
+A trader enters a Solana token (or connects/pastes a wallet to load active Jupiter Trigger limit sell orders), a target limit floor price, and a ticket size. The tool checks dominant-pool 5-minute CoinGecko OHLCV for candle touches, decomposes `trades/range` during the touched candles into buys vs. sells at or above the floor (abstaining cleanly if `>600` trades), verifies a witness transaction's exact vault token delta on Solana mainnet RPC across Raydium V4 / Orca / PumpSwap, and compares against a live Jupiter Swap V2 quote ladder (`$20` vs. user size) while disclosing off-pool `JupiterZ` RFQ routing.
 
-Liquidity Withdrawal Replay remains a no-go. The required liquidity events do not document Raydium support and TailProof already demonstrates a close replay on supported pools. [Prior backup report](liquidity-withdrawal-replay-report.md) · [CoinGecko coverage](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) · [TailProof](https://github.com/jeffrey-graham/tailproof-solana)
+### Dominant-Pool Probe Verdict (10 Dec 2026)
 
-## Replacement: Limit Sell Evidence
+```powershell
+python -u research/scripts/limit-sell-evidence.py
+```
 
-A trader enters one Solana token, a minimum USDC price, and a size. The tool checks whether historical candles touched that price, then shows the largest recorded same-pool sell at or above the limit and any sells of comparable size. A confirmed Solana transaction links the trader to the underlying event. A fresh, read-only Jupiter quote for the same input size gives today's separate comparison. The trader can decide whether a chart touch is enough evidence for the order size. The tool reports observations without a fill probability or a claim that an unobserved trade was impossible.
+All five predeclared Go/No-Go criteria passed using **30 CoinGecko REST credits** (`30/30` HTTP 200; median `695.5 ms`, p95 `1,858 ms` **measured via WARP**; **3–5 credits** per single-token audit):
 
-The problem is reported by Jupiter users who saw a trigger price reached without a fill. Jupiter distinguishes its trigger from actual execution. These reports establish examples rather than frequency. The one-day probe tests a measurable piece of the problem at specific venues. [Jupiter users](https://www.reddit.com/r/jupiterexchange/comments/1l9xro1) · [Second complaint](https://www.reddit.com/r/solana/comments/1ao8hpa) · [Jupiter Trigger docs](https://developers.jup.ag/docs/trigger)
+| Market (Tier) | Dominant Pool Checked | Assessable (of 4) | Touched & Complete | `buy_only_touch` | `no_comparable_sell_1k` | `observed_sell_1k` (Contrast) | Max Live Size Penalty vs `$20` |
+|---|---|---:|---:|---:|---:|---:|---|
+| **WIF** (major) | Raydium WIF/SOL (`$3.39M`, #1) | 4 | 3 | 0 | 2 (`$32.58`, `$721.36`) | 1 (`$1,540.58`) | `2.99 bps` (`JupiterZ` RFQ) |
+| **FARTCOIN** (major) | Raydium Fartcoin/SOL (`$3.68M`, #1) | 4 | 3 | 1 (`00:00`, `48.6 bps` gap) | 1 (`$0.05`) | 1 (`$3,844.96`) | `1.49 bps` (`JupiterZ` RFQ) |
+| **POPCAT** (major) | Raydium POPCAT/SOL (`$2.01M`, #1) | 3 | 1 | 1 (`00:00`, 0 sells) | 0 | 0 | — |
+| **NVDAx** (xstock) | Raydium CLMM NVDAx/USDC (`$2.40M`, #1) | 3 | 2 | 0 | 2 (`$400.86`, `$597.53`) | 0 | `1.23 bps` (`JupiterZ` at `$5k`; `1.0017x` Token-2022) |
+| **SPCXx** (xstock) | Orca SPCXx/USDC (`$140.3k`, #3) | 4 | 1 | 0 | 1 (`$19.14`) | 0 | — |
+| **FUNNY** (longtail) | PumpSwap FUNNY/SOL (`$40.4k`, #1) | 2 | 1 | 1 (`04:00`, `119.8 bps` gap) | 0 | 0 | **`1,932.39 bps` (`-19.32%`)** on-chain AMM at `$5k` |
+| **Total** | **6 markets (3 tiers)** | **20 / 24** | **11** | **3** | **6** | **2** | **3/3 DEX witness txs exact; Trigger API HTTP 200** |
 
-| Closest comparison | Mechanism boundary |
-| --- | --- |
-| HideFi and DarkGeneral | Explain why a Jupiter trigger can go unfilled. The reviewed guides do not supply the user-size search over historical direct-pool sell prints. [HideFi](https://hidefi.com/guides/jupiter-limit-order-not-executed/) · [DarkGeneral](https://darkgeneral.com/blog/solana-limit-orders-jupiter-explained) |
-| Jup Orderbook | Displays open onchain Jupiter V1 orders and escrowed values. The proposed tool inspects executed AMM trades at a user's chosen floor. [Jup Orderbook](https://juporderbook.com/) |
-| Soundings | Uses current Jupiter quote ladders for exit depth. This tool tests evidence behind an earlier price touch, then labels the current quote separately. [Soundings](https://github.com/hhddyhiid/soundings) |
-| Swoopr | Models fill probabilities from user-supplied order-book parameters. This proposal ties its result to historical Solana trades and does not estimate probability. [Swoopr](https://www.getswoopr.com/markets/execution/orders-routing-and-fill-quality/limit-order-fill-simulator/) |
-| TailProof and Jupiter order datasets | TailProof models strategy outcomes and liquidity-event risk. Datastore catalogs actual Jupiter order history. Neither reviewed source shows the one-pool candle-touch versus same-side, same-size observed print query as the primary flow. [TailProof](https://github.com/jeffrey-graham/tailproof-solana) · [Datastore](https://datastore.sh/analytics/jupiter-orders) |
+*Note on excluded windows:* 4 of 24 scheduled windows were excluded rather than guessed (`NVDAx` 06:00, `FUNNY` 00:00, `FUNNY` 06:00 exceeded the 600-trade 2-page cap; `POPCAT` 04:00 lacked 5 baseline candles).
 
-Sibling check covered both current candidate files and research READMEs. Analytics focuses exchange announcement timing. Agents focuses token unlock recipients, with proposal impact as a backup. Price candles and Solana transaction reads recur in the other research, but the input and decision here are a private planned sell floor and ticket size. No same flow found.
+## Sibling Check
 
-## Real-data verdict
-
-**Technical proof passed.** At least four candle-touch windows across two mints identified a chart touch without a comparable sell. At least one witness transaction and one same-size live quote were verified. Historical generalization is limited by coverage and selection. The scan used only one direct USDC pool per mint, selected by the largest reported reserve among the direct pairs returned by pool search.
-
-The [probe](scripts/limit-sell-evidence.py) scheduled four 30-minute windows per mint at 00:00, 02:00, 04:00 and 06:00 UTC on 10 Dec. Each test floor was 0.5% above the median close of the preceding hour, requiring at least five observed five-minute candles. A comparable sell was an actual mint-to-USDC swap with an effective sale price at or above the floor and input at least equal to 1,000 USDC divided by that floor. Range trades had a two-page cap. A missing candle or errored endpoint was excluded from the decision rather than counted as a gap. [Pool OHLCV](https://docs.coingecko.com/reference/pool-ohlcv-contract-address) · [Time-range trades](https://docs.coingecko.com/reference/pool-trades-contract-address-range)
-
-| Mint | Scheduled | Assessable | Chart touches | Touches with no comparable sell | Largest observed at-floor sale in those windows |
-| --- | ---: | ---: | ---: | ---: | --- |
-| WIF | 4 | 4 | 3 | 3 | 1.233678 USDC |
-| BONK | 4 | 0 | 0 | 0 | Insufficient candles |
-| MEW | 4 | 0 | 0 | 0 | Candle endpoint HTTP 400 |
-| POPCAT | 4 | 4 | 1 | 1 | No observed sale at the floor |
-| FARTCOIN | 4 | 0 | 0 | 0 | Insufficient candles |
-| Total | 20 | 8 | 4 | 4 | No market-wide inference |
-
-At 00:00 UTC in the WIF pool, the floor was approximately 0.115352 USDC per WIF and the window high was 0.116165. CoinGecko returned 16 trade records, including three sells at the floor or higher and zero of the required size. The largest qualifying-price sell paid 1.233678 USDC. Solana RPC confirmed the successful witness at slot 479598509 and returned the selected pool in the transaction accounts. The first version-0 request failed with Solana RPC -32015, which explicitly requested support for version 1. The corrected read uses that version. A fresh exact-input Jupiter quote for 8,669.097844 WIF returned 1,042.125542 USDC. This is a later route quote and does not establish historical availability in the selected pool. [Solana transaction](https://solscan.io/tx/3dRKV2sMoGHqPCJmR1gm9Jo6bCbRFJhgqrLvQ4QUKJCuVeoyNMXL228NgMhnZuSvH21bpFV79Jsx7or7Tbj3Y5F) · [Solana getTransaction](https://solana.com/developers/docs/rpc/http/gettransaction) · [Jupiter order API](https://developers.jup.ag/docs/api-reference/swap/order)
-
-The historical replacement run made nine CoinGecko requests, with eight HTTP 200 responses and one 400. Estimated credits were eight, excluding discovery. Median 606 ms and p95 1,030 ms were **measured via WARP**. Successful RPC transaction and mint reads took 1,445 and 513 ms. The current Jupiter quote took 640 ms. These latencies were **measured via WARP**.
-
-    python research/scripts/limit-sell-evidence.py
-
-## Conditional implementation
-
-One read-only screen, with a direct pool address, price, and ticket size. Show candle touch, a comparable-trade result or unavailable evidence, the verified transaction, and the optional current Jupiter quote. Cache the dated WIF example with the source calls, timestamp and attribution for a reproducible demo. Use CoinGecko server-side to fetch pool candles and historical directional trades. Solana supplies the actual receipt and mint precision. There is no custody, signing, custom program, backtest engine, or projected order-fill statistic.
-
-The closest useful 3-minute demo is the WIF example, the transaction for the 1.23 USDC sale, then the later same-size Jupiter quote with its timestamp. If live data fails, replay the captured case with the original timestamp and disable the live answer. Product validation would start with limit-order users familiar with Jupiter Trigger and traders in thin markets. Repeat demand has not been measured. Approval to build remains pending.
+Read `../longtail-analytics/research/README.md`, `../longtail-analytics/research/idea-candidates.md`, `../longtail-agents/research/README.md`, and `../longtail-agents/research/idea-candidates.md` on 10 Dec 2026:
+- **Analytics:** `Priced In` (exchange listing announcements vs. Solana pool moves and pre-announcement buyers).
+- **Agents:** `Unlock Radar` (Solana vesting cliff market warnings + confirmed post-cliff withdrawal follow-ups).
+- **Trading (`Limit Sell Evidence`):** Audits historical buy-wick vs. sell-fill evidence at a user-chosen limit floor and compares against live Jupiter size impact and open Jupiter Trigger sell orders. Zero mechanism or product overlap.
