@@ -3,3 +3,11 @@
 .env*.local
 __pycache__/
 research/data/telegram-cache/
+research/data/s3-cache/
+node_modules/
+.next/
+.vercel/
+exports/
+out/
+*.tsbuildinfo
+next-env.d.ts
