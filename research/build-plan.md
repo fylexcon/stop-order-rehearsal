@@ -52,7 +52,7 @@ Next.js 16 (App Router) + TypeScript, mirroring `../longtail-analytics`. Pure lo
 - `app/api/replay`, `app/api/feedback`, `app/api/quote`: thin route wrappers.
 - `data/fixtures/`: committed replay of the FARTCOIN 20 Nov session (trades/range verified available, 10 Dec).
 
-## Milestones (report with test count and SHA)
+## Milestones (each reported with test count and SHA)
 
 1. **Core math with tests**: `npm test` green. Target 11 Dec 00:00 TR.
 2. **App working locally**: `/app` runs a live replay plus the fixture fallback. Target 11 Dec 14:00.

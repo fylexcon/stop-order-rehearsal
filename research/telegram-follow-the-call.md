@@ -1,6 +1,6 @@
 # Telegram call channels: Follow-the-Call check
 
-Research only. Go/no-go to Selim by 10 Dec 2026, 19:00 TR. No build without Selim's yes.
+Research only. Go/no-go decision due 10 Dec 2026, 19:00 TR. No build without Selim's yes.
 
 ## 1. Kill criteria (declared 10 Dec 2026 ~13:15 TR, before any channel was read or any price fetched)
 

@@ -10,7 +10,7 @@
 
 1. Run the prescribed CoinGecko ping and the [measurement script](scripts/settlement-feasibility.py) when normal direct access is available. Report scheduled and eligible windows, material windows and days, actual sizes, amounts and costs. Require at least half the 56 windows to be eligible at a relevant size and at least 10% of eligible windows to be material across at least three days.
 2. Obtain two contemporaneous Jupiter quotes for the same input size, supported Solana mint reads and a matched set of reference prints. Confirm fees and show a material comparison robust to quote noise. Use USDC-equivalent units without an independently supported dollar anchor. Save the original data with timestamps and permitted attribution.
-3. Confirm with Selim before Phase 6. If recurrence fails at adequate coverage, reject the main. If access stays blocked or coverage is inadequate, hold it as inconclusive. In either case ask Selim for a new fallback or a decision to stop this track. The original backup fails the present coverage and differentiation checks.
+3. Confirm with Selim before Phase 6. If recurrence fails at adequate coverage, reject the main. If access stays blocked or coverage is inadequate, hold it as inconclusive. In either case choose a new fallback or decide to stop this track. The original backup fails the present coverage and differentiation checks.
 
 ## Sibling check
 
