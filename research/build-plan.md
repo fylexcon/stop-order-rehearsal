@@ -12,7 +12,7 @@ Everything the app shows is one of two kinds. The UI labels each one.
 
 **Observed (from CoinGecko onchain data for the named pool):**
 - **Trigger candle:** the first OHLCV candle whose low is at or below the stop.
-- **Trigger print:** the first sell trade in that candle priced at or below the stop. Its time, price and USD size.
+- **Trigger print:** the first sell trade in that candle priced at or below the stop, ordered by second and then Solana slot (CoinGecko `block_number`). Buys never qualify. Sells tied in the first slot are shown as a range; if the tie changes the verdict, the app abstains. Its time, slot, price and USD size.
 - **Gap below stop:** (stop − trigger print price) / stop, in bps. This is "slippage versus the trigger" if the order had filled at that print. It is not a claim that it would have.
 - **Depth below stop:** USD volume and number of trades priced at or below the stop, from the trigger print to the end of that candle.
 - **Wick or not:** the minutes the pool's candle closes stayed at or below the stop, and the session close vs the stop and the entry.
