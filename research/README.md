@@ -1,0 +1,21 @@
+﻿# Trading & Financial Markets decision
+
+**Hold Settlement Currency Check at the build decision.** It is the best of the selected two because CoinGecko trade prints determine the value of the settlement assets and the scope fits one read-only flow. Its usefulness depends on a recurring choice with a material effect. That test is **not run: network blocked**. The known 26 Dec 2025 USX episode is insufficient evidence of normal-day demand. [Phase 4 report](settlement-currency-check-report.md)
+
+**Retire Liquidity Withdrawal Replay as the automatic backup.** The original Raydium CPMM design depends on CoinGecko liquidity events. Current documentation lists PumpSwap and Meteora DAMM v2 for Solana. TailProof already uses that supported data for event-backed stress and capacity analysis. Runtime Raydium coverage was not tested. [Backup report](liquidity-withdrawal-replay-report.md) · [CoinGecko docs](https://docs.coingecko.com/reference/pool-liquidity-events-contract-address) · [TailProof](https://github.com/jeffrey-graham/tailproof-solana)
+
+## Verify before confirming the build
+
+1. Run the prescribed CoinGecko ping and the [measurement script](scripts/settlement-feasibility.py) when normal direct access is available. Report scheduled and eligible windows, material windows and days, actual sizes, amounts and costs. Require at least half the 56 windows to be eligible at a relevant size and at least 10% of eligible windows to be material across at least three days.
+2. Obtain two contemporaneous Jupiter quotes for the same input size, supported Solana mint reads and a matched set of reference prints. Confirm fees and show a material comparison robust to quote noise. Use USDC-equivalent units without an independently supported dollar anchor. Save the original data with timestamps and permitted attribution.
+3. Confirm with Selim before Phase 6. If recurrence fails at adequate coverage, reject the main. If access stays blocked or coverage is inadequate, hold it as inconclusive. In either case ask Selim for a new fallback or a decision to stop this track. The original backup fails the present coverage and differentiation checks.
+
+## Sibling check
+
+Read Analytics' and AI Agents' current candidate files again before the checkpoint. Neither had a research README. Analytics leads with Priced In and Late Score, and Agents with Claim Check and Call Auditor. Their use of trade data supports headline timing or chat-claim evaluation. None makes a stablecoin output choice for a specific sell. Both previously dropped LP-event watcher ideas that would have shared Withdrawal Replay's data.
+
+- Analytics candidates (separate repository)
+- AI Agents candidates (separate repository)
+
+[Conditional build plan](build-plan.md) · [Original shortlist and critique](idea-candidates.md)
+
