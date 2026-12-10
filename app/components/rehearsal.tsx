@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { VERDICTS, RULES } from "@/lib/replay.mjs";
 import { ReplayChart } from "./chart";
+import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
 import { price, usd, pct, bps, utc, short } from "./format";
 
 export type Candle = [number, number, number, number, number, number];
@@ -13,20 +14,35 @@ export type Result = {
   entry?: number;
   window?: { from: number; to: number; candles: number; open: number; low: number; close: number };
   trigger?: { candleStart: number; candleOpen: number; candleLow: number; openGapBps: number; lowGapBps: number };
-  print?: { t: number; side: string; price: number; usd: number; tx: string; gapBps: number; sideMatched: boolean };
-  depth?: { usd: number; sellUsd: number; count: number };
+  print?: {
+    t: number;
+    slot?: number | null;
+    side: string;
+    price: number;
+    usd: number | null;
+    tx: string;
+    gapBps: number;
+    tie: { count: number; gapBpsMin: number; gapBpsMax: number; priceMin: number; priceMax: number } | null;
+  };
+  depth?: { usd: number; sellUsd: number; count: number; sellCount: number; unknownUsd: number };
+  buysAtOrBelow?: number;
+  firstCandleAt?: number | null;
   closesBelow?: number;
   closedBelowAtEnd?: boolean;
   heldReturnPct?: number | null;
   stoppedReturnPct?: number | null;
+  stoppedReturnRange?: [number | null, number | null] | null;
 };
+type Basis = { entry: "entry" | "window_open"; stop: "price" | "pct_of_entry" | "pct_of_window_open"; openAt: number };
 type Payload = {
   source: { kind: "live" | "replay"; id?: string; capturedAt?: string; fetchedAt?: string };
   pool: { address: string; name: string; dex: string | null; reserveUsd: number | null } | null;
   mint: string;
   candles: Candle[];
   result?: Result;
-  tradeSample: { count: number; complete: boolean; outsideSample: boolean } | null;
+  input?: { start: number; hours: number };
+  basis?: Basis | null;
+  tradeSample: { count: number; complete: boolean; incomplete?: string | null; outsideSample: boolean } | null;
   proof: { ok: boolean; slot?: number; succeeded?: boolean; poolInKeys?: boolean; error?: string } | null;
   error?: string | null;
 };
@@ -46,18 +62,22 @@ const SOURCE_ERRORS: Record<string, string> = {
   pool_not_found: "CoinGecko has no Solana pool at that address.",
   pool_mint_mismatch: "That pool's base token is not the mint you entered.",
   no_pool_for_mint: "CoinGecko lists no Solana pool where this mint is the base token.",
+  no_cursor_metadata: "CoinGecko's trade feed did not confirm it was complete.",
 };
 
 const ABSTAIN_REASONS: Record<string, string> = {
   too_few_candles: `Fewer than ${RULES.MIN_CANDLES} candles with trades in this window.`,
-  trades_incomplete: "The trade feed for the trigger candle was capped or outside the stored sample, so the trigger print can't be confirmed.",
+  trades_incomplete:
+    "The trade feed for the trigger candle was capped, unconfirmed, had rows without a price, or was outside the stored sample, so the first sell can't be confirmed.",
   no_trade_at_or_below_stop: "The candle low reached your stop, but no individual trade at or below it was returned.",
+  no_sell_at_or_below_stop: "Only buys printed at or below your stop in that candle. A stop-sell needs a sell, so there is nothing to judge.",
+  print_order_ambiguous:
+    "Several sells share the first Solana slot at or below your stop, and the verdict depends on which came first. CoinGecko doesn't publish the order inside a slot.",
+  opening_price_unavailable: "CoinGecko has no candle at the window start, so there is no opening price to use. Enter an entry price.",
   stop_not_below_entry: "The stop must be below the entry.",
   invalid_stop: "The stop price is not valid.",
 };
 
-const toLocal = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16);
-const fromLocal = (s: string) => Math.floor(Date.parse(s + ":00Z") / 1000);
 
 export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
@@ -73,6 +93,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
     setBusy(true);
     setError(null);
     const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== "") as [string, string][]);
+    let shareParams = params;
     try {
       const res = await fetch(`/api/replay?${params}`);
       const j = await res.json();
@@ -81,14 +102,21 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         setData(null);
       } else {
         setData(j);
-        // Fill blank fields from what was actually replayed, so the form matches the chart.
+        // Show what was actually replayed: the normalized start, and the pool a mint resolved
+        // to. The pool goes into the URL so a share link can't switch pools later.
+        const pinPool = j.source?.kind === "live" && !query.pool && j.pool?.address ? String(j.pool.address) : undefined;
+        if (pinPool || j.input?.start) {
+          shareParams = new URLSearchParams(params);
+          if (pinPool) shareParams.set("pool", pinPool);
+          if (j.input?.start && !query.demo) shareParams.set("start", String(j.input.start));
+        }
         setQ((p) => ({
           ...p,
-          start: p.start || String(j.result?.window?.from ?? ""),
+          start: j.input?.start ? String(j.input.start) : p.start,
           hours: p.hours || String(j.input?.hours ?? "24"),
         }));
       }
-      window.history.replaceState(null, "", `/app?${params}`);
+      window.history.replaceState(null, "", `/app?${shareParams}`);
     } catch {
       setError("Network error. Try again, or load the demo replay.");
     } finally {
@@ -142,7 +170,10 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         <label className="field">
           Token mint
           <input value={q.mint ?? ""} onChange={set("mint")} placeholder="e.g. 9BB6NFEc…pump" spellCheck={false} autoComplete="off" />
-          <span className="hint">We use its deepest pool on CoinGecko. Or give a pool:</span>
+          <span className="hint">
+            We use the highest-reserve pool among those CoinGecko lists first for this token (as the base token). Share links pin that pool. Or
+            give a pool:
+          </span>
         </label>
         <label className="field">
           Pool address (optional)
@@ -175,8 +206,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
             Window start (UTC)
             <input
               type="datetime-local"
-              value={q.start ? toLocal(Number(q.start)) : ""}
-              onChange={(e) => setQ((p) => ({ ...p, start: String(fromLocal(e.target.value)) }))}
+              step={900}
+              value={toLocalInput(q.start)}
+              onChange={(e) => setQ((p) => ({ ...p, start: fromLocalInput(e.target.value) }))}
             />
           </label>
           <label className="field">
@@ -239,7 +271,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <i style={{ background: "var(--accent)" }} />
                   Stop
                 </span>
-                <span>◎ First trade at or below the stop</span>
+                <span>◎ First sell at or below the stop</span>
                 <span>15-minute candles, USD</span>
               </div>
             </div>
@@ -249,22 +281,52 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 <strong>What the pool actually did</strong> <span className="tag observed">Observed</span>
               </div>
               <div className="metrics">
-                <Metric k="Entry" v={price(r.entry)} />
-                <Metric k="Stop" v={price(r.stop)} />
+                <Metric k={data.basis?.entry === "window_open" ? "Entry (window open)" : "Entry (yours)"} v={price(r.entry)} />
+                <Metric k={data.basis?.stop === "price" || !data.basis ? "Stop" : `Stop (% of ${data.basis.stop === "pct_of_entry" ? "entry" : "window open"})`} v={price(r.stop)} />
+                <Metric k="Window (UTC)" v={r.window ? `${utc(r.window.from).slice(5, 16)} → ${utc(r.window.to).slice(5, 16)}` : data.input ? utc(data.input.start).slice(5, 16) : "—"} />
                 <Metric k="Window low" v={price(r.window?.low)} />
                 <Metric k="Window close" v={price(r.window?.close)} />
                 <Metric k="First touch (candle, UTC)" v={r.trigger ? utc(r.trigger.candleStart).slice(5, 16) : "—"} />
-                <Metric k="First trade ≤ stop" v={r.print ? price(r.print.price) : "—"} />
-                <Metric k="Gap below stop" v={r.print ? bps(r.print.gapBps) : "—"} />
-                <Metric k="Volume ≤ stop after it" v={r.depth ? `${usd(r.depth.usd)} · ${r.depth.count} trades` : "—"} />
+                <Metric
+                  k="First sell ≤ stop"
+                  v={r.print ? (r.print.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print.price)) : "—"}
+                />
+                <Metric k="Gap below stop" v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"} />
+                <Metric
+                  k="Sell volume ≤ stop after it"
+                  v={r.depth ? `${usd(r.depth.sellUsd)} · ${r.depth.sellCount} sells${r.depth.unknownUsd ? ` (+${r.depth.unknownUsd} unsized)` : ""}` : "—"}
+                />
                 <Metric k="Candle closes ≤ stop" v={r.closesBelow != null ? String(r.closesBelow) : "—"} />
-                <Metric k="If stopped at that trade" v={pct(r.stoppedReturnPct)} />
-                <Metric k="If held to window close" v={pct(r.heldReturnPct)} />
               </div>
-              {r.print && !r.print.sideMatched ? (
-                <div className="notice">No sell printed at or below the stop in that candle; the first trade shown is a buy.</div>
+              {r.print?.tie ? (
+                <div className="notice">
+                  {r.print.tie.count} sells share the first Solana slot at or below your stop. CoinGecko doesn&apos;t publish their order inside a
+                  slot, so the range is shown; the verdict is the same for all of them.
+                </div>
+              ) : null}
+              {r.buysAtOrBelow ? (
+                <div className="hint">
+                  {r.buysAtOrBelow} buy{r.buysAtOrBelow === 1 ? "" : "s"} also printed at or below the stop in that candle. They show the touch but are not
+                  what a stop-sell would meet.
+                </div>
               ) : null}
             </div>
+
+            {r.stoppedReturnPct != null || r.heldReturnPct != null ? (
+              <div className="card stack">
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <strong>What-if returns</strong> <span className="tag modelled">Hypothetical</span>
+                </div>
+                <div className="metrics">
+                  <Metric
+                    k="If sold at that first sell"
+                    v={r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)}
+                  />
+                  <Metric k="If held to window close" v={pct(r.heldReturnPct)} />
+                </div>
+                <div className="hint">Arithmetic on observed prices from the entry. Not a fill: your order may have filled elsewhere, later, or not at all.</div>
+              </div>
+            ) : null}
 
             {r.print ? (
               <div className="card stack">
@@ -272,7 +334,8 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
-                  The first trade at or below your stop, {utc(r.print.t)}, {r.print.side} of {usd(r.print.usd)}.{" "}
+                  The first sell at or below your stop{r.print.tie ? " (least adverse of the tied sells)" : ""}, {utc(r.print.t)}
+                  {r.print.slot != null ? `, slot ${r.print.slot}` : ""}, {usd(r.print.usd)}.{" "}
                   {data.proof?.ok
                     ? `Solana RPC confirms slot ${data.proof.slot}, ${data.proof.succeeded ? "succeeded" : "failed"}, ${data.proof.poolInKeys ? "and the pool account is in the transaction" : "but the pool account was not found in it"}.`
                     : `Solana RPC check unavailable${data.proof?.error ? ` (${data.proof.error})` : ""}.`}{" "}

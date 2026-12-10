@@ -11,7 +11,7 @@ import type { Candle, Result } from "./components/rehearsal";
 const FAQ: [string, React.ReactNode][] = [
   [
     "What does Stop Rehearsal actually tell me?",
-    "It takes a stop price you are thinking about and replays it against a real past window of one Solana pool. It shows whether that pool's price reached your stop, the first real trade at or below it, how far below the stop that trade was, how much traded down there, and whether the price recovered. Then it gives one of five plain verdicts.",
+    "It takes a stop price you are thinking about and replays it against a real past window of one Solana pool. It shows whether that pool's price reached your stop, the first real sell at or below it (in Solana slot order), how far below the stop that sell was, how much was sold down there, and whether the price recovered. Then it gives one of five plain verdicts.",
   ],
   [
     "Is this a prediction of what my stop will do next time?",
@@ -24,16 +24,16 @@ const FAQ: [string, React.ReactNode][] = [
   [
     "Where does the data come from?",
     <>
-      Candles and individual trades come from the CoinGecko onchain API (GeckoTerminal data) for the exact pool. The trade at or below your stop is then checked on Solana mainnet with RPC <code>getTransaction</code>, and linked to Solscan.
+      Candles and individual trades come from the CoinGecko onchain API (GeckoTerminal data) for the exact pool. The first sell at or below your stop is then checked on Solana mainnet with RPC <code>getTransaction</code>, and linked to Solscan.
     </>,
   ],
   [
     "Why did I get “abstain”?",
-    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped, or when no individual trade at or below the stop came back. An honest “not enough data” beats a confident wrong answer.",
+    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry. An honest “not enough data” beats a confident wrong answer.",
   ],
   [
     "Which pools work?",
-    "Any Solana pool CoinGecko lists. If you give a token mint, we use its deepest pool where that token is the base. You can also paste a specific pool address.",
+    "Any Solana pool CoinGecko lists. If you give a token mint, we use the highest-reserve pool, among the first page of pools CoinGecko lists for it, where that token is the base. Share links pin that pool. You can also paste a specific pool address.",
   ],
   [
     "Do I need to connect a wallet?",
@@ -66,7 +66,7 @@ export default function Home() {
               <h1>Rehearse your stop-loss before the market does.</h1>
               <p className="lead">
                 Pick a token, a stop and a past window. Stop Rehearsal replays that pool&apos;s real trades and shows what your stop would have
-                met: the first trade below it, the gap, the depth and whether price came back.
+                met: the first sell below it, the gap, the depth and whether price came back.
               </p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <Link className="btn primary" href="/app">
@@ -93,7 +93,7 @@ export default function Home() {
               <ReplayChart candles={candles} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
               <div className="metrics">
                 <div className="metric">
-                  <div className="k">First trade ≤ stop</div>
+                  <div className="k">First sell ≤ stop</div>
                   <div className="v">{price(r.print?.price)}</div>
                 </div>
                 <div className="metric">
@@ -101,7 +101,7 @@ export default function Home() {
                   <div className="v">{bps(r.print?.gapBps)}</div>
                 </div>
                 <div className="metric">
-                  <div className="k">Stopped vs held</div>
+                  <div className="k">Hypothetical: stopped vs held</div>
                   <div className="v">
                     {pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}
                   </div>
@@ -145,13 +145,13 @@ export default function Home() {
             <div className="stack">
               <h2>Observed, not imagined</h2>
               <p className="muted">
-                Every number is labelled. <strong>Observed</strong> numbers come from the pool&apos;s own candles and trades. We never invent a fill
-                price or a probability.
+                Every number is labelled. <strong>Observed</strong> numbers come from the pool&apos;s own candles and trades. The stopped and held
+                returns are <strong>hypothetical</strong> arithmetic on those prices. We never invent a fill price or a probability.
               </p>
               <ul className="ticks">
-                <li>First trade at or below your stop, with its time and size</li>
+                <li>First sell at or below your stop, in Solana slot order, with its time and size</li>
                 <li>Gap below the stop in basis points</li>
-                <li>Volume that traded at or below the stop</li>
+                <li>Sell volume at or below the stop</li>
                 <li>How long price stayed below, and where the window closed</li>
                 <li>Transaction checked with Solana RPC and linked to Solscan</li>
               </ul>

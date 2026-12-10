@@ -57,3 +57,21 @@ test("API routes answer without a key: demo works, live degrades politely", asyn
   const fb = await fetch(`${BASE}/api/feedback`);
   assert.equal(fb.status, 200);
 });
+
+test("hostile or malformed queries never 500", async () => {
+  const paths = [
+    "/app?mint=9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump&stop=0.07&start=abc",
+    "/app?demo=constructor&stop=1",
+    "/r?demo=constructor&stop=1",
+    "/r?demo=__proto__&stop=1",
+    "/api/og?demo=constructor&stop=1",
+    "/api/replay?demo=constructor&stop=1",
+    "/api/replay?mint=9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump&stop=0.07&start=abc",
+  ];
+  const bad = [];
+  for (const p of paths) {
+    const res = await fetch(BASE + p);
+    if (res.status >= 500) bad.push(`${p} -> ${res.status}`);
+  }
+  assert.deepEqual(bad, []);
+});

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { runQuery } from "@/lib/api-replay.mjs";
 import { VERDICTS } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
+import { clientIp } from "@/lib/ratelimit.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -24,18 +25,23 @@ export async function GET(request: Request) {
   let title = "Rehearse your stop-loss before the market does.";
   let pool = "Solana pools · real trades";
   let lines: string[] = ["Replay a stop against a pool's real CoinGecko trades."];
+  let verified = false;
   if (Object.keys(q).length) {
     try {
-      const out = await runQuery(q);
+      const out = await runQuery(q, { ip: clientIp(request) });
       const r = out.body?.result;
       if (out.status === 200 && r) {
         verdict = r.verdict;
         title = VERDICTS[r.verdict as keyof typeof VERDICTS];
         pool = `${out.body.pool?.name ?? "Pool"} · ${new Date((r.window?.from ?? 0) * 1000).toISOString().slice(0, 10)}`;
+        const tie = r.print?.tie;
+        const gap = tie ? `${tie.gapBpsMin.toFixed(1)}–${tie.gapBpsMax.toFixed(1)}` : r.print?.gapBps?.toFixed(1);
         lines = [
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
-          r.print ? `First trade at or below stop: ${fmt(r.print.price)} (${r.print.gapBps.toFixed(1)} bps below)` : "No trade at or below the stop",
+          r.print ? `First sell at or below stop: ${fmt(r.print.price)} (${gap} bps below)` : "No sell at or below the stop",
         ];
+        const p = out.body.proof;
+        verified = Boolean(r.print && p?.ok && p.succeeded && p.poolInKeys);
       }
     } catch {
       /* fall back to the generic card */
@@ -66,7 +72,7 @@ export async function GET(request: Request) {
           ))}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#8796a6" }}>
-          <div>Powered by CoinGecko API · verified on Solana</div>
+          <div>{verified ? "Powered by CoinGecko API · trade verified on Solana" : "Powered by CoinGecko API"}</div>
           <div>Not financial advice</div>
         </div>
       </div>
