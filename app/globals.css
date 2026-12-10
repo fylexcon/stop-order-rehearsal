@@ -439,3 +439,62 @@ code {
   font-family: var(--mono);
   font-size: 0.92em;
 }
+
+/* Small screens */
+.app-grid > *,
+.hero-grid > *,
+.two-col > *,
+.steps > *,
+.row2 > *,
+.verdict > * {
+  min-width: 0;
+}
+.hint,
+.muted,
+.verdict {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 880px) {
+  .app-grid,
+  .hero-grid,
+  .two-col,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .wrap {
+    padding: 0 16px;
+  }
+  .nav {
+    gap: 12px;
+  }
+  .nav .nav-wide {
+    display: none;
+  }
+  .hero {
+    padding: 36px 0 28px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .verdict {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .metrics {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .metric .v {
+    font-size: 14px;
+  }
+  .footer .wrap > div {
+    text-align: left !important;
+  }
+}

@@ -59,9 +59,9 @@ const ABSTAIN_REASONS: Record<string, string> = {
 const toLocal = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 16);
 const fromLocal = (s: string) => Math.floor(Date.parse(s + ":00Z") / 1000);
 
-export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefault: Query & { id: string } }) {
+export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
-  const seed = hasQuery ? initial : { ...demoDefault, demo: demoDefault.id };
+  const seed = hasQuery ? initial : demos[0].query;
   const [q, setQ] = useState<Query>(seed);
   const [mode, setMode] = useState<"price" | "pct">(seed.stopPct ? "pct" : "price");
   const [data, setData] = useState<Payload | null>(null);
@@ -113,8 +113,7 @@ export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefaul
     run(next);
   };
 
-  const loadDemo = () => {
-    const d = { ...demoDefault, demo: demoDefault.id };
+  const loadDemo = (d: Query) => {
     setQ(d);
     setMode("price");
     run(d);
@@ -194,9 +193,16 @@ export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefaul
         <button className="btn primary" disabled={busy} type="submit">
           {busy ? "Replaying…" : "Replay this stop"}
         </button>
-        <button className="btn" type="button" onClick={loadDemo} disabled={busy}>
-          Load the FARTCOIN demo
-        </button>
+        <div className="field">
+          <span>Recorded demos (no API calls)</span>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {demos.map((d) => (
+              <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}>
+                {d.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="hint">Live runs use 3–5 CoinGecko calls. Past windows are cached.</p>
       </form>
 

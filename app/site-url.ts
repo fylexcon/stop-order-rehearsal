@@ -1,9 +1,9 @@
+export const CANONICAL_URL = "https://stoprehearsal.vercel.app";
+
+/** Canonical site URL for metadata and OG links. Override with NEXT_PUBLIC_SITE_URL (e.g. for local dev). */
 export function siteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit.replace(/\/$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return `https://${vercel}`;
-  return "http://localhost:3000";
+  return explicit ? explicit.replace(/\/$/, "") : CANONICAL_URL;
 }
 
 export const SHARE_KEYS = ["mint", "pool", "stop", "stopPct", "entry", "start", "hours", "demo"] as const;

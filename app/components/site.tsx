@@ -19,7 +19,7 @@ export function Header() {
           Stop Rehearsal
         </Link>
         <nav className="nav" aria-label="Main">
-          <Link href="/#how">How it works</Link>
+          <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#faq">FAQ</Link>
           <Link href="/app">Open app</Link>
         </nav>

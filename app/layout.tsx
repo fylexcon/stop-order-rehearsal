@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Stop Rehearsal",
   description: "Replay your stop-loss against a Solana pool's real trades before you set it.",
   metadataBase: new URL(siteUrl()),
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Stop Rehearsal",
     description: "Replay your stop-loss against a Solana pool's real trades before you set it.",

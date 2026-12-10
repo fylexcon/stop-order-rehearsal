@@ -10,7 +10,7 @@ The trade is then checked on Solana mainnet.
 
 Long Tail hackathon (CoinGecko API × Superteam), **Trading & Financial Markets** track. Built from scratch during the hackathon, starting 10 Dec 2026. Research and the build plan are in [`research/`](research/).
 
-- Live app: _link added after the Vercel import_
+- Live app: **https://stoprehearsal.vercel.app**
 - Demo video: _link added before submission_
 
 ![Landing page](docs/screenshots/landing.png)
@@ -62,7 +62,7 @@ cp .env.example .env    # add COINGECKO_API_KEY for live replays (optional for t
 npm run dev             # http://localhost:3000
 ```
 
-Without any keys, the landing page, the recorded FARTCOIN demo, the share pages and the OG cards all work. Live replays need `COINGECKO_API_KEY`. Feedback and sign-up need the Resend variables; until they are set, the forms show "opens soon".
+Without any keys, the landing page, the two recorded demos (FARTCOIN wick, Chadmas gap-through), the share pages and the OG cards all work. Live replays need `COINGECKO_API_KEY`. Feedback and sign-up need the Resend variables; until they are set, the forms show "opens soon".
 
 ### Tests
 
