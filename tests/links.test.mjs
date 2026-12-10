@@ -11,7 +11,7 @@ let server;
 before(async () => {
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT), "-H", "127.0.0.1"], {
     stdio: "ignore",
-    env: { ...process.env, COINGECKO_API_KEY: "" },
+    env: { ...process.env, COINGECKO_API_KEY: "", RESEND_API_KEY: "" },
   });
   for (let i = 0; i < 60; i++) {
     try {
@@ -54,7 +54,7 @@ test("API routes answer without a key: demo works, live degrades politely", asyn
   assert.equal((await demo.json()).result.verdict, "wick_only");
   const og = await fetch(`${BASE}/api/og?demo=fartcoin-2026-11-20&stopPct=10`);
   assert.equal(og.headers.get("content-type"), "image/png");
-  const fb = await fetch(`${BASE}/api/feedback`);
+  const fb = await fetch(`${BASE}/api/feedback`, { headers: { referer: `${BASE}/app` } });
   assert.equal(fb.status, 200);
 });
 
@@ -101,4 +101,20 @@ test("landing describes the RPC check without promising success and shows the up
   assert.doesNotMatch(html, /trade verified on Solana/i);
   assert.match(html, /39\.4 bps/);
   assert.match(html, /-10\.35%/);
+});
+
+test("production form routes reject untrusted POSTs and report disabled for same-origin JSON", async () => {
+  for (const path of ["/api/feedback", "/api/subscribe"]) {
+    const submit = (headers, body = "{}") => fetch(BASE + path, { method: "POST", headers, body });
+    assert.equal((await submit({ "content-type": "application/json" })).status, 403);
+    assert.equal((await submit({ origin: "https://other.example", "content-type": "application/json" })).status, 403);
+    assert.equal((await submit({ origin: BASE, "content-type": "text/plain" })).status, 415);
+    assert.equal((await submit({ origin: BASE, "content-type": "application/json" }, "x".repeat(8193))).status, 413);
+    const closed = await submit({ origin: BASE, referer: BASE + "/app", "content-type": "application/json" });
+    assert.equal(closed.status, 503);
+    assert.equal((await closed.json()).disabled, true);
+    const status = await fetch(BASE + path, { headers: { referer: BASE + "/app" } });
+    assert.deepEqual(await status.json(), { enabled: false });
+    assert.equal((await fetch(BASE + path, { headers: { referer: "https://other.example/" } })).status, 403);
+  }
 });

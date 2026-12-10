@@ -80,6 +80,8 @@ npm run test:links     # starts the production build and crawls every internal l
 
 See [`.env.example`](.env.example). Every variable is server-only except `NEXT_PUBLIC_SITE_URL`.
 
+The forms use Upstash Redis for shared rate limits when a complete Upstash or Vercel KV REST credential pair is present. The feedback cap defaults to 50 send attempts per UTC day. With neither pair configured, limits apply per server instance. Sign-ups are saved in Resend as unsubscribed pending confirmation.
+
 ### Refresh the demo fixture
 
 ```bash

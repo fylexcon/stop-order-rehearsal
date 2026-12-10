@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formResponse } from "@/lib/form-response.mjs";
 
 function useEnabled(path: string) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -11,6 +12,53 @@ function useEnabled(path: string) {
       .catch(() => setEnabled(false));
   }, [path]);
   return enabled;
+}
+
+type FormStatus = { kind: "idle" | "busy" | "ok" | "err" | "closed"; text?: string };
+
+function useSubmission(path: string, success: string, opensSoon: string) {
+  const enabled = useEnabled(path);
+  const [status, setStatus] = useState<FormStatus>({ kind: "idle" });
+  const [retryAt, setRetryAt] = useState(0);
+  const busy = status.kind === "busy";
+  const closed = enabled === false || status.kind === "closed";
+  const blocked = enabled !== true || closed || busy || retryAt > Date.now();
+
+  useEffect(() => {
+    if (!retryAt) return;
+    let timeout: ReturnType<typeof setTimeout>;
+    const release = () => {
+      const remaining = retryAt - Date.now();
+      if (remaining > 0) timeout = setTimeout(release, Math.min(remaining, 2_147_483_647));
+      else {
+        setRetryAt(0);
+        setStatus({ kind: "idle" });
+      }
+    };
+    release();
+    return () => clearTimeout(timeout);
+  }, [retryAt]);
+
+  async function submit(body: object) {
+    if (blocked) return false;
+    setStatus({ kind: "busy" });
+    try {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const outcome = await formResponse(response, { success, opensSoon });
+      if (outcome.retryAt && outcome.retryAt > Date.now()) setRetryAt(outcome.retryAt);
+      setStatus(outcome);
+      return outcome.kind === "ok";
+    } catch {
+      setStatus({ kind: "err", text: "Network error." });
+      return false;
+    }
+  }
+
+  return { status, busy, blocked, closed, opensSoon, submit };
 }
 
 // Off-screen field that people never see; bots fill it.
@@ -26,32 +74,18 @@ function Honeypot({ value, onChange }: { value: string; onChange: (v: string) =>
 }
 
 export function FeedbackForm() {
-  const enabled = useEnabled("/api/feedback");
+  const form = useSubmission("/api/feedback", "Thanks. Your feedback was sent.", "Feedback opens soon.");
   const [rating, setRating] = useState(0);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
-  const [status, setStatus] = useState<{ kind: "idle" | "busy" | "ok" | "err"; text?: string }>({ kind: "idle" });
-
-  if (enabled === false) return <div className="notice">Feedback opens soon.</div>;
+  if (form.closed) return <div className="notice" role="status">{form.opensSoon}</div>;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus({ kind: "busy" });
-    try {
-      const res = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ rating, message, email, website, page: window.location.pathname }),
-      });
-      const j = await res.json();
-      if (res.ok) {
-        setStatus({ kind: "ok", text: "Thanks. Your feedback was sent." });
-        setMessage("");
-        setRating(0);
-      } else setStatus({ kind: "err", text: j.error ?? "Something went wrong." });
-    } catch {
-      setStatus({ kind: "err", text: "Network error." });
+    if (await form.submit({ rating, message, email, website, page: window.location.pathname })) {
+      setMessage("");
+      setRating(0);
     }
   };
 
@@ -76,38 +110,24 @@ export function FeedbackForm() {
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
       </label>
       <Honeypot value={website} onChange={setWebsite} />
-      <button className="btn primary" type="submit" disabled={status.kind === "busy" || !rating || enabled === null}>
-        {status.kind === "busy" ? "Sending…" : "Send feedback"}
+      <button className="btn primary" type="submit" disabled={form.blocked || !rating}>
+        {form.busy ? "Sending…" : "Send feedback"}
       </button>
-      {status.text ? <div className={`notice ${status.kind === "err" ? "error" : ""}`}>{status.text}</div> : null}
+      {form.status.text ? <div className={`notice ${form.status.kind === "err" ? "error" : ""}`} role="status">{form.status.text}</div> : null}
     </form>
   );
 }
 
 export function SubscribeForm() {
-  const enabled = useEnabled("/api/subscribe");
+  const form = useSubmission("/api/subscribe", "Your request is pending.", "Email updates open soon.");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
-  const [status, setStatus] = useState<{ kind: "idle" | "busy" | "ok" | "err"; text?: string }>({ kind: "idle" });
-
-  if (enabled === false) return <div className="notice">Email updates open soon.</div>;
+  if (form.closed) return <div className="notice" role="status">{form.opensSoon}</div>;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus({ kind: "busy" });
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, consent, website }),
-      });
-      const j = await res.json();
-      if (res.ok) setStatus({ kind: "ok", text: "You're on the list." });
-      else setStatus({ kind: "err", text: j.error ?? "Something went wrong." });
-    } catch {
-      setStatus({ kind: "err", text: "Network error." });
-    }
+    await form.submit({ email, consent, website });
   };
 
   return (
@@ -117,16 +137,17 @@ export function SubscribeForm() {
           <span className="sr-only">Email</span>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email" />
         </label>
-        <button className="btn primary" type="submit" disabled={status.kind === "busy" || enabled === null}>
-          {status.kind === "busy" ? "Adding…" : "Get updates"}
+        <button className="btn primary" type="submit" disabled={form.blocked}>
+          {form.busy ? "Adding…" : "Request updates"}
         </button>
       </div>
       <label className="hint" style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-        I agree to receive occasional product emails about Stop Rehearsal. Unsubscribe any time. We never share your email.
+        I want to hear about Stop Rehearsal updates.
       </label>
+      <p className="hint">We&apos;ll ask you to confirm before we ever email you. Emails are processed by Resend.</p>
       <Honeypot value={website} onChange={setWebsite} />
-      {status.text ? <div className={`notice ${status.kind === "err" ? "error" : ""}`}>{status.text}</div> : null}
+      {form.status.text ? <div className={`notice ${form.status.kind === "err" ? "error" : ""}`} role="status">{form.status.text}</div> : null}
     </form>
   );
 }
