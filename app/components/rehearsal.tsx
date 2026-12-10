@@ -81,6 +81,12 @@ export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefaul
         setData(null);
       } else {
         setData(j);
+        // Fill blank fields from what was actually replayed, so the form matches the chart.
+        setQ((p) => ({
+          ...p,
+          start: p.start || String(j.result?.window?.from ?? ""),
+          hours: p.hours || String(j.input?.hours ?? "24"),
+        }));
       }
       window.history.replaceState(null, "", `/app?${params}`);
     } catch {
@@ -241,7 +247,7 @@ export function Rehearsal({ initial, demoDefault }: { initial: Query; demoDefaul
                 <Metric k="Stop" v={price(r.stop)} />
                 <Metric k="Window low" v={price(r.window?.low)} />
                 <Metric k="Window close" v={price(r.window?.close)} />
-                <Metric k="First touch (candle)" v={r.trigger ? utc(r.trigger.candleStart).slice(11) : "—"} />
+                <Metric k="First touch (candle, UTC)" v={r.trigger ? utc(r.trigger.candleStart).slice(5, 16) : "—"} />
                 <Metric k="First trade ≤ stop" v={r.print ? price(r.print.price) : "—"} />
                 <Metric k="Gap below stop" v={r.print ? bps(r.print.gapBps) : "—"} />
                 <Metric k="Volume ≤ stop after it" v={r.depth ? `${usd(r.depth.usd)} · ${r.depth.count} trades` : "—"} />

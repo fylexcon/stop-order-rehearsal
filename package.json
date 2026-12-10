@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test \"lib/**/*.test.mjs\""
+    "test": "node --test \"lib/**/*.test.mjs\"",
+    "test:links": "node --test tests/links.test.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",

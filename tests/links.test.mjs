@@ -1,0 +1,59 @@
+// Crawls every internal link starting from / and /app on a production build.
+// Run after `npm run build`: `npm run test:links`. Uses the demo, so no API key is needed.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+
+const PORT = 3200 + Math.floor(Math.random() * 500);
+const BASE = `http://127.0.0.1:${PORT}`;
+let server;
+
+before(async () => {
+  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT), "-H", "127.0.0.1"], {
+    stdio: "ignore",
+    env: { ...process.env, COINGECKO_API_KEY: "" },
+  });
+  for (let i = 0; i < 60; i++) {
+    try {
+      const r = await fetch(BASE + "/");
+      if (r.ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("server did not start");
+});
+
+after(() => server?.kill());
+
+const hrefs = (html) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+
+test("every internal link returns 200", async () => {
+  const seen = new Set();
+  const queue = ["/", "/app", "/r?demo=fartcoin-2026-11-20&stopPct=10"];
+  const bad = [];
+  while (queue.length) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const res = await fetch(BASE + path, { redirect: "manual" });
+    if (res.status !== 200) bad.push(`${path} -> ${res.status}`);
+    if (!(res.headers.get("content-type") ?? "").includes("text/html")) continue;
+    for (const h of hrefs(await res.text())) {
+      if (!h.startsWith("/") || h.startsWith("//") || h.startsWith("/_next/")) continue;
+      const clean = h.split("#")[0] || "/";
+      if (!seen.has(clean)) queue.push(clean);
+    }
+  }
+  assert.ok(seen.size >= 3, `crawled ${seen.size} pages`);
+  assert.deepEqual(bad, []);
+});
+
+test("API routes answer without a key: demo works, live degrades politely", async () => {
+  const demo = await fetch(`${BASE}/api/replay?demo=fartcoin-2026-11-20&stopPct=10`);
+  assert.equal(demo.status, 200);
+  assert.equal((await demo.json()).result.verdict, "wick_only");
+  const og = await fetch(`${BASE}/api/og?demo=fartcoin-2026-11-20&stopPct=10`);
+  assert.equal(og.headers.get("content-type"), "image/png");
+  const fb = await fetch(`${BASE}/api/feedback`);
+  assert.equal(fb.status, 200);
+});

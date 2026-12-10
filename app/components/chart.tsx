@@ -40,10 +40,10 @@ export function ReplayChart({
 
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Candle chart of the replay window with entry and stop lines">
-      {ticks.map((t) => (
+      {ticks.map((t, k) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={padT} y2={H - padB} stroke="var(--border)" strokeWidth="1" />
-          <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize="10" textAnchor="middle" fontFamily="var(--mono)">
+          <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize="10" textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"} fontFamily="var(--mono)">
             {hhmm(t)}
           </text>
         </g>
