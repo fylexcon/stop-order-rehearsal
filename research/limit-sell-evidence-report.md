@@ -30,7 +30,7 @@ Other corrections to the text below:
 1. **"Predeclared" is not accurate.** The thresholds were written into the script after ad-hoc probes had already read the same pools and windows. Two of the five criteria (Trigger API returns 200; credits ≤ 35) are not kill tests. Treat them as criteria set after an exploratory look.
 2. **The open Trigger order audit is unverified.** `getTriggerOrders` was called only with the system-program address and returned an empty list. No wallet with real active orders was tested. It is also a second flow. Collision rows that rely on it as the differentiator are weaker than stated.
 3. **"Dominant pools" is wrong for SPCXx** (see above).
-4. The independent review was not run on this recount.
+4. **Independent review** agreed with NO-GO. It called the corrected measure a loose upper bound on flow, not a fill model: AMM price impact, buyer dollars are not what a seller can take out, and 30 minutes of trading is not depth available at one moment. So the thin results are credible and the not-thin results are weak. It found the recount script correct. On the narrow "touch depth" version it said no: its data is weakest on small tokens, where it matters most.
 
 The original text follows unchanged for the record.
 
