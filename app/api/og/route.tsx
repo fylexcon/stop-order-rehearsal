@@ -3,6 +3,7 @@ import { runQuery } from "@/lib/api-replay.mjs";
 import { VERDICTS } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
 import { clientIp } from "@/lib/ratelimit.mjs";
+import { isVerified } from "@/lib/share.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,7 @@ export async function GET(request: Request) {
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
           r.print ? `First sell at or below stop: ${fmt(r.print.price)} (${gap} bps below)` : "No sell at or below the stop",
         ];
-        const p = out.body.proof;
-        verified = Boolean(r.print && p?.ok && p.succeeded && p.poolInKeys);
+        verified = isVerified(out.body);
       }
     } catch {
       /* fall back to the generic card */

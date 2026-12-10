@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { VERDICTS, RULES } from "@/lib/replay.mjs";
 import { ReplayChart } from "./chart";
 import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
+import { shareQuery } from "@/lib/share.mjs";
 import { price, usd, pct, bps, utc, short } from "./format";
 
 export type Candle = [number, number, number, number, number, number];
@@ -104,12 +105,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         setData(j);
         // Show what was actually replayed: the normalized start, and the pool a mint resolved
         // to. The pool goes into the URL so a share link can't switch pools later.
-        const pinPool = j.source?.kind === "live" && !query.pool && j.pool?.address ? String(j.pool.address) : undefined;
-        if (pinPool || j.input?.start) {
-          shareParams = new URLSearchParams(params);
-          if (pinPool) shareParams.set("pool", pinPool);
-          if (j.input?.start && !query.demo) shareParams.set("start", String(j.input.start));
-        }
+        shareParams = new URLSearchParams(shareQuery(Object.fromEntries(params), j));
         setQ((p) => ({
           ...p,
           start: j.input?.start ? String(j.input.start) : p.start,
