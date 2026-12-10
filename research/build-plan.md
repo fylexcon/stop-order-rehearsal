@@ -1,34 +1,62 @@
-﻿# Settlement Currency Check build plan
+﻿# Build plan: Stop-order Rehearsal
 
-This schedule is conditional on Phase 4 evidence and Selim's approval. The Phase 4 direct transport failures leave both data capture and live comparison pending. Work starts with one approved flow: enter a SOL size, compare two settlement mints and show their reference-valued proceeds with timestamps. [Decision](README.md) · [Feasibility](settlement-currency-check-report.md)
+Approved by Selim on 10 Dec 2026. Feature freeze: 13 Dec 2026, 20:00 TR. The earlier Settlement Currency Check plan is superseded; its history is in git.
 
-## Scope and repository layout
+## What it does
 
-Use Next.js with TypeScript and server route handlers. One page holds the amount input, settlement comparison, evidence panel and replay toggle. Use an in-process TTL cache for request coalescing and a committed, attributable snapshot for replay, subject to applicable data terms. A free personal Vercel deployment is the initial target if the deployment account and use qualify for Hobby. The workflow reads quote and mint state and requires no wallet signing. [Next.js Route Handlers](https://nextjs.org/docs/app/getting-started/route-handlers) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Jupiter order API](https://developers.jup.ag/docs/api-reference/swap/order)
+A Solana spot holder picks a token (by mint) or a pool, an entry price and a stop price. The app replays a past window of that pool's real trades from CoinGecko. It shows what the stop would have met, then gives an honest, rule-based verdict.
 
-| Path | Purpose |
-| --- | --- |
-| `app/page.tsx` | Size input, same-size quote results, evidence and replay controls. |
-| `app/api/compare/route.ts` | Validates input and returns timestamped live, stale or unavailable evidence from server-side reads. |
-| `lib/compare.ts` | Unit conversions, proceeds, spread and abstention logic. |
-| `lib/providers/` | CoinGecko pool trades, Jupiter quotes and Solana mint RPC. |
-| `data/demo/` | Timestamped real reference and quote inputs with attribution and fixture provenance. |
-| `test/compare.test.ts` | Gates for decimals, fees, staleness, weak marks and quoted asset identity. |
-| `.env.example` / `README.md` | Server configuration and end-to-end local setup. |
+## Observed vs modelled (the core rule)
 
-Use `COINGECKO_API_KEY`, `JUPITER_API_KEY` if the verified free-tier route requires it, and `SOLANA_RPC_URL`. The CoinGecko credential stays in the backend environment. Skip a stored user profile, custom program, order submission and database for this scope. Values shared to the client contain source labels and evidence, not authorization headers. [CoinGecko auth](https://docs.coingecko.com/reference/authentication) · [Solana RPC](https://solana.com/developers/docs/rpc/http/getaccountinfo)
+Everything the app shows is one of two kinds. The UI labels each one.
 
-## Release schedule in Türkiye time
+**Observed (from CoinGecko onchain data for the named pool):**
+- **Trigger candle:** the first OHLCV candle whose low is at or below the stop.
+- **Trigger print:** the first sell trade in that candle priced at or below the stop. Its time, price and USD size.
+- **Gap below stop:** (stop − trigger print price) / stop, in bps. This is "slippage versus the trigger" if the order had filled at that print. It is not a claim that it would have.
+- **Depth below stop:** USD volume and number of trades priced at or below the stop, from the trigger print to the end of that candle.
+- **Wick or not:** the minutes the pool's candle closes stayed at or below the stop, and the session close vs the stop and the entry.
+- **Proof on Solana:** the trigger print's transaction, read with RPC `getTransaction`. The app checks that it succeeded and that the pool account appears in it, then links to Solscan.
 
-| Target | Deliverable | Acceptance and verification |
-| --- | --- | --- |
-| **11 Dec 13:00** | Research decision | Normal direct connectivity verified, sample meets the Phase 4 decision rule, same-size Jupiter pair and RPC mint read captured, Selim confirms. If any is pending, keep the build on hold and give the specific evidence gap. `python research/scripts/settlement-feasibility.py --end-date 2026-12-10`. |
-| **13 Dec 10:00–16:00** | First milestone: dated replay and hosted demo | Commit initial app shell, comparison model, labeled real replay and README setup. `npm ci`, `npm test`, `npm run build`. A deployed link opens and produces the same proceeds as the checked replay. |
-| **13 Dec 16:00–14 Dec 12:00** | Second milestone: live comparison | Commit two concurrent quotes, verified decimals, source ages, known fees and reference marks. Stale or insufficient data prevents a recommendation. Simulate provider failures and confirm the labeled replay remains usable. `npm test`, `npm run build`. |
-| **14 Dec 12:00–17:00** | Final build milestone and feature freeze | Commit responsive UI, attribution and accessibility pass. Validate one observed comparison and one insufficient-evidence state on the deployment. Review client assets and Git status for secrets. `npm run lint`, `npm test`, `npm run build`. Freeze at 17:00. |
-| **14 Dec 17:00–15 Dec 12:00** | Submission draft and video | Record the English demo and export two to four images or GIFs. Prepare the Superteam text, judge questions and all README links. |
-| **15 Dec 12:00–20:00** | Release check | Fresh public clone, `npm ci`, `npm test`, `npm run build`, `npm run dev`, complete the comparison with the README and visit the hosted demo. Verify the video from a signed-out session. |
-| **15 Dec 22:00** | Selim's submission target | Final live link, public repository, viewable video, README, screenshots and attribution ready for the submission step. [Track listing](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data) |
+**Modelled (labelled "today, not historical"):**
+- A current Jupiter sell quote at the user's size, with its own timestamp. It shows today's price impact. It cannot recreate the depth that existed at the trigger.
 
-Cuts in order are a third settlement mint, an interactive historical chart, share/export and extra visual polish. Preserve the two same-size quotes, timestamped marks and fees, an explicit inconclusive state, labeled replay, attribution and reproducible setup. Commit after each build milestone and report what works, the next dependency and schedule status. No build or deployment was started during research.
+## Verdict categories (fixed rules, each with a fixture test)
 
+| Verdict | Rule |
+|---|---|
+| `no_touch` | No candle low at or below the stop in the window |
+| `wick_only` | Touched, but at most 2 candle closes at or below the stop, and the window closes above the stop |
+| `gap_through` | The trigger print, or the first candle open after the touch, is ≥ 300 bps below the stop |
+| `clean_stop_out` | Touched, and the window closes at or below the stop (or the closes stayed below for > 2 candles) |
+| `abstain` | Trades missing or incomplete for the trigger candle, too few candles, or the pool does not match the mint |
+
+`gap_through` is checked before `wick_only` and `clean_stop_out`. Thresholds live in one constants file, and tests pin them.
+
+## Honest limits (shown in the FAQ and next to every verdict)
+
+- A candle low set by one tiny print does not prove a keeper or exchange would have triggered your order.
+- One pool, not the whole market. Other pools or RFQ venues may have traded differently.
+- CoinGecko's trade feed for a window may be capped. When pages are incomplete, the app abstains.
+- Not financial advice. No order placement, no custody, no signing.
+
+## Stack and layout
+
+Next.js 16 (App Router) + TypeScript, mirroring `../longtail-analytics`. Pure logic lives in `lib/*.mjs` with `node --test`.
+
+- `lib/replay.mjs`: trigger, gap, depth, verdict (pure, fixture-tested).
+- `lib/coingecko.mjs`: server-only client: pool by mint, OHLCV, trades around the trigger. Caching and a credit counter.
+- `lib/solana.mjs`: RPC `getTransaction` check.
+- `lib/feedback.mjs`: validation, honeypot, rate limit, GitHub issue.
+- `app/page.tsx`: landing page. `app/app/page.tsx`: the tool. `app/r/[id]`: share page with an OG image.
+- `app/api/replay`, `app/api/feedback`, `app/api/quote`: thin route wrappers.
+- `data/fixtures/`: committed replay of the FARTCOIN 20 Nov session (trades/range verified available, 10 Dec).
+
+## Milestones (report with test count and SHA)
+
+1. **Core math with tests**: `npm test` green. Target 11 Dec 00:00 TR.
+2. **App working locally**: `/app` runs a live replay plus the fixture fallback. Target 11 Dec 14:00.
+3. **Landing page, FAQ, feedback and share pages.** Target 12 Dec 18:00.
+4. **Deploy-ready**: link-crawl test, README, `.env.example`. Target 13 Dec 12:00. Needs a GitHub remote and a Vercel project from Selim.
+
+Cut first if late: OG images, then the live Jupiter quote, then the RPC proof panel. The core replay and verdict are never cut.
