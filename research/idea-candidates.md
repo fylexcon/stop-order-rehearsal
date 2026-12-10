@@ -107,8 +107,8 @@ Checked both sibling candidate files again at 09:04 TR. Both research README fil
 
 Withdrawal Replay overlaps in main data with both siblings' shelved LP-pull watchers. Keep it scoped to trade sizing under a replay with wallet-sized output. Analytics also dropped its hypothetical top-holder exit ratio. Our other three comparison ideas have no direct mechanism overlap identified in the read files.
 
-- Analytics candidates (separate repository)
-- Agents candidates (separate repository)
+- Analytics candidates: `research/idea-candidates.md` in the Analytics project
+- Agents candidates: `research/idea-candidates.md` in the AI Agents project
 
 **Recommended main: Settlement Currency Check.** CoinGecko pool trades set the reference marks for the two outputs, so the API is integral to the result. One asset, two settlement mints, and read-only quotes fit the time box. The documented USX incident supports feasibility research. Prevalence and a material decision difference are still unverified.
 

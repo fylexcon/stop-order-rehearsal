@@ -16,8 +16,8 @@
 
 Read Analytics' and AI Agents' current candidate files again before the checkpoint. Neither had a research README. Analytics leads with Priced In and Late Score, and Agents with Claim Check and Call Auditor. Their use of trade data supports headline timing or chat-claim evaluation. None makes a stablecoin output choice for a specific sell. Both previously dropped LP-event watcher ideas that would have shared Withdrawal Replay's data.
 
-- Analytics candidates (separate repository)
-- AI Agents candidates (separate repository)
+- Analytics candidates: `research/idea-candidates.md` in the Analytics project
+- AI Agents candidates: `research/idea-candidates.md` in the AI Agents project
 
 [Conditional build plan](build-plan.md) · [Original shortlist and critique](idea-candidates.md)
 
