@@ -5,8 +5,8 @@ import { VERDICTS, RULES } from "@/lib/replay.mjs";
 import { ReplayChart } from "./chart";
 import { price, usd, pct, bps, utc, short } from "./format";
 
-type Candle = [number, number, number, number, number, number];
-type Result = {
+export type Candle = [number, number, number, number, number, number];
+export type Result = {
   verdict: keyof typeof VERDICTS;
   reason?: string;
   stop: number;
