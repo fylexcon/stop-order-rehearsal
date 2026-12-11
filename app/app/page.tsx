@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { Header, Footer } from "../components/site";
 import { Rehearsal, type Query } from "../components/rehearsal";
 import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
@@ -20,6 +21,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Header />
+      <ViewTransition enter="page-in" exit="page-out" default="none">
       <main className="wrap replay-workspace" id="main">
         <header className="workspace-heading">
           <div>
@@ -30,6 +32,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
         </header>
         <Rehearsal initial={initial} demos={DEMO_PRESETS} />
       </main>
+      </ViewTransition>
       <Footer />
     </>
   );
