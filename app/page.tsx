@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { Header, Footer, PoweredBy } from "./components/site";
 import { ReplayChart } from "./components/chart";
@@ -64,6 +65,7 @@ export default function Home() {
   return (
     <>
       <Header />
+      <ViewTransition enter="page-in" exit="page-out" default="none">
       <main className="replay-landing" id="main">
         <section className="hero">
           <div className="wrap hero-grid">
@@ -89,7 +91,7 @@ export default function Home() {
               <div className="feature-chart-head">
                 <div>
                   <span className="feature-chart-label">FARTCOIN / SOL</span>
-                  <strong>{bps(r.print?.gapBps)}</strong>
+                  <strong data-countup>{bps(r.print?.gapBps)}</strong>
                   <span>First sell below the stop</span>
                 </div>
                 <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
@@ -106,16 +108,16 @@ export default function Home() {
         </section>
 
         <dl className="wrap replay-snapshot" aria-label="FARTCOIN replay metrics">
-          <div><dt>Stop price</dt><dd>{price(r.stop)}</dd></div>
-          <div><dt>First sell price</dt><dd>{price(r.print?.price)}</dd></div>
-          <div><dt>First sell size</dt><dd>{usd(r.print?.usd)}</dd></div>
+          <div data-reveal><dt>Stop price</dt><dd data-countup>{price(r.stop)}</dd></div>
+          <div data-reveal><dt>First sell price</dt><dd data-countup>{price(r.print?.price)}</dd></div>
+          <div data-reveal><dt>First sell size</dt><dd data-countup>{usd(r.print?.usd)}</dd></div>
         </dl>
 
         <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
-            <h2 id="recorded-title">Two recorded replays</h2>
+            <h2 id="recorded-title" data-reveal>Two recorded replays</h2>
             <div className="two-col recorded-grid">
-              <Link className="recorded-card" href={demoHref}>
+              <Link className="recorded-card" href={demoHref} data-reveal>
                 <div>
                   <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                   <h3>FARTCOIN</h3>
@@ -124,7 +126,7 @@ export default function Home() {
                 </div>
                 <span className="recorded-arrow" aria-hidden="true">↗</span>
               </Link>
-              <Link className="recorded-card" href={gap.href}>
+              <Link className="recorded-card" href={gap.href} data-reveal>
                 <div>
                   <span className={`badge ${gap.result.verdict}`}>{gap.result.verdict.replace(/_/g, " ")}</span>
                   <h3>Chadmas</h3>
@@ -139,20 +141,20 @@ export default function Home() {
 
         <section id="how" className="section">
           <div className="wrap">
-            <h2>How it works</h2>
+            <h2 data-reveal>How it works</h2>
             <div className="steps">
-              <div>
+              <div data-reveal>
                 <h3>Pick the setup</h3>
                 <p className="muted">A token mint or pool, your entry, a stop (price or % below entry) and a past window of 6 to 48 hours.</p>
               </div>
-              <div>
+              <div data-reveal>
                 <h3>Replay real trades</h3>
                 <p className="muted">
                   We load the pool&apos;s 15-minute candles from CoinGecko, find the first candle that reached your stop, then pull the individual
                   trades in that candle.
                 </p>
               </div>
-              <div>
+              <div data-reveal>
                 <h3>Read the verdict</h3>
                 <p className="muted">
                   Fixed rules use the prices and trades shown to distinguish a wick, a gap through the stop and a break that holds. When the
@@ -165,7 +167,7 @@ export default function Home() {
 
         <section className="section">
           <div className="wrap two-col">
-            <div className="stack">
+            <div className="stack" data-reveal>
               <h2>What the replay measures</h2>
               <p className="muted">
                 Every number is labelled. <strong>Observed</strong> numbers come from the pool&apos;s own candles and trades. The stopped and held
@@ -179,7 +181,7 @@ export default function Home() {
                 <li>Transaction checked with Solana RPC and linked to Solscan</li>
               </ul>
             </div>
-            <div className="card stack verdict-list">
+            <div className="card stack verdict-list" data-reveal>
               <strong>The five verdicts</strong>
               {Object.entries(VERDICTS).map(([k, v]) => (
                 <div key={k} className="verdict">
@@ -193,9 +195,9 @@ export default function Home() {
 
         <section id="faq" className="section">
           <div className="wrap faq">
-            <h2>FAQ</h2>
+            <h2 data-reveal>FAQ</h2>
             {FAQ.map(([q, a]) => (
-              <details key={q}>
+              <details key={q} data-reveal>
                 <summary>{q}</summary>
                 <div className="muted">{a}</div>
               </details>
@@ -205,11 +207,11 @@ export default function Home() {
 
         <section className="section">
           <div className="wrap two-col">
-            <div className="stack">
+            <div className="stack" data-reveal>
               <h3>Get updates</h3>
               <SubscribeForm />
             </div>
-            <div className="stack" id="feedback">
+            <div className="stack" id="feedback" data-reveal>
               <h3>Tell us what you think</h3>
               <FeedbackForm />
             </div>
@@ -220,6 +222,7 @@ export default function Home() {
           {r.depth ? `${usd(r.depth.usd)} traded at or below the stop after the first touch.` : null}
         </p>
       </main>
+      </ViewTransition>
       <Footer />
     </>
   );

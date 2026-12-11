@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { VERDICTS, RULES } from "@/lib/replay.mjs";
 import { ReplayChart } from "./chart";
 import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
@@ -90,6 +90,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
+  const hasResult = useRef(false);
+  const [swapped, setSwapped] = useState(false);
 
   const run = useCallback(async (query: Query) => {
     setBusy(true);
@@ -103,7 +106,13 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         setError(SOURCE_ERRORS[j.error] ?? j.error ?? `Request failed (${res.status}).`);
         setData(null);
       } else {
-        setData(j);
+        const show = () => {
+          setData(j);
+          setSwapped(hasResult.current);
+        };
+        if (hasResult.current) startTransition(show);
+        else show();
+        hasResult.current = true;
         // Show what was actually replayed: the normalized start, and the pool a mint resolved
         // to. The pool goes into the URL so a share link can't switch pools later.
         shareParams = new URLSearchParams(shareQuery(Object.fromEntries(params), j));
@@ -175,8 +184,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           {error ? <div className="notice error">{error}</div> : null}
           {!data && !error ? <div className="card replay-empty">{busy ? "Loading the replay…" : "Your chart, verdict and trade evidence will appear here."}</div> : null}
           {data && r ? (
-            <>
-              <div className="card stack replay-result-chart" key={`${r.window?.from}-${r.stop}-${data.pool?.address}`}>
+            <ViewTransition key={`${r.window?.from}-${r.stop}-${data.pool?.address}`} enter="swap-in" exit="swap-out" default="none">
+            <div className="stack" data-swap={swapped ? "" : undefined}>
+              <div className="card stack replay-result-chart">
                 <div className="result-caption">
                   <div>
                     <h2>{data.pool?.name ?? "Pool replay"}</h2>
@@ -211,7 +221,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 </p>
               </div>
 
-              <div className="card stack">
+              <div className="card stack" data-reveal>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <strong>What the pool actually did</strong> <span className="tag observed">Observed</span>
                 </div>
@@ -247,7 +257,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </div>
 
               {r.stoppedReturnPct != null || r.heldReturnPct != null ? (
-                <div className="card stack">
+                <div className="card stack" data-reveal>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <strong>What-if returns</strong> <span className="tag modelled">Hypothetical</span>
                   </div>
@@ -263,7 +273,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               ) : null}
 
               {r.print?.tx ? (
-                <div className="card stack">
+                <div className="card stack" data-reveal>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
                   </div>
@@ -280,11 +290,11 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 </div>
               ) : null}
 
-              <div className="notice">
+              <div className="notice" data-reveal>
                 Limits: this is one pool on one window. A candle low set by one small trade does not prove your exchange or keeper would have triggered.
                 Other pools and RFQ venues may have traded differently. Not financial advice.
               </div>
-              <div style={{ display: "flex", gap: 10 }}>
+              <div style={{ display: "flex", gap: 10 }} data-reveal>
                 <button className="btn" type="button" onClick={share}>
                   {copied ? "Link copied" : "Copy share link"}
                 </button>
@@ -292,11 +302,12 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   Open share page
                 </a>
               </div>
-            </>
+            </div>
+            </ViewTransition>
           ) : null}
         </section>
 
-        <form id="settings" className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings">
+        <form id="settings" className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings" data-reveal>
           <div>
             <h2>Replay settings</h2>
             <p className="hint">Times are UTC.</p>

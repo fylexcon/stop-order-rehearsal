@@ -201,22 +201,105 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .footer .wrap > div { text-align: left !important; }
 }
 
+/* Motion. Everything below runs only when the visitor has not asked for reduced motion.
+   Reveal states (data-motion, data-motion-chart) are set by app/components/motion.tsx, so with
+   JS off nothing is ever hidden. Only transform and opacity animate, plus the chart's clip wipe. */
+:root {
+  --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
+  --enter-ms: 820ms;
+  --draw-start: 260ms;
+  --draw-ms: 1500ms;
+}
+.recorded-arrow, .nav-open span, .hero-actions .btn span { display: inline-block; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy, .hero-chart, .workspace-heading, .replay-result-chart { animation: replay-enter 430ms ease-out both; }
-  .hero-chart { animation-delay: 75ms; }
-  .price-close-trace { animation: trace-reveal 750ms 140ms ease-out both; }
-  .chart-sell-ring { transform-box: fill-box; transform-origin: center; animation: replay-print 680ms 550ms ease-out both; }
-  .btn, .nav-open, .recorded-card { transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+  @view-transition { navigation: auto; }
+
+  /* Entrances: hero copy first, the chart 140 ms later. */
+  .hero-copy > *, .hero-chart, .replay-snapshot, .workspace-heading, .recorded-presets, .replay-settings, .replay-result-chart {
+    animation: motion-enter var(--enter-ms) var(--ease-out-expo) both;
+  }
+  .hero-copy > :nth-child(2) { animation-delay: 50ms; }
+  .hero-copy > :nth-child(3) { animation-delay: 100ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 150ms; }
+  .hero-copy > :nth-child(5) { animation-delay: 200ms; }
+  .hero-chart { animation-delay: 140ms; }
+  .replay-snapshot { animation-delay: 260ms; }
+  .recorded-presets { animation-delay: 90ms; }
+  .replay-settings { animation-delay: 180ms; }
+  .replay-result-chart { animation-delay: 120ms; }
+  [data-swap] .replay-result-chart { animation: none; }
+
+  /* Count-up numbers stay blank for a moment so JS can start them at zero; without JS they
+     simply appear. motion.tsx removes this hold when it takes over. */
+  [data-countup] { animation: motion-count-hold 900ms steps(1, end) both; }
+
+  /* Scroll-reveal, once per element. */
+  [data-reveal][data-motion] { animation: none; }
+  [data-reveal][data-motion="pending"] { opacity: 0; transform: translate3d(0, 22px, 0); }
+  [data-reveal][data-motion="in"] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 780ms var(--ease-out-expo) var(--reveal-delay, 0ms), transform 900ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  }
+
+  /* Charts: the price draws in, then entry and stop slide in, then the first sell appears and pulses once. */
+  .chart[data-motion-chart="wait"] * { animation-play-state: paused !important; }
+  .trace-clip { transform-box: fill-box; transform-origin: 0 50%; animation: motion-draw var(--draw-ms) var(--draw-start) cubic-bezier(.45, .05, .25, 1) both; }
+  .price-close-trace polygon { animation: motion-fade 1100ms calc(var(--draw-start) + 400ms) ease-out both; }
+  .chart-candle { transform-box: fill-box; transform-origin: 50% 50%; animation: motion-candle 520ms var(--ease-out-expo) both; animation-delay: calc(var(--draw-start) + var(--i) / var(--n) * (var(--draw-ms) - 400ms)); }
+  .chart-entry { animation: motion-level 760ms calc(var(--draw-start) + var(--draw-ms) - 120ms) var(--ease-out-expo) both; }
+  .chart-stop { animation: motion-level 760ms calc(var(--draw-start) + var(--draw-ms) + 40ms) var(--ease-out-expo) both; }
+  .chart-sell-guide { animation: motion-fade 500ms calc(var(--draw-start) + var(--draw-ms) + 260ms) ease-out both; }
+  .chart-sell-dot { transform-box: fill-box; transform-origin: center; animation: motion-pop 560ms calc(var(--draw-start) + var(--draw-ms) + 300ms) var(--ease-out-expo) both; }
+  .chart-sell-ring { transform-box: fill-box; transform-origin: center; animation: motion-pulse 1000ms calc(var(--draw-start) + var(--draw-ms) + 560ms) ease-out both; }
+
+  /* Crossfade between recorded replays, and a short fade between routes. */
+  ::view-transition-old(.swap-out) { animation: motion-fade-out 400ms ease both; }
+  ::view-transition-new(.swap-in) { animation: motion-fade 400ms ease both; }
+  ::view-transition-old(.page-out) { animation: motion-fade-out 220ms ease both; }
+  ::view-transition-new(.page-in) { animation: motion-enter 380ms var(--ease-out-expo) both; }
+  ::view-transition-old(root) { animation-duration: 220ms; }
+  ::view-transition-new(root) { animation-duration: 300ms; }
+
+  /* Hover and press. */
+  .btn, .nav-open, .recorded-card, .recorded-arrow, .nav-open span, .hero-actions .btn span, .faq summary, .preset-buttons .btn, .seg button {
+    transition: transform 320ms var(--ease-out-expo), background-color 260ms ease, color 260ms ease, border-color 260ms ease, opacity 260ms ease;
+  }
+  .btn:active, .nav .nav-open:active, .seg button:active { transform: scale(.97); transition-duration: 250ms; }
+  .btn:hover span, .nav-open:hover span { transform: translateX(3px); }
+  .recorded-card[data-motion="done"]:hover, .recorded-card:not([data-motion]):hover { transform: translateY(-3px); }
+  .recorded-card:hover .recorded-arrow { transform: translate(3px, -3px); }
+  .faq summary:hover { transform: translateX(3px); }
 }
-@keyframes replay-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@keyframes trace-reveal {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+
+@keyframes motion-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes replay-print {
-  from { opacity: .8; transform: scale(1); }
-  to { opacity: 0; transform: scale(3.3); }
+@keyframes motion-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes motion-count-hold { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes motion-candle {
+  from { opacity: 0; transform: scaleY(.4); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-level {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-pop {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes motion-pulse {
+  from { opacity: .85; transform: scale(1); }
+  to { opacity: 0; transform: scale(3.4); }
 }

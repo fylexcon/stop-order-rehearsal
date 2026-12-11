@@ -1,4 +1,6 @@
 // Candlestick chart in plain SVG. Draws entry, stop and the observed trigger print.
+import { useId } from "react";
+
 type Candle = [number, number, number, number, number, number];
 
 export function ReplayChart({
@@ -18,6 +20,7 @@ export function ReplayChart({
   interval?: number;
   variant?: "candles" | "trace";
 }) {
+  const clipId = `trace-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   if (!candles.length) return null;
   const W = 760;
   const H = 300;
@@ -59,23 +62,34 @@ export function ReplayChart({
         </g>
       ))}
       {trace ? (
-        <g className="price-close-trace">
+        <defs>
+          <clipPath id={clipId}>
+            <rect className="trace-clip" x="0" y="0" width={W} height={H} />
+          </clipPath>
+        </defs>
+      ) : null}
+      {trace ? (
+        <g className="price-close-trace" clipPath={`url(#${clipId})`}>
           <polygon points={`${x(t0 + interval)},${H - padB} ${closes} ${x(t1)},${H - padB}`} fill="var(--trace-fill)" />
           <polyline points={closes} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </g>
-      ) : candles.map(([t, o, h, l, c]) => {
+      ) : (
+        <g className="chart-candles" style={{ "--n": candles.length } as React.CSSProperties}>
+        {candles.map(([t, o, h, l, c], k) => {
         const up = c >= o;
         const col = up ? "var(--up)" : "var(--down)";
         const cx = x(t + interval / 2);
         const top = y(Math.max(o, c));
         const bot = y(Math.min(o, c));
         return (
-          <g key={t}>
+          <g key={t} className="chart-candle" style={{ "--i": k } as React.CSSProperties}>
             <line x1={cx} x2={cx} y1={y(h)} y2={y(l)} stroke={col} strokeWidth="1" />
             <rect x={cx - bw / 2} y={top} width={bw} height={Math.max(1, bot - top)} fill={col} />
           </g>
         );
-      })}
+        })}
+        </g>
+      )}
       {entry ? (
         <g className="chart-entry">
           <line x1={padL} x2={W - padR} y1={y(entry)} y2={y(entry)} stroke="var(--entry)" strokeDasharray="4 4" />
@@ -94,10 +108,12 @@ export function ReplayChart({
       ) : null}
       {printT && printPrice ? (
         <g className="chart-first-sell">
-          {trace && <line x1={x(printT)} x2={x(printT)} y1={padT} y2={H - padB} stroke="var(--accent)" strokeOpacity=".35" strokeDasharray="3 5" />}
+          {trace && <line className="chart-sell-guide" x1={x(printT)} x2={x(printT)} y1={padT} y2={H - padB} stroke="var(--accent)" strokeOpacity=".35" strokeDasharray="3 5" />}
           <circle className="chart-sell-ring" cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
-          <circle cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />
-          <circle cx={x(printT)} cy={y(printPrice)} r="1.5" fill="var(--text)" />
+          <g className="chart-sell-dot">
+            <circle cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />
+            <circle cx={x(printT)} cy={y(printPrice)} r="1.5" fill="var(--text)" />
+          </g>
         </g>
       ) : null}
     </svg>
