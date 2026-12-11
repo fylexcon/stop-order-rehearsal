@@ -39,7 +39,7 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 
 - **Real data, not a mockup.** The two recorded demos hold **143** fifteen-minute candles and **3,426** individual trades from CoinGecko, each trade with its Solana slot ([`data/fixtures/`](data/fixtures)). The research run behind the idea read **19,129** fifteen-minute candles across 20 pools ([`research/data/`](research/data)).
 - **Tested.** **66** unit tests cover the replay math, the verdict rules, the data layer, the API routes and the forms (`npm test`), plus a link crawl of the production build (`npm run test:links`).
-- **Built in the open.** [31 commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [2 merged pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, the go/no-go tests and the build plan in [`research/`](research).
+- **Built in the open.** [32+ commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [3 merged pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, the go/no-go tests and the build plan in [`research/`](research).
 
 ## Architecture
 
