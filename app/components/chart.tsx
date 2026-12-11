@@ -8,6 +8,7 @@ export function ReplayChart({
   printT,
   printPrice,
   interval = 900,
+  variant = "candles",
 }: {
   candles: Candle[];
   stop: number | null;
@@ -15,6 +16,7 @@ export function ReplayChart({
   printT?: number | null;
   printPrice?: number | null;
   interval?: number;
+  variant?: "candles" | "trace";
 }) {
   if (!candles.length) return null;
   const W = 760;
@@ -39,9 +41,15 @@ export function ReplayChart({
   const fmt = (p: number) => (p >= 1 ? p.toFixed(3) : p.toPrecision(4));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => t0 + f * (t1 - t0));
   const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
+  const trace = variant === "trace";
+  const closes = trace ? candles.map(([t, , , , close]) => `${x(t + interval)},${y(close)}`).join(" ") : "";
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Candle chart of the replay window with entry and stop lines">
+    <svg className={trace ? "chart chart-trace" : "chart"} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={trace ? "15-minute closing prices, entry, stop and first sell" : "Candle chart of the replay window with entry and stop lines"}>
+      {trace && [0.2, 0.4, 0.6, 0.8].map((fraction) => {
+        const level = padT + (H - padT - padB) * fraction;
+        return <line key={fraction} x1={padL} x2={W - padR} y1={level} y2={level} stroke="var(--border)" />;
+      })}
       {ticks.map((t, k) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={padT} y2={H - padB} stroke="var(--border)" strokeWidth="1" />
@@ -50,7 +58,12 @@ export function ReplayChart({
           </text>
         </g>
       ))}
-      {candles.map(([t, o, h, l, c]) => {
+      {trace ? (
+        <g className="price-close-trace">
+          <polygon points={`${x(t0 + interval)},${H - padB} ${closes} ${x(t1)},${H - padB}`} fill="var(--trace-fill)" />
+          <polyline points={closes} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </g>
+      ) : candles.map(([t, o, h, l, c]) => {
         const up = c >= o;
         const col = up ? "var(--up)" : "var(--down)";
         const cx = x(t + interval / 2);
@@ -81,6 +94,7 @@ export function ReplayChart({
       ) : null}
       {printT && printPrice ? (
         <g className="chart-first-sell">
+          {trace && <line x1={x(printT)} x2={x(printT)} y1={padT} y2={H - padB} stroke="var(--accent)" strokeOpacity=".35" strokeDasharray="3 5" />}
           <circle className="chart-sell-ring" cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
           <circle cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />
           <circle cx={x(printT)} cy={y(printPrice)} r="1.5" fill="var(--text)" />

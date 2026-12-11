@@ -158,205 +158,207 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const isDemo = data?.source.kind === "replay";
 
   return (
-    <div className="app-grid">
-      <form className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings">
-        <div>
-          <h2>Replay settings</h2>
-          <p className="hint">Times are UTC.</p>
+    <>
+      <div className="recorded-presets" role="group" aria-label="Recorded examples">
+        <span>Recorded examples</span>
+        <div className="preset-buttons">
+          {demos.map((d) => (
+            <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}
+              aria-pressed={(data ? data.source.id : q.demo) === d.query.demo}>
+              {d.label}
+            </button>
+          ))}
         </div>
-        <div className="recorded-presets">
-          <strong>Recorded examples</strong>
-          <div className="preset-buttons">
-            {demos.map((d) => (
-              <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="field">
-          Token mint
-          <input value={q.mint ?? ""} onChange={set("mint")} placeholder="e.g. 9BB6NFEc…pump" spellCheck={false} autoComplete="off" />
-          <span className="hint">
-            We use the highest-reserve pool among those CoinGecko lists first for this token (as the base token). Share links pin that pool. Or
-            give a pool:
-          </span>
-        </label>
-        <label className="field">
-          Pool address (optional)
-          <input value={q.pool ?? ""} onChange={set("pool")} placeholder="pool address" spellCheck={false} autoComplete="off" />
-        </label>
-        <label className="field">
-          Entry price, USD (optional)
-          <input value={q.entry ?? ""} onChange={set("entry")} inputMode="decimal" placeholder="defaults to the window open" />
-        </label>
-        <div className="field">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>Stop</span>
-            <span className="seg" role="group" aria-label="Stop unit">
-              <button type="button" aria-pressed={mode === "price"} onClick={() => setMode("price")}>
-                Price
-              </button>
-              <button type="button" aria-pressed={mode === "pct"} onClick={() => setMode("pct")}>
-                % below entry
-              </button>
-            </span>
-          </div>
-          {mode === "price" ? (
-            <input aria-label="Stop price, USD" value={q.stop ?? ""} onChange={set("stop")} inputMode="decimal" placeholder="stop price, USD" />
-          ) : (
-            <input aria-label="Stop percent below entry" value={q.stopPct ?? ""} onChange={set("stopPct")} inputMode="decimal" placeholder="e.g. 10" />
-          )}
-        </div>
-        <div className="row2">
-          <label className="field">
-            Window start (UTC)
-            <input
-              type="datetime-local"
-              step={900}
-              value={toLocalInput(q.start)}
-              onChange={(e) => setQ((p) => ({ ...p, start: fromLocalInput(e.target.value) }))}
-            />
-          </label>
-          <label className="field">
-            Length
-            <select value={q.hours ?? "24"} onChange={set("hours")}>
-              {[6, 12, 24, 48].map((h) => (
-                <option key={h} value={h}>
-                  {h} hours
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <button className="btn primary" disabled={busy} type="submit">
-          {busy ? "Replaying…" : "Replay this stop"}
-        </button>
-      </form>
-
-      <section className="stack replay-results" aria-label="Replay results" aria-live="polite" aria-busy={busy}>
-        {error ? <div className="notice error">{error}</div> : null}
-        {!data && !error ? <div className="card replay-empty">{busy ? "Loading the replay…" : "Your chart, verdict and trade evidence will appear here."}</div> : null}
-        {data && r ? (
-          <>
-            <div className="card stack replay-result-chart" key={`${r.window?.from}-${r.stop}-${data.pool?.address}`}>
-              <div className="verdict">
-                <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
-                <div>
-                  <div style={{ fontSize: 18, fontWeight: 650 }}>{VERDICTS[r.verdict]}</div>
-                  {r.verdict === "abstain" && r.reason ? <div className="muted">{ABSTAIN_REASONS[r.reason] ?? r.reason}</div> : null}
-                  <div className="hint">
-                    {data.pool?.name ?? "Pool"} · {data.pool?.dex ?? "dex"} · <span className="num">{short(data.pool?.address)}</span> ·{" "}
-                    {isDemo ? `Recorded replay, captured ${data.source.capturedAt?.slice(0, 10)}` : "Live from CoinGecko"}
+      </div>
+      <div className="app-grid">
+        <section className="stack replay-results" aria-label="Replay results" aria-live="polite" aria-busy={busy}>
+          {error ? <div className="notice error">{error}</div> : null}
+          {!data && !error ? <div className="card replay-empty">{busy ? "Loading the replay…" : "Your chart, verdict and trade evidence will appear here."}</div> : null}
+          {data && r ? (
+            <>
+              <div className="card stack replay-result-chart" key={`${r.window?.from}-${r.stop}-${data.pool?.address}`}>
+                <div className="result-caption">
+                  <div>
+                    <h2>{data.pool?.name ?? "Pool replay"}</h2>
+                    <div className="hint">
+                      {data.pool?.dex ?? "DEX"} · <span className="num">{short(data.pool?.address)}</span> ·{" "}
+                      {isDemo ? `Recorded replay, captured ${data.source.capturedAt?.slice(0, 10)}` : "Live from CoinGecko"}
+                    </div>
                   </div>
+                  <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                 </div>
-              </div>
-              <ReplayChart
-                candles={data.candles}
-                stop={r.stop}
-                entry={r.entry}
-                printT={r.print?.t}
-                printPrice={r.print?.price}
-              />
-              <div className="legend">
-                <span>
-                  <i style={{ background: "var(--entry)" }} />
-                  Entry
-                </span>
-                <span>
-                  <i style={{ background: "var(--accent)" }} />
-                  Stop
-                </span>
-                <span>◎ First sell at or below the stop</span>
-                <span>15-minute candles, USD</span>
-              </div>
-            </div>
-
-            <div className="card stack">
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <strong>What the pool actually did</strong> <span className="tag observed">Observed</span>
-              </div>
-              <div className="metrics">
-                <Metric k={data.basis?.entry === "window_open" ? "Entry (window open)" : "Entry (yours)"} v={price(r.entry)} />
-                <Metric k={data.basis?.stop === "price" || !data.basis ? "Stop" : `Stop (% of ${data.basis.stop === "pct_of_entry" ? "entry" : "window open"})`} v={price(r.stop)} />
-                <Metric k="Window (UTC)" v={r.window ? `${utc(r.window.from).slice(5, 16)} → ${utc(r.window.to).slice(5, 16)}` : data.input ? utc(data.input.start).slice(5, 16) : "—"} />
-                <Metric k="Window low" v={price(r.window?.low)} />
-                <Metric k="Window close" v={price(r.window?.close)} />
-                <Metric k="First touch (candle, UTC)" v={r.trigger ? utc(r.trigger.candleStart).slice(5, 16) : "—"} />
-                <Metric
-                  k="First sell ≤ stop"
-                  v={r.print ? (r.print.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print.price)) : "—"}
+                <ReplayChart
+                  candles={data.candles}
+                  stop={r.stop}
+                  entry={r.entry}
+                  printT={r.print?.t}
+                  printPrice={r.print?.price}
                 />
-                <Metric k="Gap below stop" v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"} />
-                <Metric
-                  k="Sell volume ≤ stop from the trigger slot or second"
-                  v={r.depth ? `${usd(r.depth.sellUsd)} · ${r.depth.sellCount} sells${r.depth.unknownUsd ? ` (+${r.depth.unknownUsd} unsized)` : ""}` : "—"}
-                />
-                <Metric k="Candle closes ≤ stop" v={r.closesBelow != null ? String(r.closesBelow) : "—"} />
+                <div className="legend">
+                  <span>
+                    <i style={{ background: "var(--entry)" }} />
+                    Entry
+                  </span>
+                  <span>
+                    <i style={{ background: "var(--accent)" }} />
+                    Stop
+                  </span>
+                  <span>◎ First sell at or below the stop</span>
+                  <span>15-minute candles, USD</span>
+                </div>
+                <p className="result-explanation">
+                  {r.verdict === "abstain" && r.reason ? (ABSTAIN_REASONS[r.reason] ?? r.reason) : VERDICTS[r.verdict]}
+                </p>
               </div>
-              {r.print?.tie ? (
-                <div className="notice">
-                  {r.print.tie.count} sells could have come first. CoinGecko&apos;s data leaves their order unresolved, so these metrics show the range.
-                </div>
-              ) : null}
-              {r.buysAtOrBelow ? (
-                <div className="hint">
-                  {r.buysAtOrBelow} buy{r.buysAtOrBelow === 1 ? "" : "s"} also printed at or below the stop in that candle. They show the touch but are not
-                  what a stop-sell would meet.
-                </div>
-              ) : null}
-            </div>
 
-            {r.stoppedReturnPct != null || r.heldReturnPct != null ? (
               <div className="card stack">
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <strong>What-if returns</strong> <span className="tag modelled">Hypothetical</span>
+                  <strong>What the pool actually did</strong> <span className="tag observed">Observed</span>
                 </div>
                 <div className="metrics">
+                  <Metric k={data.basis?.entry === "window_open" ? "Entry (window open)" : "Entry (yours)"} v={price(r.entry)} />
+                  <Metric k={data.basis?.stop === "price" || !data.basis ? "Stop" : `Stop (% of ${data.basis.stop === "pct_of_entry" ? "entry" : "window open"})`} v={price(r.stop)} />
+                  <Metric k="Window (UTC)" v={r.window ? `${utc(r.window.from).slice(5, 16)} → ${utc(r.window.to).slice(5, 16)}` : data.input ? utc(data.input.start).slice(5, 16) : "—"} />
+                  <Metric k="Window low" v={price(r.window?.low)} />
+                  <Metric k="Window close" v={price(r.window?.close)} />
+                  <Metric k="First touch (candle, UTC)" v={r.trigger ? utc(r.trigger.candleStart).slice(5, 16) : "—"} />
                   <Metric
-                    k="If sold at that first sell"
-                    v={r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)}
+                    k="First sell ≤ stop"
+                    v={r.print ? (r.print.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print.price)) : "—"}
                   />
-                  <Metric k="If held to window close" v={pct(r.heldReturnPct)} />
+                  <Metric k="Gap below stop" v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"} />
+                  <Metric
+                    k="Sell volume ≤ stop from the trigger slot or second"
+                    v={r.depth ? `${usd(r.depth.sellUsd)} · ${r.depth.sellCount} sells${r.depth.unknownUsd ? ` (+${r.depth.unknownUsd} unsized)` : ""}` : "—"}
+                  />
+                  <Metric k="Candle closes ≤ stop" v={r.closesBelow != null ? String(r.closesBelow) : "—"} />
                 </div>
-                <div className="hint">Arithmetic on observed prices from the entry. Not a fill: your order may have filled elsewhere, later, or not at all.</div>
+                {r.print?.tie ? (
+                  <div className="notice">
+                    {r.print.tie.count} sells could have come first. CoinGecko&apos;s data leaves their order unresolved, so these metrics show the range.
+                  </div>
+                ) : null}
+                {r.buysAtOrBelow ? (
+                  <div className="hint">
+                    {r.buysAtOrBelow} buy{r.buysAtOrBelow === 1 ? "" : "s"} also printed at or below the stop in that candle. They show the touch but are not
+                    what a stop-sell would meet.
+                  </div>
+                ) : null}
               </div>
-            ) : null}
 
-            {r.print?.tx ? (
-              <div className="card stack">
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
+              {r.stoppedReturnPct != null || r.heldReturnPct != null ? (
+                <div className="card stack">
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <strong>What-if returns</strong> <span className="tag modelled">Hypothetical</span>
+                  </div>
+                  <div className="metrics">
+                    <Metric
+                      k="If sold at that first sell"
+                      v={r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)}
+                    />
+                    <Metric k="If held to window close" v={pct(r.heldReturnPct)} />
+                  </div>
+                  <div className="hint">Arithmetic on observed prices from the entry. Not a fill: your order may have filled elsewhere, later, or not at all.</div>
                 </div>
-                <div className="muted" style={{ fontSize: 14 }}>
-                  The first sell at or below your stop, {utc(r.print.t)}
-                  {r.print.slot != null ? `, slot ${r.print.slot}` : ""}, {usd(r.print.usd)}.{" "}
-                  {data.proof?.ok
-                    ? `Solana RPC confirms slot ${data.proof.slot}, ${data.proof.succeeded ? "succeeded" : "failed"}, ${data.proof.poolInKeys ? "and the pool account is in the transaction" : "but the pool account was not found in it"}.`
-                    : `Solana RPC check unavailable${data.proof?.error ? ` (${data.proof.error})` : ""}.`}{" "}
-                  <a href={`https://solscan.io/tx/${r.print.tx}`} target="_blank" rel="noopener noreferrer">
-                    View on Solscan
-                  </a>
+              ) : null}
+
+              {r.print?.tx ? (
+                <div className="card stack">
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
+                  </div>
+                  <div className="muted" style={{ fontSize: 14 }}>
+                    The first sell at or below your stop, {utc(r.print.t)}
+                    {r.print.slot != null ? `, slot ${r.print.slot}` : ""}, {usd(r.print.usd)}.{" "}
+                    {data.proof?.ok
+                      ? `Solana RPC confirms slot ${data.proof.slot}, ${data.proof.succeeded ? "succeeded" : "failed"}, ${data.proof.poolInKeys ? "and the pool account is in the transaction" : "but the pool account was not found in it"}.`
+                      : `Solana RPC check unavailable${data.proof?.error ? ` (${data.proof.error})` : ""}.`}{" "}
+                    <a href={`https://solscan.io/tx/${r.print.tx}`} target="_blank" rel="noopener noreferrer">
+                      View on Solscan
+                    </a>
+                  </div>
                 </div>
+              ) : null}
+
+              <div className="notice">
+                Limits: this is one pool on one window. A candle low set by one small trade does not prove your exchange or keeper would have triggered.
+                Other pools and RFQ venues may have traded differently. Not financial advice.
               </div>
-            ) : null}
+              <div style={{ display: "flex", gap: 10 }}>
+                <button className="btn" type="button" onClick={share}>
+                  {copied ? "Link copied" : "Copy share link"}
+                </button>
+                <a className="btn" href={typeof window !== "undefined" ? window.location.search.replace(/^/, "/r") : "/r"}>
+                  Open share page
+                </a>
+              </div>
+            </>
+          ) : null}
+        </section>
 
-            <div className="notice">
-              Limits: this is one pool on one window. A candle low set by one small trade does not prove your exchange or keeper would have triggered.
-              Other pools and RFQ venues may have traded differently. Not financial advice.
+        <form id="settings" className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings">
+          <div>
+            <h2>Replay settings</h2>
+            <p className="hint">Times are UTC.</p>
+          </div>
+          <label className="field">
+            Token mint
+            <input value={q.mint ?? ""} onChange={set("mint")} placeholder="e.g. 9BB6NFEc…pump" spellCheck={false} autoComplete="off" />
+            <span className="hint">CoinGecko’s highest-reserve match on the first page. A pool address overrides it.</span>
+          </label>
+          <label className="field">
+            Pool address (optional)
+            <input value={q.pool ?? ""} onChange={set("pool")} placeholder="pool address" spellCheck={false} autoComplete="off" />
+          </label>
+          <label className="field">
+            Entry price, USD (optional)
+            <input value={q.entry ?? ""} onChange={set("entry")} inputMode="decimal" placeholder="defaults to the window open" />
+          </label>
+          <div className="field">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span>Stop</span>
+              <span className="seg" role="group" aria-label="Stop unit">
+                <button type="button" aria-pressed={mode === "price"} onClick={() => setMode("price")}>
+                  Price
+                </button>
+                <button type="button" aria-pressed={mode === "pct"} onClick={() => setMode("pct")}>
+                  % below entry
+                </button>
+              </span>
             </div>
-            <div style={{ display: "flex", gap: 10 }}>
-              <button className="btn" type="button" onClick={share}>
-                {copied ? "Link copied" : "Copy share link"}
-              </button>
-              <a className="btn" href={typeof window !== "undefined" ? window.location.search.replace(/^/, "/r") : "/r"}>
-                Open share page
-              </a>
-            </div>
-          </>
-        ) : null}
-      </section>
-    </div>
+            {mode === "price" ? (
+              <input aria-label="Stop price, USD" value={q.stop ?? ""} onChange={set("stop")} inputMode="decimal" placeholder="stop price, USD" />
+            ) : (
+              <input aria-label="Stop percent below entry" value={q.stopPct ?? ""} onChange={set("stopPct")} inputMode="decimal" placeholder="e.g. 10" />
+            )}
+          </div>
+          <div className="row2">
+            <label className="field">
+              Window start (UTC)
+              <input
+                type="datetime-local"
+                step={900}
+                value={toLocalInput(q.start)}
+                onChange={(e) => setQ((p) => ({ ...p, start: fromLocalInput(e.target.value) }))}
+              />
+            </label>
+            <label className="field">
+              Length
+              <select value={q.hours ?? "24"} onChange={set("hours")}>
+                {[6, 12, 24, 48].map((h) => (
+                  <option key={h} value={h}>
+                    {h} hours
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <button className="btn primary" disabled={busy} type="submit">
+            {busy ? "Replaying…" : "Replay this stop"}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }
 
