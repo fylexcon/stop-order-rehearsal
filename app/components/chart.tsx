@@ -64,7 +64,7 @@ export function ReplayChart({
         );
       })}
       {entry ? (
-        <g>
+        <g className="chart-entry">
           <line x1={padL} x2={W - padR} y1={y(entry)} y2={y(entry)} stroke="var(--entry)" strokeDasharray="4 4" />
           <text x={W - padR + 6} y={y(entry) + 4} fill="var(--entry)" fontSize="11" fontFamily="var(--mono)">
             {fmt(entry)}
@@ -72,7 +72,7 @@ export function ReplayChart({
         </g>
       ) : null}
       {stop ? (
-        <g>
+        <g className="chart-stop">
           <line x1={padL} x2={W - padR} y1={y(stop)} y2={y(stop)} stroke="var(--accent)" strokeWidth="1.5" />
           <text x={W - padR + 6} y={y(stop) + 4} fill="var(--accent)" fontSize="11" fontFamily="var(--mono)">
             {fmt(stop)}
@@ -80,7 +80,8 @@ export function ReplayChart({
         </g>
       ) : null}
       {printT && printPrice ? (
-        <g>
+        <g className="chart-first-sell">
+          <circle className="chart-sell-ring" cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
           <circle cx={x(printT)} cy={y(printPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />
           <circle cx={x(printT)} cy={y(printPrice)} r="1.5" fill="var(--text)" />
         </g>

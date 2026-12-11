@@ -3,7 +3,7 @@ import { Header, Footer, PoweredBy } from "./components/site";
 import { ReplayChart } from "./components/chart";
 import { FeedbackForm, SubscribeForm } from "./components/forms";
 import { price, usd, bps, pct, utc } from "./components/format";
-import { DEMO_DEFAULT, DEMOS } from "@/lib/api-replay.mjs";
+import { DEMO_DEFAULT, DEMO_GAP, DEMOS } from "@/lib/api-replay.mjs";
 import { replay, VERDICTS } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
 import type { Candle, Result } from "./components/rehearsal";
@@ -42,58 +42,67 @@ const FAQ: [string, React.ReactNode][] = [
   ["Is this financial advice?", "No. It is an educational replay of public market data. You are responsible for your own trading decisions."],
 ];
 
-export default function Home() {
-  const fx = DEMOS[DEMO_DEFAULT.id];
-  const r = replay({
+function recordedReplay(preset: typeof DEMO_DEFAULT) {
+  const fx = DEMOS[preset.id];
+  const result = replay({
     candles: fx.candles,
     interval: INTERVAL,
     trades: fx.trades.filter((t: { t: number }) => t.t >= fx.start),
     tradesComplete: true,
-    stop: DEMO_DEFAULT.stop,
-    entry: DEMO_DEFAULT.entry,
+    stop: preset.stop,
+    entry: preset.entry,
   }) as unknown as Result;
+  const href = `/app?demo=${preset.id}&stop=${preset.stop}&entry=${Number(preset.entry.toPrecision(6))}`;
+  return { fx, result, href };
+}
+
+export default function Home() {
+  const { fx, result: r, href: demoHref } = recordedReplay(DEMO_DEFAULT);
+  const gap = recordedReplay(DEMO_GAP);
   const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
-  const demoHref = `/app?demo=${DEMO_DEFAULT.id}&stop=${DEMO_DEFAULT.stop}&entry=${Number(DEMO_DEFAULT.entry.toPrecision(6))}`;
 
   return (
     <>
       <Header />
-      <main>
+      <main className="replay-landing">
         <section className="hero">
           <div className="wrap hero-grid">
-            <div className="stack">
-              <span className="eyebrow">For Solana spot traders</span>
-              <h1>Rehearse your stop-loss before the market does.</h1>
+            <div className="hero-copy">
+              <p className="eyebrow">Solana spot replay</p>
+              <h1>Rehearse your<br className="hero-break" /> stop-loss.</h1>
               <p className="lead">
-                Pick a token, a stop and a past window. Stop Rehearsal replays that pool&apos;s real trades and shows what your stop would have
-                met: the first sell below it, the gap, the depth and whether price came back.
+                Run your stop against a real trading window. See the first sell at or below it, the price gap, and whether the pool recovered.
               </p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <div className="hero-actions">
                 <Link className="btn primary" href="/app">
-                  Replay a stop
+                  Open replay <span aria-hidden="true">↗</span>
                 </Link>
                 <Link className="btn" href={demoHref}>
-                  See the FARTCOIN example
+                  Try the FARTCOIN demo
                 </Link>
               </div>
-              <div className="hint">
-                Read-only. No wallet, no orders. <PoweredBy />
+              <div className="hero-attribution">
+                <span>Read-only · No wallet needed</span><PoweredBy />
               </div>
             </div>
-            <div className="card stack hero-card">
-              <div className="verdict">
-                <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
+            <figure className="hero-card">
+              <figcaption className="replay-caption">
                 <div>
-                  <div style={{ fontWeight: 650 }}>{VERDICTS[r.verdict as keyof typeof VERDICTS]}</div>
-                  <div className="hint">
-                    {fx.pool.name} · 20 Nov 2026 · 10% stop · recorded replay
-                  </div>
+                  <p className="eyebrow">Recorded replay</p>
+                  <strong>{fx.pool.name}</strong>
+                  <span>{utc(fx.start)} · 15-minute candles</span>
                 </div>
-              </div>
+                <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
+              </figcaption>
               <ReplayChart candles={candles} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
+              <div className="legend replay-legend">
+                <span><i className="legend-entry" />Entry</span>
+                <span><i className="legend-stop" />Stop</span>
+                <span><i className="legend-sell" />First sell</span>
+              </div>
               <div className="metrics">
                 <div className="metric">
-                  <div className="k">First sell ≤ stop</div>
+                  <div className="k">First sell at or below stop</div>
                   <div className="v">{price(r.print?.price)}</div>
                 </div>
                 <div className="metric">
@@ -101,12 +110,36 @@ export default function Home() {
                   <div className="v">{bps(r.print?.gapBps)}</div>
                 </div>
                 <div className="metric">
-                  <div className="k">Hypothetical: stopped vs held</div>
-                  <div className="v">
-                    {pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}
-                  </div>
+                  <div className="k">Sell size</div>
+                  <div className="v">{usd(r.print?.usd)}</div>
                 </div>
               </div>
+            </figure>
+          </div>
+        </section>
+
+        <section className="section recorded-section" aria-labelledby="recorded-title">
+          <div className="wrap">
+            <h2 id="recorded-title">Compare two recorded replays</h2>
+            <div className="two-col recorded-grid">
+              <Link className="card recorded-card" href={demoHref}>
+                <div>
+                  <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
+                  <h3>FARTCOIN</h3>
+                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. Price recovered.</p>
+                  <p className="recorded-returns">Hypothetical returns · {pct(r.stoppedReturnPct)} at first sell · {pct(r.heldReturnPct)} held</p>
+                </div>
+                <span className="recorded-arrow" aria-hidden="true">↗</span>
+              </Link>
+              <Link className="card recorded-card" href={gap.href}>
+                <div>
+                  <span className={`badge ${gap.result.verdict}`}>{gap.result.verdict.replace(/_/g, " ")}</span>
+                  <h3>Chadmas</h3>
+                  <p>The first sell was already {bps(gap.result.print?.gapBps)} below the stop.</p>
+                  <p className="recorded-returns">Hypothetical returns · {pct(gap.result.stoppedReturnPct)} at first sell · {pct(gap.result.heldReturnPct)} held</p>
+                </div>
+                <span className="recorded-arrow" aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -116,12 +149,10 @@ export default function Home() {
             <h2>How it works</h2>
             <div className="steps">
               <div className="card">
-                <div className="step-n">1</div>
                 <h3>Pick the setup</h3>
                 <p className="muted">A token mint or pool, your entry, a stop (price or % below entry) and a past window of 6 to 48 hours.</p>
               </div>
               <div className="card">
-                <div className="step-n">2</div>
                 <h3>Replay real trades</h3>
                 <p className="muted">
                   We load the pool&apos;s 15-minute candles from CoinGecko, find the first candle that reached your stop, then pull the individual
@@ -129,7 +160,6 @@ export default function Home() {
                 </p>
               </div>
               <div className="card">
-                <div className="step-n">3</div>
                 <h3>Read the verdict</h3>
                 <p className="muted">
                   Fixed rules use the prices and trades shown to distinguish a wick, a gap through the stop and a break that holds. When the
@@ -143,7 +173,7 @@ export default function Home() {
         <section className="section">
           <div className="wrap two-col">
             <div className="stack">
-              <h2>Observed, not imagined</h2>
+              <h2>What the replay measures</h2>
               <p className="muted">
                 Every number is labelled. <strong>Observed</strong> numbers come from the pool&apos;s own candles and trades. The stopped and held
                 returns are <strong>hypothetical</strong> arithmetic on those prices. We never invent a fill price or a probability.
