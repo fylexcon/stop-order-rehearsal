@@ -143,6 +143,12 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .tag { display: inline-block; border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; color: var(--muted); font: 700 10px var(--sans); text-transform: uppercase; letter-spacing: .05em; }
 .tag.observed { color: var(--up); }
 .tag.modelled { color: var(--entry); }
+/* Grow the final row to fit when there are fewer observations than columns. */
+.app-grid .metrics { display: flex; flex-wrap: wrap; }
+.app-grid .metrics > .metric { flex: 1 1 154px; min-width: 0; }
+@media (max-width: 640px) {
+  .app-grid .metrics > .metric { flex-basis: calc(50% - 1px); }
+}
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border); border-radius: 9px; background: var(--border); }
 .metric { min-width: 0; background: var(--surface); padding: 10px 11px; overflow-wrap: anywhere; }
 .metric .k { color: var(--muted); font-size: 11px; }
