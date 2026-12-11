@@ -7,7 +7,7 @@ import { price, bps, pct, usd, utc } from "../components/format";
 import type { Candle, Result } from "../components/rehearsal";
 import { runQuery } from "@/lib/api-replay.mjs";
 import { clientIp } from "@/lib/ratelimit.mjs";
-import { VERDICTS } from "@/lib/replay.mjs";
+import { RULES, VERDICTS } from "@/lib/replay.mjs";
 import { pickQuery } from "../site-url";
 
 /** Gap text, or the range when several sells share the first slot. */
@@ -51,7 +51,12 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
             <div className="verdict">
               <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
               <div>
-                <h1 style={{ margin: 0, fontSize: 26 }}>{VERDICTS[r.verdict]}</h1>
+                <h1 style={{ margin: 0, fontSize: 26 }}>{r.verdict === "gap_through" && r.print
+                  ? `${r.print.tie ? "First qualifying sell range" : "First qualifying sell"}: ${gapText(r)} below stop`
+                  : VERDICTS[r.verdict]}</h1>
+                {r.verdict === "gap_through" && (
+                  <p className="gap-rule">A gap-through means the first sell at or below the stop, or the opening price of the trigger candle, was at least {RULES.GAP_THROUGH_BPS} bps below the stop.</p>
+                )}
                 <div className="hint">
                   {out.body.pool?.name} · window from {utc(r.window?.from)} · {out.body.source.kind === "replay" ? "recorded replay" : "live data"}
                 </div>
