@@ -252,7 +252,7 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .chart-stop { animation: motion-level 760ms calc(var(--draw-start) + var(--draw-ms) + 40ms) var(--ease-out-expo) both; }
   .chart-sell-guide { animation: motion-fade 500ms calc(var(--draw-start) + var(--draw-ms) + 260ms) ease-out both; }
   .chart-sell-dot { transform-box: fill-box; transform-origin: center; animation: motion-pop 560ms calc(var(--draw-start) + var(--draw-ms) + 300ms) var(--ease-out-expo) both; }
-  .chart-sell-ring { transform-box: fill-box; transform-origin: center; animation: motion-pulse 1000ms calc(var(--draw-start) + var(--draw-ms) + 560ms) ease-out both; }
+  .chart-sell-ring { transform-box: fill-box; transform-origin: center; animation: motion-pulse 1000ms calc(var(--draw-start) + var(--draw-ms) + 560ms) ease-out forwards; }
 
   /* Crossfade between recorded replays, and a short fade between routes. */
   ::view-transition-old(.swap-out) { animation: motion-fade-out 400ms ease both; }
