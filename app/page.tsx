@@ -64,65 +64,58 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="replay-landing">
+      <main className="replay-landing" id="main">
         <section className="hero">
           <div className="wrap hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">Solana spot replay</p>
-              <h1>Rehearse your<br className="hero-break" /> stop-loss.</h1>
+              <p className="eyebrow">Solana stop-loss replay</p>
+              <h1>Look below <em>your&nbsp;stop.</em></h1>
               <p className="lead">
-                Run your stop against a real trading window. See the first sell at or below it, the price gap, and whether the pool recovered.
+                Replay a stop-loss against real Solana trades. Find the first sell, see the gap, and check whether price recovered.
               </p>
               <div className="hero-actions">
                 <Link className="btn primary" href="/app">
-                  Open replay <span aria-hidden="true">↗</span>
+                  Replay a stop <span aria-hidden="true">→</span>
                 </Link>
-                <Link className="btn" href={demoHref}>
-                  Try the FARTCOIN demo
+                <Link className="text-link" href={demoHref}>
+                  Try the FARTCOIN example <span aria-hidden="true">↗</span>
                 </Link>
               </div>
               <div className="hero-attribution">
                 <span>Read-only · No wallet needed</span><PoweredBy />
               </div>
             </div>
-            <figure className="hero-card">
-              <figcaption className="replay-caption">
+            <figure className="hero-chart">
+              <div className="feature-chart-head">
                 <div>
-                  <p className="eyebrow">Recorded replay</p>
-                  <strong>{fx.pool.name}</strong>
-                  <span>{utc(fx.start)} · 15-minute candles</span>
+                  <span className="feature-chart-label">FARTCOIN / SOL</span>
+                  <strong>{bps(r.print?.gapBps)}</strong>
+                  <span>First sell below the stop</span>
                 </div>
                 <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
-              </figcaption>
-              <ReplayChart candles={candles} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
+              </div>
+              <ReplayChart candles={candles} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} variant="trace" />
               <div className="legend replay-legend">
                 <span><i className="legend-entry" />Entry</span>
                 <span><i className="legend-stop" />Stop</span>
                 <span><i className="legend-sell" />First sell</span>
               </div>
-              <div className="metrics">
-                <div className="metric">
-                  <div className="k">First sell at or below stop</div>
-                  <div className="v">{price(r.print?.price)}</div>
-                </div>
-                <div className="metric">
-                  <div className="k">Gap below stop</div>
-                  <div className="v">{bps(r.print?.gapBps)}</div>
-                </div>
-                <div className="metric">
-                  <div className="k">Sell size</div>
-                  <div className="v">{usd(r.print?.usd)}</div>
-                </div>
-              </div>
+              <figcaption>Recorded replay · {utc(fx.start)} · 15-minute closes</figcaption>
             </figure>
           </div>
         </section>
 
-        <section className="section recorded-section" aria-labelledby="recorded-title">
+        <dl className="wrap replay-snapshot" aria-label="FARTCOIN replay metrics">
+          <div><dt>Stop price</dt><dd>{price(r.stop)}</dd></div>
+          <div><dt>First sell price</dt><dd>{price(r.print?.price)}</dd></div>
+          <div><dt>First sell size</dt><dd>{usd(r.print?.usd)}</dd></div>
+        </dl>
+
+        <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
-            <h2 id="recorded-title">Compare two recorded replays</h2>
+            <h2 id="recorded-title">Two recorded replays</h2>
             <div className="two-col recorded-grid">
-              <Link className="card recorded-card" href={demoHref}>
+              <Link className="recorded-card" href={demoHref}>
                 <div>
                   <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                   <h3>FARTCOIN</h3>
@@ -131,7 +124,7 @@ export default function Home() {
                 </div>
                 <span className="recorded-arrow" aria-hidden="true">↗</span>
               </Link>
-              <Link className="card recorded-card" href={gap.href}>
+              <Link className="recorded-card" href={gap.href}>
                 <div>
                   <span className={`badge ${gap.result.verdict}`}>{gap.result.verdict.replace(/_/g, " ")}</span>
                   <h3>Chadmas</h3>
@@ -148,18 +141,18 @@ export default function Home() {
           <div className="wrap">
             <h2>How it works</h2>
             <div className="steps">
-              <div className="card">
+              <div>
                 <h3>Pick the setup</h3>
                 <p className="muted">A token mint or pool, your entry, a stop (price or % below entry) and a past window of 6 to 48 hours.</p>
               </div>
-              <div className="card">
+              <div>
                 <h3>Replay real trades</h3>
                 <p className="muted">
                   We load the pool&apos;s 15-minute candles from CoinGecko, find the first candle that reached your stop, then pull the individual
                   trades in that candle.
                 </p>
               </div>
-              <div className="card">
+              <div>
                 <h3>Read the verdict</h3>
                 <p className="muted">
                   Fixed rules use the prices and trades shown to distinguish a wick, a gap through the stop and a break that holds. When the
@@ -186,7 +179,7 @@ export default function Home() {
                 <li>Transaction checked with Solana RPC and linked to Solscan</li>
               </ul>
             </div>
-            <div className="card stack">
+            <div className="card stack verdict-list">
               <strong>The five verdicts</strong>
               {Object.entries(VERDICTS).map(([k, v]) => (
                 <div key={k} className="verdict">
@@ -202,7 +195,7 @@ export default function Home() {
           <div className="wrap faq">
             <h2>FAQ</h2>
             {FAQ.map(([q, a]) => (
-              <details key={q} className="card">
+              <details key={q}>
                 <summary>{q}</summary>
                 <div className="muted">{a}</div>
               </details>
@@ -212,12 +205,11 @@ export default function Home() {
 
         <section className="section">
           <div className="wrap two-col">
-            <div className="card stack">
+            <div className="stack">
               <h3>Get updates</h3>
-              <p className="muted">New pools, new verdict checks, and when alerts ship.</p>
               <SubscribeForm />
             </div>
-            <div className="card stack" id="feedback">
+            <div className="stack" id="feedback">
               <h3>Tell us what you think</h3>
               <FeedbackForm />
             </div>

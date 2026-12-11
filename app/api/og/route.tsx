@@ -8,11 +8,11 @@ import { isVerified } from "@/lib/share.mjs";
 export const dynamic = "force-dynamic";
 
 const COLORS: Record<string, string> = {
-  no_touch: "#2fd08a",
-  wick_only: "#ffb020",
-  gap_through: "#ff5c63",
-  clean_stop_out: "#ff5c63",
-  abstain: "#8796a6",
+  no_touch: "#21694f",
+  wick_only: "#754900",
+  gap_through: "#a93320",
+  clean_stop_out: "#a93320",
+  abstain: "#5d5b53",
 };
 
 function fmt(p?: number | null) {
@@ -23,7 +23,7 @@ function fmt(p?: number | null) {
 export async function GET(request: Request) {
   const q = pickQuery(Object.fromEntries(new URL(request.url).searchParams));
   let verdict = "abstain";
-  let title = "Rehearse your stop-loss before the market does.";
+  let title = "Look below your stop.";
   let pool = "Solana pools · real trades";
   let lines: string[] = ["Replay a stop against a pool's real CoinGecko trades."];
   let verified = false;
@@ -54,10 +54,10 @@ export async function GET(request: Request) {
   const color = COLORS[verdict] ?? COLORS.abstain;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#070b10", color: "#eef3f8", padding: 64, fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f6f4ee", color: "#191a19", borderTop: "12px solid #a93320", padding: 64, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 10, border: "2px solid #2d3e50", display: "flex", alignItems: "center" }}>
-            <div style={{ width: "100%", height: 4, background: "#ffb020" }} />
+          <div style={{ width: 40, height: 40, borderRadius: 12, border: "2px solid #a93320", display: "flex", alignItems: "center" }}>
+            <div style={{ width: "100%", height: 4, background: "#a93320" }} />
           </div>
           Stop Rehearsal
         </div>
@@ -68,14 +68,14 @@ export async function GET(request: Request) {
             </div>
           </div>
           <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.1, maxWidth: 1050 }}>{title}</div>
-          <div style={{ fontSize: 28, color: "#8796a6" }}>{pool}</div>
+          <div style={{ fontSize: 28, color: "#5d5b53" }}>{pool}</div>
           {lines.map((l) => (
-            <div key={l} style={{ fontSize: 28, color: "#c4d0dc" }}>
+            <div key={l} style={{ fontSize: 28, color: "#3e403c" }}>
               {l}
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#8796a6" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#5d5b53" }}>
           <div>{verified ? "Powered by CoinGecko API · trade verified on Solana" : "Powered by CoinGecko API"}</div>
           <div>Not financial advice</div>
         </div>

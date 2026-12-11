@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { siteUrl } from "./site-url";
+
+const inter = localFont({ src: "./fonts/inter.woff2", weight: "100 900", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Stop Rehearsal",
@@ -18,7 +21,7 @@ import "./globals.css";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>{children}</body>
     </html>
   );

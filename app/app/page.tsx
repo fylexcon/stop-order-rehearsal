@@ -20,11 +20,13 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Header />
-      <main className="wrap replay-workspace">
+      <main className="wrap replay-workspace" id="main">
         <header className="workspace-heading">
-          <p className="eyebrow">Solana spot replay</p>
-          <h1>Replay a stop</h1>
-          <p>Set a past window or start with a recorded example.</p>
+          <div>
+            <p className="eyebrow">Replay workspace</p>
+            <h1>Test your stop.</h1>
+          </div>
+          <a className="text-link settings-link" href="#settings">Edit replay settings ↓</a>
         </header>
         <Rehearsal initial={initial} demos={DEMO_PRESETS} />
       </main>

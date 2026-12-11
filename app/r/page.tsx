@@ -37,7 +37,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
   return (
     <>
       <Header />
-      <main className="wrap" style={{ padding: "32px 20px 56px" }}>
+      <main className="wrap shared-replay" id="main">
         {out.status !== 200 || !r ? (
           <div className="card stack">
             <h1 style={{ margin: 0 }}>This replay couldn&apos;t load</h1>
