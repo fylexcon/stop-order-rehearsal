@@ -182,7 +182,17 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       <div className="app-grid">
         <section className="stack replay-results" aria-label="Replay results" aria-live="polite" aria-busy={busy}>
           {error ? <div className="notice error">{error}</div> : null}
-          {!data && !error ? <div className="card replay-empty">{busy ? "Loading the replay…" : "Your chart, verdict and trade evidence will appear here."}</div> : null}
+          {!data && !error && (
+            <div className="card replay-empty">
+              {busy ? (
+                <div className="replay-loading">
+                  <strong>Loading the replay…</strong>
+                  <div className="loading-chart" aria-hidden="true" />
+                  <div className="loading-metrics" aria-hidden="true"><span /><span /><span /></div>
+                </div>
+              ) : "Your chart, verdict and trade evidence will appear here."}
+            </div>
+          )}
           {data && r ? (
             <ViewTransition key={`${r.window?.from}-${r.stop}-${data.pool?.address}`} enter="swap-in" exit="swap-out" default="none">
             <div className="stack" data-swap={swapped ? "" : undefined}>

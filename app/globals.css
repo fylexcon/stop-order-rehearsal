@@ -156,6 +156,11 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .chart-sell-ring { opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; color: var(--muted); font-size: 12px; }
 .legend i { display: inline-block; width: 13px; height: 2px; margin-right: 5px; vertical-align: middle; }
+.gap-rule { margin: 6px 0; }
+.replay-loading { width: 100%; display: grid; gap: 12px; text-align: left; }
+.loading-chart { height: 140px; border-block: 1px solid var(--border); background: repeating-linear-gradient(to top, transparent 0 34px, var(--surface-2) 34px 35px); }
+.loading-metrics { display: flex; gap: 12px; }
+.loading-metrics span { flex: 1; height: 22px; border-radius: 4px; background: var(--surface-2); }
 .replay-empty { min-height: 210px; display: grid; place-items: center; text-align: center; color: var(--muted); }
 .notice { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 6px; padding: 9px 12px; color: var(--text-soft); font-size: 13px; }
 .error { border-left-color: var(--down); }
@@ -195,6 +200,7 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .card { padding: 14px; }
   .workspace-heading { align-items: start; flex-direction: column; padding-block: 24px 16px; }
   .app-grid { padding-block: 14px 32px; }
+  .shared-replay .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .verdict { flex-direction: column; gap: 7px; }
   .chart text { font-size: 16px; }
