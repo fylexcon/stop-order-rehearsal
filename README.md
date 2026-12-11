@@ -1,6 +1,6 @@
-# Stop Rehearsal
+# Stop-order Rehearsal
 
-**Look below your stop before the market does.** Pick a Solana token or pool, an entry, a stop and a past window. Stop Rehearsal replays that pool's real trades from the CoinGecko onchain API, finds the first sell at or below your stop, measures the gap, checks the trade on Solana, and gives a fixed-rule verdict: wick, gap through, clean stop-out, or not enough data.
+**Look below your stop before the market does.** Pick a Solana token or pool, an entry, a stop and a past window. Stop-order Rehearsal (Stop Rehearsal for short on the site) replays that pool's real trades from the CoinGecko onchain API, finds the first sell at or below your stop, measures the gap, checks the trade on Solana, and gives a fixed-rule verdict: wick, gap through, clean stop-out, or not enough data.
 
 Built for the Long Tail hackathon (CoinGecko × Superteam), track: **Trading & Financial Markets**. Built from Dec 10, 2026.
 
@@ -8,10 +8,10 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 
 | Landing | App | Share page |
 |---|---|---|
-| [![Stop Rehearsal landing page](docs/images/landing.png)](https://stoprehearsal.vercel.app) | [![App replaying the FARTCOIN demo](docs/images/app.png)](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) | [![Share page for the Chadmas gap-through replay](docs/images/share.png)](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08) |
+| [![Stop-order Rehearsal landing page](docs/images/landing.png)](https://stoprehearsal.vercel.app) | [![App replaying the FARTCOIN demo](docs/images/app.png)](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) | [![Share page for the Chadmas gap-through replay](docs/images/share.png)](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08) |
 | "Look below your stop." | FARTCOIN: first sell 39.4 bps below the stop, wick only | Chadmas: first sell 415.8 bps below the stop, gap through |
 
-**Why it matters:** a stop that "got hit" is often a wick, and a chart low says nothing about the first real sell. We replayed a 10% stop over every rolling 24-hour window of 10 days on **18 Solana pools** (majors, xStocks and long-tail). The median pool touched the stop in **14.8%** of windows, and in a median **42.6%** of those touches, price closed the 24 hours back above the stop. Stop Rehearsal answers the next question for one pool and one window: what did the first sell at or below the stop actually look like? Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [script](research/scripts/s3-stops.py)).
+**Why it matters:** a stop that "got hit" is often a wick, and a chart low says nothing about the first real sell. In a replay of a 10% stop over every rolling 24-hour window of 10 days on **18 Solana pools** (majors, xStocks and long-tail), the median pool touched the stop in **14.8%** of windows, and in a median **42.6%** of those touches, price closed the 24 hours back above the stop. Stop-order Rehearsal answers the next question for one pool and one window: what did the first sell at or below the stop actually look like? Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [script](research/scripts/s3-stops.py)).
 
 ## Try it
 
@@ -169,4 +169,4 @@ To refresh a demo fixture: `node --env-file=.env.local scripts/build-fixture.mjs
 
 ## Team
 
-- **Selim** ([@fylexcon](https://github.com/fylexcon))
+- **Selim** ([@fylexcon](https://github.com/fylexcon)): research, replay engine, app and site
