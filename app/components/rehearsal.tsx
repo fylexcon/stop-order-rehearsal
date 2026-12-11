@@ -159,10 +159,20 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
 
   return (
     <div className="app-grid">
-      <form className="card form-grid" onSubmit={submit} aria-label="Replay settings">
+      <form className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings">
         <div>
-          <strong>Your stop</strong>
-          <div className="hint">Pick a Solana token or pool, a past window and a stop. Times are UTC.</div>
+          <h2>Replay settings</h2>
+          <p className="hint">Times are UTC.</p>
+        </div>
+        <div className="recorded-presets">
+          <strong>Recorded examples</strong>
+          <div className="preset-buttons">
+            {demos.map((d) => (
+              <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}>
+                {d.label}
+              </button>
+            ))}
+          </div>
         </div>
         <label className="field">
           Token mint
@@ -222,25 +232,14 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         <button className="btn primary" disabled={busy} type="submit">
           {busy ? "Replaying…" : "Replay this stop"}
         </button>
-        <div className="field">
-          <span>Recorded demos (no API calls)</span>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {demos.map((d) => (
-              <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="hint">Live runs use 3–5 CoinGecko calls. Past windows are cached.</p>
       </form>
 
-      <section className="stack" aria-live="polite">
+      <section className="stack replay-results" aria-label="Replay results" aria-live="polite" aria-busy={busy}>
         {error ? <div className="notice error">{error}</div> : null}
-        {!data && !error ? <div className="card muted">{busy ? "Loading the replay…" : "Run a replay to see the result."}</div> : null}
+        {!data && !error ? <div className="card replay-empty">{busy ? "Loading the replay…" : "Your chart, verdict and trade evidence will appear here."}</div> : null}
         {data && r ? (
           <>
-            <div className="card stack">
+            <div className="card stack replay-result-chart" key={`${r.window?.from}-${r.stop}-${data.pool?.address}`}>
               <div className="verdict">
                 <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                 <div>

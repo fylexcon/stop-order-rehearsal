@@ -21,7 +21,7 @@ export function Header() {
         <nav className="nav" aria-label="Main">
           <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#faq">FAQ</Link>
-          <Link href="/app">Open app</Link>
+          <Link className="nav-open" href="/app">Open app <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
     </header>
