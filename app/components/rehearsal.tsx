@@ -5,6 +5,7 @@ import { VERDICTS, explainVerdict } from "@/lib/replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { SolscanLinks } from "./solscan-links";
 import { ReplayChart } from "./chart";
+import { ExitQuote } from "./exit-quote";
 import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
 import { isVerified, shareQuery } from "@/lib/share.mjs";
 import { price, usd, pct, bps, utc } from "./format";
@@ -392,6 +393,10 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   </div>
                   <div className="hint">Arithmetic on observed prices from the entry. Not a fill: your order may have filled elsewhere, later, or not at all.</div>
                 </div>
+              ) : null}
+
+              {data.mint && r.stop != null && r.stop > 0 ? (
+                <ExitQuote key={runSeq} mint={data.mint} stop={r.stop} />
               ) : null}
 
               {r.print?.tx ? (

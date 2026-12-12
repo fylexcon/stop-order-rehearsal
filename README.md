@@ -68,6 +68,7 @@ flowchart TB
 
   subgraph Solana["Solana mainnet"]
     RPC["JSON-RPC getTransaction"]
+    JUP["Jupiter token metadata and quote"]
     SCAN["Solscan link"]
   end
 
@@ -90,6 +91,7 @@ flowchart TB
   CACHE -- "trigger candle only" --> TRADES
   API -- "first sell's transaction" --> RPC
   APP --> SCAN
+  APP --> QUOTE["Route /api/quote"] --> JUP
   SHARE --> SCAN
   LAND -- "feedback, sign-up" --> FORMS
   FORMS --> REDIS
@@ -105,6 +107,9 @@ flowchart TB
 - **Why read-only:** no wallet, no signing, no orders, no custody. A rehearsal is a check before a trade, and the API key stays on the server.
 
 ## How Solana is used
+
+- After a replay, the app fetches a separate **read-only Jupiter quote**. Enter a USD value at the stop (default $100) and choose USDC or SOL. The server looks up the exact mint’s decimals with Jupiter Tokens V2, divides that value by the stop price and rounds down to whole token units at the mint’s precision. It sends that amount to [Jupiter Swap V2](https://developers.jup.ag/docs/swap/order-and-execute) via `GET /swap/v2/order` without a taker or API key. No transaction is requested, signed or submitted.
+- The quoted price is Jupiter’s USD value of the output divided by tokens sold. Its distance from the historical stop includes market moves since the replay. Jupiter’s price impact is shown separately. Routes may span other pools and the estimate excludes network costs. Quotes show the UTC retrieval time and are cached for 30 seconds per instance. A missing route or timeout leaves the historical result intact.
 
 - The replay orders pool trades by timestamp, then by Solana slot (CoinGecko’s `block_number`) within each second. Sells tied in a slot or missing reliable ordering are shown as a range. If their order could change the verdict, the replay abstains.
 - For a single first sell at or below the stop, the server reads its signature with Solana mainnet `getTransaction`. The card says “Transaction and pool checked on Solana” only if the transaction succeeded, its account keys include the pool and the RPC slot matches the trade’s slot. CoinGecko supplies the trade side, USD price and size.
@@ -128,7 +133,7 @@ An uncached live replay uses two calls for pool discovery and candles, plus up t
 | Folder | What |
 |---|---|
 | [`app/`](app) | Next.js App Router: landing page, `/app` replay workspace, `/r` share page, components and fonts |
-| [`app/api/`](app/api) | Route handlers: `replay`, `og` (preview cards), `feedback`, `subscribe` |
+| [`app/api/`](app/api) | Route handlers: `replay`, `quote`, `og` (preview cards), `feedback`, `subscribe` |
 | [`lib/`](lib) | Pure logic and its tests: replay math and verdicts, CoinGecko client, Solana check, rate limits, forms |
 | [`data/fixtures/`](data/fixtures) | Recorded CoinGecko candles and trades for the FARTCOIN and Chadmas demos |
 | [`scripts/`](scripts) | Build and refresh fixtures, backfill Solana slots, search a pool for a gap-through |
