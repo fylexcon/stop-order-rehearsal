@@ -26,6 +26,27 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             <h1>Test your stop.</h1>
           </div>
         </header>
+        <details className="workspace-glossary">
+          <summary>Quick glossary · bps, wick, gap and slippage</summary>
+          <dl>
+            <div>
+              <dt>bps</dt>
+              <dd>Basis points measure small price differences. 100 bps equals 1%.</dd>
+            </div>
+            <div>
+              <dt>Wick</dt>
+              <dd>Price briefly touches or dips below your stop, then rebounds.</dd>
+            </div>
+            <div>
+              <dt>Gap</dt>
+              <dd>How far the first qualifying sell landed below your stop.</dd>
+            </div>
+            <div>
+              <dt>Slippage</dt>
+              <dd>The difference between the price you expected and the price you actually got.</dd>
+            </div>
+          </dl>
+        </details>
         <Rehearsal initial={initial} demos={DEMO_PRESETS} />
         <section className="card stack stop-study" aria-labelledby="study-title">
           <div className="result-caption">

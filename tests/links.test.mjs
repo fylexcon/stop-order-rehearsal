@@ -91,6 +91,10 @@ test("hostile or malformed queries never 500", async () => {
 test("the custom workspace renders instructions, settings and recorded results without JavaScript", async () => {
   const html = (await (await fetch(BASE + "/app")).text()).split("<script>self.__next_f")[0];
   assert.match(html, /Enter a mint or pool to find the first sell/);
+  const glossary = html.match(/<details class="workspace-glossary">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(glossary && html.indexOf(glossary) < html.indexOf("Replay mode"));
+  for (const term of ["bps", "Wick", "Gap", "Slippage"]) assert.ok(glossary.includes(`<dt>${term}</dt>`));
+  assert.match(glossary, /100 bps equals 1%/);
   assert.match(html, /href="#settings">Edit settings/);
   assert.match(html, /aria-label="Stop percent below entry"[^>]*value="10"/);
   assert.ok(hrefs(html).some(h => h.startsWith("/r?demo=fartcoin-")));

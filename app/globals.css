@@ -113,6 +113,11 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .stack > * + * { margin-top: 16px; }
 .workspace-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 35px 24px; }
 .workspace-heading h1 { font-size: clamp(38px, 6vw, 69px); margin: 6px 0 0; letter-spacing: -.078em; }
+.workspace-glossary { margin-bottom: 14px; font-size: 13px; }
+.workspace-glossary summary { width: fit-content; cursor: pointer; color: var(--accent); font-weight: 650; }
+.workspace-glossary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px 22px; margin: 12px 0 0; }
+.workspace-glossary dt { font-weight: 650; }
+.workspace-glossary dd { margin: 2px 0 0; color: var(--muted); }
 .solscan-links { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; margin-top: 5px; }
 .solscan-links a { text-decoration: underline; text-underline-offset: 2px; }
 .recorded-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-block: 10px; border-block: 1px solid var(--border); font-size: 13px; }
