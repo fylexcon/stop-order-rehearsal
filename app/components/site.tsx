@@ -3,10 +3,13 @@ import Image from "next/image";
 
 export function Logo({ size = 22 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1" y="1" width="22" height="22" rx="7" fill="none" stroke="currentColor" />
-      <path d="M5 7 L9 10 L11 9 L15 17 L19 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <line x1="4" x2="20" y1="13.5" y2="13.5" stroke="var(--accent)" strokeWidth="1.4" />
+    <svg width={size} height={size} aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sa" x1="8" y1="60" x2="56" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#141110"/><stop offset="1" stopColor="#2e2723"/></linearGradient></defs>
+      <rect width="64" height="64" rx="17" fill="url(#sa)"/>
+      <rect x=".75" y=".75" width="62.5" height="62.5" rx="16.3" fill="none" stroke="#fff" strokeOpacity=".08" strokeWidth="1.5"/>
+      <path d="M9 38h46" stroke="#e0533a" strokeWidth="3.4" strokeLinecap="round"/>
+      <path d="M10 20l9 6.5 6.5-4.5 9.5 22.5 7.5-12.5L54 18" fill="none" stroke="#fffdf8" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="35" cy="44.5" r="6.4" fill="#e0533a" stroke="#1a1614" strokeWidth="2.6"/>
     </svg>
   );
 }
