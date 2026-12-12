@@ -88,7 +88,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const [mode, setMode] = useState<"price" | "pct">(seed.stopPct ? "pct" : "price");
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [copied, setCopied] = useState(false);
   // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
   const hasResult = useRef(false);
@@ -97,13 +97,14 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
 
   const run = useCallback(async (query: Query) => {
     setBusy(true);
+    setCopied(false);
     setError(null);
     const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== "") as [string, string][]);
     let shareParams = params;
     try {
       const res = await fetch(`/api/replay?${params}`);
       const j = await res.json();
-      if (!res.ok) {
+      if (!res.ok || !j.result) {
         setError(SOURCE_ERRORS[j.error] ?? j.error ?? `Request failed (${res.status}).`);
         setData(null);
       } else {
@@ -121,12 +122,13 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         setQ((p) => ({
           ...p,
           start: j.input?.start ? String(j.input.start) : p.start,
-          hours: p.hours || String(j.input?.hours ?? "24"),
+          hours: String(j.input?.hours ?? p.hours ?? "24"),
         }));
       }
       window.history.replaceState(null, "", `/app?${shareParams}`);
     } catch {
-      setError("Network error. Try again, or load the demo replay.");
+      setData(null);
+      setError("Could not load trades. Try again or select a recorded replay.");
     } finally {
       setBusy(false);
     }
@@ -167,6 +169,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
 
   const r = data?.result;
   const isDemo = data?.source.kind === "replay";
+  const fixedWindow = !!q.demo && !q.mint && !q.pool;
 
   const chartResetKey =
     data && r
@@ -197,7 +200,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               }
             : {
                 value: "Unjudged",
-                sub: "see abstain note below",
+                sub: "see explanation below",
               };
 
   const headlineSell = !r
@@ -219,7 +222,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
             }
           : {
               value: "—",
-              sub: r.trigger ? `touch at ${utc(r.trigger.candleStart).slice(11, 16)} UTC` : "no confirmed trigger",
+              sub: r.trigger ? `candle opens ${utc(r.trigger.candleStart).slice(11, 16)} UTC` : "no confirmed trigger",
             };
 
   return (
@@ -236,8 +239,12 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         </div>
       </div>
       <div className="app-grid">
-        <section className="stack replay-results" aria-label="Replay results" aria-live="polite" aria-busy={busy}>
-          {error ? <div className="notice error">{error}</div> : null}
+        <section className="stack replay-results" aria-label="Replay results" aria-busy={busy}>
+          <div className="sr-only" role="status" aria-atomic="true">
+            {busy ? "Loading replay" : error ?? (r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}.` : "")}
+          </div>
+          {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
+          {error ? <div className="notice error">{error} <a href="#settings">Review settings</a></div> : null}
           {!data && !error && (
             <div className="card replay-empty">
               {busy ? (
@@ -286,8 +293,6 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   candles={data.candles}
                   stop={r.stop}
                   entry={r.entry}
-                  printT={r.print?.t}
-                  printPrice={r.print?.price}
                   print={r.print}
                   trigger={r.trigger}
                   verdict={r.verdict}
@@ -303,9 +308,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                     <i style={{ background: "var(--accent)" }} />
                     Stop
                   </span>
-                  <span>◎ First sell ≤ stop</span>
+                  {r.print && <span>{r.print.tie ? "Tied sell range" : "◎ First sell ≤ stop"}</span>}
                   <span>15m candles, USD (UTC)</span>
-                  <span className="chart-legend-hint">Hover, drag, or ←/→ to inspect</span>
+                  <span className="chart-legend-hint">Tap, drag or use ←/→ to inspect</span>
                 </div>
                 <p className="result-explanation">
                   {r.verdict === "abstain" && r.reason ? (ABSTAIN_REASONS[r.reason] ?? r.reason) : VERDICTS[r.verdict]}
@@ -317,7 +322,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <strong>What the pool actually did</strong> <span className="tag observed">Observed</span>
                 </div>
                 <div className="metrics">
-                  <Metric k={data.basis?.entry === "window_open" ? "Entry (window open)" : "Entry (yours)"} v={price(r.entry)} />
+                  <Metric k={data.basis?.entry === "window_open" ? "Entry (window open)" : "Entry (input)"} v={price(r.entry)} />
                   <Metric k={data.basis?.stop === "price" || !data.basis ? "Stop" : `Stop (% of ${data.basis.stop === "pct_of_entry" ? "entry" : "window open"})`} v={price(r.stop)} />
                   <Metric k="Window (UTC)" v={r.window ? `${utc(r.window.from).slice(5, 16)} → ${utc(r.window.to).slice(5, 16)}` : data.input ? utc(data.input.start).slice(5, 16) : "—"} />
                   <Metric k="Window low" v={price(r.window?.low)} />
@@ -401,7 +406,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         <form id="settings" className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings" data-reveal>
           <div>
             <h2>Replay settings</h2>
-            <p className="hint">Times are UTC.</p>
+            <p className="hint">{fixedWindow
+              ? "Recorded replays use a fixed UTC window. Change the entry or stop, or enter a mint or pool to choose a different window."
+              : "Times are UTC."}</p>
           </div>
           <label className="field">
             Token mint
@@ -439,6 +446,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               Window start (UTC)
               <input
                 type="datetime-local"
+                disabled={fixedWindow}
                 step={900}
                 value={toLocalInput(q.start)}
                 onChange={(e) => setQ((p) => ({ ...p, start: fromLocalInput(e.target.value) }))}
@@ -446,7 +454,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
             </label>
             <label className="field">
               Length
-              <select value={q.hours ?? "24"} onChange={set("hours")}>
+              <select disabled={fixedWindow} value={q.hours ?? "24"} onChange={set("hours")}>
                 {[6, 12, 24, 48].map((h) => (
                   <option key={h} value={h}>
                     {h} hours

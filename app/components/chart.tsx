@@ -3,7 +3,7 @@
 // Candlestick & trace chart in plain SVG.
 // Draws entry, stop, first-sell marker/range, missing-candle gaps, and (when interactive)
 // a responsive candle inspector with pointer, tap/drag, and keyboard arrow navigation.
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { price, bps, usd } from "./format";
 import {
   buildChartGeometry,
@@ -96,6 +96,19 @@ export function ReplayChart({
   const helpId = `chart-kbd-help-${uid}`;
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  // Keep the SVG scale close to one CSS pixel per unit on narrow screens.
+  const [chartWidth, setChartWidth] = useState(760);
+  const hasCandles = candles.length > 0;
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setChartWidth(Math.max(250, Math.min(760, Math.round(entry.contentRect.width))));
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [hasCandles, variant]);
+  const compact = chartWidth < 480;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const touchDragRef = useRef<{ pointerId: number; startX: number; startY: number; dragging: boolean } | null>(null);
 
@@ -130,28 +143,29 @@ export function ReplayChart({
       printPrice: effectivePrintPrice,
       printTie: effectivePrintTie,
       interval,
-      width: 760,
-      height: interactive ? 316 : 300,
+      width: chartWidth,
+      height: compact ? 220 : interactive ? 316 : 300,
       padL: 10,
-      padR: 96,
+      padR: compact ? 80 : 96,
       padT: 16,
       padB: 28,
     });
-  }, [candles, variant, stop, entry, effectivePrintPrice, effectivePrintTie, interval, interactive]);
+  }, [candles, variant, stop, entry, effectivePrintPrice, effectivePrintTie, interval, interactive, chartWidth, compact]);
 
-  if (!candles.length) return null;
+  if (!candles.length) return <p className="notice">No candles were returned for this window. Try another time or a recorded replay.</p>;
 
   // Draw completed observations only. A blank interval has no trade-derived price.
   if (variant === "trace") {
-    const W = 580;
-    const H = 252;
+    const W = Math.min(chartWidth, 580);
+    const H = compact ? 186 : 252;
     const padL = 8;
-    const padR = 94;
+    const padR = compact ? 78 : 94;
     const padT = 12;
     const padB = 26;
     const values = candles.flatMap((c) => [c[2], c[3]]);
     if (stop) values.push(stop);
     if (entry) values.push(entry);
+    if (effectivePrintPrice) values.push(effectivePrintPrice);
     let lo = Math.min(...values);
     let hi = Math.max(...values);
     const span = hi - lo || hi * 0.01 || 1;
@@ -162,7 +176,7 @@ export function ReplayChart({
     const x = (t: number) => padL + ((t - t0) / (t1 - t0)) * (W - padL - padR);
     const y = (p: number) => padT + (1 - (p - lo) / (hi - lo)) * (H - padT - padB);
     const fmt = (p: number) => (p >= 1 ? p.toFixed(3) : p.toPrecision(4));
-    const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => t0 + f * (t1 - t0));
+    const ticks = (compact ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) => t0 + f * (t1 - t0));
     const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
     const segments: {start: number; end: number; time: number; path: string; close: number}[] = [];
     for (const [time, , , , close] of candles) {
@@ -182,7 +196,7 @@ export function ReplayChart({
     const labelOffset = stop && entry && Math.abs(stopY - entryY) < 20 ? (20 - Math.abs(stopY - entryY)) / 2 : 0;
 
     return (
-      <svg className="chart chart-trace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="15-minute closing prices, entry, stop and first sell">
+      <svg ref={svgRef} className="chart chart-trace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="15-minute closing prices, entry, stop and first sell">
         {[0.2, 0.4, 0.6, 0.8].map((fraction) => {
           const level = padT + (H - padT - padB) * fraction;
           return <line key={fraction} x1={padL} x2={W - padR} y1={level} y2={level} stroke="var(--border)" />;
@@ -190,7 +204,7 @@ export function ReplayChart({
         {ticks.map((t, k) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={padT} y2={H - padB} stroke="var(--border)" strokeWidth="1" />
-            <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize="16" textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"} fontFamily="var(--mono)">
+            <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize={compact ? 11 : 14} textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"} fontFamily="var(--mono)">
               {hhmm(t)}
             </text>
           </g>
@@ -212,7 +226,7 @@ export function ReplayChart({
         {entry ? (
           <g className="chart-entry">
             <line x1={padL} x2={W - padR} y1={y(entry)} y2={y(entry)} stroke="var(--entry)" strokeDasharray="4 4" />
-            <text x={W - padR + 6} y={entryY + 5 - labelOffset} fill="var(--entry)" fontSize="16" fontFamily="var(--mono)">
+            <text x={W - padR + 6} y={entryY + 5 - labelOffset} fill="var(--entry)" fontSize={compact ? 11 : 14} fontFamily="var(--mono)">
               {fmt(entry)}
             </text>
           </g>
@@ -220,7 +234,7 @@ export function ReplayChart({
         {stop ? (
           <g className="chart-stop">
             <line x1={padL} x2={W - padR} y1={y(stop)} y2={y(stop)} stroke="var(--accent)" strokeWidth="1.5" />
-            <text x={W - padR + 6} y={stopY + 5 + labelOffset} fill="var(--accent)" fontSize="16" fontFamily="var(--mono)">
+            <text x={W - padR + 6} y={stopY + 5 + labelOffset} fill="var(--accent)" fontSize={compact ? 11 : 14} fontFamily="var(--mono)">
               {fmt(stop)}
             </text>
           </g>
@@ -241,7 +255,7 @@ export function ReplayChart({
 
   if (!geo) return null;
 
-  const { width: W, height: H, padL, padR, padT, padB, plotW, barW, x, y, priceTicks, timeTicks, gaps } = geo;
+  const { width: W, height: H, padL, padR, padT, padB, barW, x, y, priceTicks, timeTicks, gaps } = geo;
   const plotRight = W - padR;
   const plotBottom = H - padB;
 
@@ -301,12 +315,11 @@ export function ReplayChart({
       if (hit.kind === "none") return;
       stageRef.current?.focus({ preventScroll: true });
       const samePin =
-        activeState.pinned.kind === "candle" &&
-        hit.kind === "candle" &&
-        activeState.pinned.index === hit.index;
+        (activeState.pinned.kind === "candle" && hit.kind === "candle" && activeState.pinned.index === hit.index) ||
+        (activeState.pinned.kind === "gap" && hit.kind === "gap" && activeState.pinned.from === hit.from);
       setInspector({
         key: effectiveKey,
-        hover: hit,
+        hover: samePin ? hit : NONE,
         pinned: samePin ? NONE : hit,
         mode: samePin ? "hover" : "pin",
       });
@@ -405,11 +418,13 @@ export function ReplayChart({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (!interactive) return;
 
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     // If currently parked on a gap, step cleanly to the adjacent observed candle.
-    if (displayView.kind === "gap" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    const previous = e.key === "ArrowLeft" || e.key === "ArrowDown";
+    if (displayView.kind === "gap" && (previous || e.key === "ArrowRight" || e.key === "ArrowUp")) {
       e.preventDefault();
       let targetIdx = -1;
-      if (e.key === "ArrowLeft") {
+      if (previous) {
         for (let i = candles.length - 1; i >= 0; i--) {
           if (candles[i][0] < displayView.from) {
             targetIdx = i;
@@ -461,6 +476,7 @@ export function ReplayChart({
 
   const resetInspector = () => {
     setInspector({ key: effectiveKey, hover: NONE, pinned: NONE, mode: "idle" });
+    stageRef.current?.focus({ preventScroll: true });
   };
 
   // Build result-derived trigger / first-sell reference text for the inspector bar.
@@ -498,16 +514,16 @@ export function ReplayChart({
     return "Observed 15-minute candles · Read-only replay";
   })();
 
-  // Screen-reader announcement only on deliberate keyboard/tap/pin selection (never spamming mousemove).
-  const srAnnouncement = (() => {
-    if (!interactive || (activeState.mode !== "keyboard" && activeState.mode !== "pin")) return "";
+  // The focused slider exposes the same timestamp and prices as the visual inspector.
+  const valueText = (() => {
+    if (!interactive) return "";
     if (displayView.kind === "gap") {
       return `${formatGapUtcRange(displayView.from, displayView.to)}. No observed candle in this interval.`;
     }
     if (displayView.kind === "candle") {
       const [t, o, h, l, c] = displayView.candle;
       const rel = describeCandleRelation(displayView.candle, { stop, triggerStart });
-      return `${formatCandleUtcRange(t, interval)}, ${rel.label}. Open ${price(o)}, High ${price(h)}, Low ${price(l)}, Close ${price(c)}. ${referenceLine}`;
+      return `${formatCandleUtcRange(t, interval)}, ${rel.label}. Open ${price(o)}, High ${price(h)}, Low ${price(l)}, Close ${price(c)}.${rel.code === "trigger" ? " " + referenceLine : ""}`;
     }
     return "";
   })();
@@ -538,7 +554,7 @@ export function ReplayChart({
       viewBox={`0 0 ${W} ${H}`}
       role={interactive ? "presentation" : "img"}
       aria-hidden={interactive ? true : undefined}
-      aria-label={interactive ? undefined : "Candle chart of the replay window with entry, stop and first sell"}
+      aria-label={interactive ? undefined : `15-minute candles in USD${entry ? ", entry " + price(entry) : ""}${stop ? ", stop " + price(stop) : ""}${effectivePrintTie ? ", tied first sell range" : effectivePrintPrice ? ", first qualifying sell " + price(effectivePrintPrice) : ""}`}
     >
       <defs>
         <pattern id={gapPatternId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -564,6 +580,7 @@ export function ReplayChart({
       {timeTicks.map((tk) => (
         <g key={`v-${tk.idx}`}>
           <line x1={tk.x} x2={tk.x} y1={padT} y2={plotBottom} stroke="var(--border)" strokeOpacity="0.7" strokeWidth="1" />
+          {(!compact || tk.idx % 2 === 0) && (clampedCrossLabelX === null || Math.abs(tk.x - clampedCrossLabelX) > (tk.showDate && !compact ? 96 : 58)) && (
           <text
             className="chart-axis-text"
             x={tk.x}
@@ -573,8 +590,8 @@ export function ReplayChart({
             textAnchor={tk.idx === 0 ? "start" : tk.idx === timeTicks.length - 1 ? "end" : "middle"}
             fontFamily="var(--mono)"
           >
-            {formatTimeTick(tk.t, tk.showDate)}
-          </text>
+            {formatTimeTick(tk.t, !compact && tk.showDate)}
+          </text>)}
         </g>
       ))}
       <text className="chart-axis-text" x={plotRight + 8} y={H - 9} fill="var(--muted)" fontSize="9.5" fontFamily="var(--mono)">
@@ -898,7 +915,7 @@ export function ReplayChart({
 
   return (
     <div className="chart-panel">
-      <div className="chart-inspector" aria-label="Candle inspector">
+      <div className="chart-inspector" role="group" aria-label="Candle inspector">
         <div className="chart-inspector-top">
           <span className="chart-inspector-time num">
             {displayCandle
@@ -941,19 +958,19 @@ export function ReplayChart({
 
         <dl className="chart-inspector-ohlc" aria-label="Candle OHLC prices">
           <div>
-            <dt>O</dt>
+            <dt aria-label="Open">O</dt>
             <dd className="num">{displayCandle ? price(displayCandle[1]) : "—"}</dd>
           </div>
           <div>
-            <dt>H</dt>
+            <dt aria-label="High">H</dt>
             <dd className="num">{displayCandle ? price(displayCandle[2]) : "—"}</dd>
           </div>
           <div>
-            <dt>L</dt>
+            <dt aria-label="Low">L</dt>
             <dd className={`num${candleLowTouchedStop ? " is-stop-touch" : ""}`}>{displayCandle ? price(displayCandle[3]) : "—"}</dd>
           </div>
           <div>
-            <dt>C</dt>
+            <dt aria-label="Close">C</dt>
             <dd className={`num${candleUp === true ? " is-up" : candleUp === false ? " is-down" : ""}`}>
               {displayCandle ? price(displayCandle[4]) : "—"}
             </dd>
@@ -969,8 +986,12 @@ export function ReplayChart({
         ref={stageRef}
         className="chart-stage"
         tabIndex={0}
-        role="group"
-        aria-roledescription="interactive candlestick chart"
+        role="slider"
+        aria-valuemin={1}
+        aria-valuemax={candles.length}
+        aria-valuenow={displayView.kind === "candle" ? displayView.index + 1 :
+          displayView.kind === "gap" ? candles.findIndex(c => c[0] === displayView.to) + 0.5 : defaultIdx + 1}
+        aria-valuetext={valueText}
         aria-label={`Interactive 15-minute candlestick chart with ${candles.length} observed candles`}
         aria-describedby={helpId}
         onPointerDown={handlePointerDown}
@@ -984,11 +1005,9 @@ export function ReplayChart({
       </div>
 
       <p id={helpId} className="sr-only">
-        Use Left and Right arrow keys to step through observed candles, Home and End for first and last candle, T to jump to the trigger candle, and Escape to reset.
+        Use arrow keys to step through observed candles. Home and End select the first and last.
+        {triggerIdx >= 0 && " T selects the trigger candle."} Escape resets the inspector.
       </p>
-      <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {srAnnouncement}
-      </div>
     </div>
   );
 }

@@ -175,7 +175,7 @@ export function buildChartGeometry(candles, opts = {}) {
   const tSpan = Math.max(interval, t1 - t0);
   const slotCount = Math.max(1, tSpan / interval);
   const slotW = plotW / slotCount;
-  const barW = Math.max(1.5, Math.min(12, slotW * 0.64));
+  const barW = Math.min(12, slotW * 0.64);
 
   const x = (t) => padL + ((t - t0) / tSpan) * plotW;
   const y = (p) => padT + (1 - (p - lo) / (hi - lo)) * plotH;
@@ -308,8 +308,10 @@ export function stepCandleKeyboard(currentIndex, count, key, triggerIndex = -1) 
   if (!Number.isFinite(count) || count <= 0) return null;
   const safeIdx = currentIndex >= 0 && currentIndex < count ? currentIndex : triggerIndex >= 0 ? triggerIndex : count - 1;
   switch (key) {
+    case "ArrowDown":
     case "ArrowLeft":
       return { kind: "candle", index: Math.max(0, safeIdx - 1) };
+    case "ArrowUp":
     case "ArrowRight":
       return { kind: "candle", index: Math.min(count - 1, safeIdx + 1) };
     case "Home":

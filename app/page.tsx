@@ -94,7 +94,7 @@ export default function Home() {
                 <div>
                   <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                   <h3>FARTCOIN</h3>
-                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. Price recovered.</p>
+                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. The window closed above the stop.</p>
                   <p className="recorded-returns">Hypothetical returns · {pct(r.stoppedReturnPct)} at first sell · {pct(r.heldReturnPct)} held</p>
                 </div>
                 <span className="recorded-arrow" aria-hidden="true">↗</span>
