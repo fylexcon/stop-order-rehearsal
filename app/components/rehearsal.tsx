@@ -1,11 +1,13 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
-import { VERDICTS, RULES } from "@/lib/replay.mjs";
+import { VERDICTS, explainVerdict } from "@/lib/replay.mjs";
+import { customSettings } from "@/lib/settings.mjs";
+import { SolscanLinks } from "./solscan-links";
 import { ReplayChart } from "./chart";
 import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
-import { shareQuery } from "@/lib/share.mjs";
-import { price, usd, pct, bps, utc, short } from "./format";
+import { isVerified, shareQuery } from "@/lib/share.mjs";
+import { price, usd, pct, bps, utc } from "./format";
 
 export type Candle = [number, number, number, number, number, number];
 export type Result = {
@@ -66,29 +68,15 @@ const SOURCE_ERRORS: Record<string, string> = {
   no_cursor_metadata: "CoinGecko's trade feed did not confirm it was complete.",
 };
 
-const ABSTAIN_REASONS: Record<string, string> = {
-  too_few_candles: `Fewer than ${RULES.MIN_CANDLES} candles with trades in this window.`,
-  candles_incomplete: "CoinGecko returned a candle with missing or invalid prices. The price path is incomplete.",
-  trades_incomplete:
-    "The trade feed for the trigger candle was capped, unconfirmed, had rows without a price, or was outside the stored sample, so the first sell can't be confirmed.",
-  no_trade_at_or_below_stop: "The candle low reached your stop, but no individual trade at or below it was returned.",
-  no_sell_at_or_below_stop: "Only buys printed at or below your stop in that candle. A stop-sell needs a sell, so there is nothing to judge.",
-  print_order_ambiguous:
-    "The order of the earliest sells at or below your stop is unknown. Their prices lead to different verdicts.",
-  opening_price_unavailable: "CoinGecko has no candle at the window start, so there is no opening price to use. Enter an entry price.",
-  stop_not_below_entry: "The stop must be below the entry.",
-  invalid_stop: "The stop price is not valid.",
-};
-
-
 export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
-  const seed = hasQuery ? initial : demos[0].query;
-  const [q, setQ] = useState<Query>(seed);
-  const [mode, setMode] = useState<"price" | "pct">(seed.stopPct ? "pct" : "price");
+  const [q, setQ] = useState<Query>(initial);
+  const [mode, setMode] = useState<"price" | "pct">(initial.stopPct ? "pct" : "price");
+  const edited = useRef(new Set<keyof Query>());
+  const pending = useRef<AbortController | null>(null);
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(hasQuery);
   const [copied, setCopied] = useState(false);
   // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
   const hasResult = useRef(false);
@@ -96,14 +84,18 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const [runSeq, setRunSeq] = useState(0);
 
   const run = useCallback(async (query: Query) => {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
     setCopied(false);
     setError(null);
     const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== "") as [string, string][]);
     let shareParams = params;
     try {
-      const res = await fetch(`/api/replay?${params}`);
+      const res = await fetch(`/api/replay?${params}`, { signal: controller.signal });
       const j = await res.json();
+      if (controller.signal.aborted) return;
       if (!res.ok || !j.result) {
         setError(SOURCE_ERRORS[j.error] ?? j.error ?? `Request failed (${res.status}).`);
         setData(null);
@@ -127,20 +119,43 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       }
       window.history.replaceState(null, "", `/app?${shareParams}`);
     } catch {
+      if (controller.signal.aborted) return;
       setData(null);
       setError("Could not load trades. Try again or select a recorded replay.");
     } finally {
-      setBusy(false);
+      if (!controller.signal.aborted) setBusy(false);
     }
   }, []);
 
   useEffect(() => {
-    run(seed);
+    if (hasQuery) run(initial);
+    return () => pending.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const set = (k: keyof Query) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setQ((p) => ({ ...p, [k]: e.target.value }));
+  const startCustom = (address?: Pick<Query, "mint" | "pool">) => {
+    // A late demo response must not restore its window after the user switches pools.
+    pending.current?.abort();
+    setBusy(false);
+    setData(null);
+    setError(null);
+    const next: Query = customSettings({
+      entry: edited.current.has("entry") ? q.entry : undefined,
+      stop: mode === "price" && edited.current.has("stop") ? q.stop : undefined,
+      stopPct: mode === "pct" && edited.current.has("stopPct") ? q.stopPct : undefined,
+    });
+    edited.current.clear();
+    setMode(next.stop ? "price" : "pct");
+    setQ({ ...next, ...address });
+    window.history.replaceState(null, "", "/app");
+  };
+
+  const set = (k: keyof Query) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = e.target.value;
+    if (q.demo && (k === "mint" || k === "pool") && value.trim()) return startCustom({ [k]: value });
+    edited.current.add(k);
+    setQ((p) => ({ ...p, [k]: value }));
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,6 +167,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   };
 
   const loadDemo = (d: Query) => {
+    edited.current.clear();
     setQ(d);
     setMode("price");
     run(d);
@@ -227,9 +243,12 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
 
   return (
     <>
-      <div className="recorded-presets" role="group" aria-label="Recorded examples">
-        <span>Recorded examples</span>
+      <div className="recorded-presets" role="group" aria-label="Replay mode">
+        <span>Replay mode</span>
         <div className="preset-buttons">
+          <button className="btn" type="button" aria-pressed={!fixedWindow} onClick={() => fixedWindow && startCustom()}>
+            Custom
+          </button>
           {demos.map((d) => (
             <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}
               aria-pressed={(data ? data.source.id : q.demo) === d.query.demo}>
@@ -238,22 +257,28 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           ))}
         </div>
       </div>
-      <div className="app-grid">
+      <div className={`app-grid${!data && !busy ? " custom-start" : ""}`}>
         <section className="stack replay-results" aria-label="Replay results" aria-busy={busy}>
           <div className="sr-only" role="status" aria-atomic="true">
-            {busy ? "Loading replay" : error ?? (r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}.` : "")}
+            {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}.` : ""}
           </div>
           {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
-          {error ? <div className="notice error">{error} <a href="#settings">Review settings</a></div> : null}
-          {!data && !error && (
+          {!data && (
             <div className="card replay-empty">
-              {busy ? (
-                <div className="replay-loading">
-                  <strong>Loading the replay…</strong>
-                  <div className="loading-chart" aria-hidden="true" />
-                  <div className="loading-metrics" aria-hidden="true"><span /><span /><span /></div>
-                </div>
-              ) : "Your chart, verdict and trade evidence will appear here."}
+              <div className="replay-intro">
+                <strong>{busy ? "Replaying the selected window…" : "Replay a Solana pool’s trades"}</strong>
+                <span>Enter a mint or pool to find the first sell at or below your stop and see where the window closed.</span>
+                <span>Compare hypothetical returns from selling at that price and holding to the close. No wallet or orders.</span>
+                <noscript>
+                  JavaScript is required for custom replays. View recorded results here.
+                  <div className="preset-buttons">
+                    {hasQuery ? <a className="btn primary" href={`/r?${new URLSearchParams(Object.entries(initial).filter(([, v]) => v) as [string, string][])}`}>This replay</a> : null}
+                    {demos.map(({ label, query }) => (
+                      <a key={label} className="btn" href={`/r?${new URLSearchParams(query)}`}>{label}</a>
+                    ))}
+                  </div>
+                </noscript>
+              </div>
             </div>
           )}
           {data && r ? (
@@ -264,9 +289,10 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <div>
                     <h2>{data.pool?.name ?? "Pool replay"}</h2>
                     <div className="hint">
-                      {data.pool?.dex ?? "DEX"} · <span className="num">{short(data.pool?.address)}</span> ·{" "}
+                      {data.pool?.dex ?? "DEX"} ·{" "}
                       {isDemo ? `Recorded replay, captured ${data.source.capturedAt?.slice(0, 10)}` : "Live from CoinGecko"}
                     </div>
+                    <SolscanLinks pool={data.pool?.address} mint={data.mint} tx={r.print?.tx} verified={isVerified(data)} />
                   </div>
                   <span className={`badge chart-verdict-badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                 </div>
@@ -313,7 +339,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <span className="chart-legend-hint">Tap, drag or use ←/→ to inspect</span>
                 </div>
                 <p className="result-explanation">
-                  {r.verdict === "abstain" && r.reason ? (ABSTAIN_REASONS[r.reason] ?? r.reason) : VERDICTS[r.verdict]}
+                  {explainVerdict(r)}
                 </p>
               </div>
 
@@ -371,14 +397,15 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               {r.print?.tx ? (
                 <div className="card stack" data-reveal>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <strong>Proof on Solana</strong> <span className="tag observed">Onchain</span>
+                    <strong>Solana RPC result</strong>
                   </div>
                   <div className="muted" style={{ fontSize: 14 }}>
                     The first sell at or below your stop, {utc(r.print.t)}
                     {r.print.slot != null ? `, slot ${r.print.slot}` : ""}, {usd(r.print.usd)}.{" "}
                     {data.proof?.ok
-                      ? `Solana RPC confirms slot ${data.proof.slot}, ${data.proof.succeeded ? "succeeded" : "failed"}, ${data.proof.poolInKeys ? "and the pool account is in the transaction" : "but the pool account was not found in it"}.`
+                      ? `Solana RPC reports slot ${data.proof.slot ?? "unknown"}. ${data.proof.succeeded ? "The transaction succeeded." : "Success could not be confirmed."} ${data.proof.poolInKeys ? "The transaction includes the pool account." : "The pool account was not found."}`
                       : `Solana RPC check unavailable${data.proof?.error ? ` (${data.proof.error})` : ""}.`}{" "}
+                    {data.proof?.ok && r.print.slot != null && data.proof.slot !== r.print.slot && "RPC did not confirm the CoinGecko slot. "}
                     <a href={`https://solscan.io/tx/${r.print.tx}`} target="_blank" rel="noopener noreferrer">
                       View on Solscan
                     </a>
@@ -403,17 +430,17 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           ) : null}
         </section>
 
-        <form id="settings" className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings" data-reveal>
+        <form id="settings" tabIndex={-1} className="card form-grid replay-settings" onSubmit={submit} aria-label="Replay settings" data-reveal>
           <div>
             <h2>Replay settings</h2>
             <p className="hint">{fixedWindow
               ? "Recorded replays use a fixed UTC window. Change the entry or stop, or enter a mint or pool to choose a different window."
-              : "Times are UTC."}</p>
+              : "Times are UTC. Leave entry blank to use the opening price at the window start."}</p>
           </div>
           <label className="field">
             Token mint
             <input value={q.mint ?? ""} onChange={set("mint")} placeholder="e.g. 9BB6NFEc…pump" spellCheck={false} autoComplete="off" />
-            <span className="hint">CoinGecko’s highest-reserve match on the first page. A pool address overrides it.</span>
+            <span className="hint">Enter a mint or pool address. If you enter both, the pool’s base token must match the mint.</span>
           </label>
           <label className="field">
             Pool address (optional)
@@ -436,9 +463,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </span>
             </div>
             {mode === "price" ? (
-              <input aria-label="Stop price, USD" value={q.stop ?? ""} onChange={set("stop")} inputMode="decimal" placeholder="stop price, USD" />
+              <input required aria-label="Stop price, USD" value={q.stop ?? ""} onChange={set("stop")} inputMode="decimal" placeholder="stop price, USD" />
             ) : (
-              <input aria-label="Stop percent below entry" value={q.stopPct ?? ""} onChange={set("stopPct")} inputMode="decimal" placeholder="e.g. 10" />
+              <input required aria-label="Stop percent below entry" value={q.stopPct ?? ""} onChange={set("stopPct")} inputMode="decimal" placeholder="e.g. 10" />
             )}
           </div>
           <div className="row2">
@@ -463,6 +490,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </select>
             </label>
           </div>
+          {error && <div role="alert" className="notice error">{error}</div>}
           <button className="btn primary" disabled={busy} type="submit">
             {busy ? "Replaying…" : "Replay this stop"}
           </button>

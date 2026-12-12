@@ -26,7 +26,7 @@ const FAQ: [string, React.ReactNode][] = [
   [
     "Where does the data come from?",
     <>
-      Candles and individual trades come from the CoinGecko onchain API (GeckoTerminal data) for the exact pool. The first sell at or below your stop is then checked on Solana mainnet with RPC <code>getTransaction</code>, and linked to Solscan.
+      CoinGecko supplies the pool’s candles, trade prices, sizes and sides. When we can identify the first qualifying sell, we use Solana’s <code>getTransaction</code> to check its transaction status, slot and pool account. You can inspect the records on Solscan.
     </>,
   ],
   [
@@ -130,7 +130,7 @@ export default function Home() {
               <div data-reveal>
                 <h3>Read the verdict</h3>
                 <p className="muted">
-                  Fixed rules use the prices and trades shown to distinguish a wick, a gap through the stop and a break that holds. When the
+                  Fixed rules use the first sell, candle opens and closes to distinguish a wick, a gap through the stop and a clean stop-out. When the
                   first sell is identifiable, we check its transaction and show the Solana RPC result.
                 </p>
               </div>
@@ -150,7 +150,7 @@ export default function Home() {
                 <li>First sell at or below your stop, in Solana slot order, with its time and size</li>
                 <li>Gap below the stop in basis points</li>
                 <li>Sell volume at or below the stop</li>
-                <li>How long price stayed below, and where the window closed</li>
+                <li>How many candles closed at or below the stop and where the window ended</li>
                 <li>Transaction checked with Solana RPC and linked to Solscan</li>
               </ul>
             </div>
