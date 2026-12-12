@@ -1,9 +1,4 @@
-export function price(p: number | null | undefined): string {
-  if (p == null || !Number.isFinite(p)) return "—";
-  if (p >= 1000) return "$" + p.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  if (p >= 1) return "$" + p.toFixed(4);
-  return "$" + p.toPrecision(5);
-}
+export { price } from "@/lib/replay.mjs";
 
 export function usd(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "—";

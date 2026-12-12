@@ -113,7 +113,8 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .stack > * + * { margin-top: 16px; }
 .workspace-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 35px 24px; }
 .workspace-heading h1 { font-size: clamp(38px, 6vw, 69px); margin: 6px 0 0; letter-spacing: -.078em; }
-.settings-link { display: none; }
+.solscan-links { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 12px; margin-top: 5px; }
+.solscan-links a { text-decoration: underline; text-underline-offset: 2px; }
 .recorded-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-block: 10px; border-block: 1px solid var(--border); font-size: 13px; }
 .recorded-presets > span { font-weight: 680; }
 .preset-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -162,11 +163,8 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .chart-sell-ring { opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; color: var(--muted); font-size: 12px; }
 .legend i { display: inline-block; width: 13px; height: 2px; margin-right: 5px; vertical-align: middle; }
-.gap-rule { margin: 6px 0; }
-.replay-loading { width: 100%; display: grid; gap: 12px; text-align: left; }
-.loading-chart { height: 140px; border-block: 1px solid var(--border); background: repeating-linear-gradient(to top, transparent 0 34px, var(--surface-2) 34px 35px); }
-.loading-metrics { display: flex; gap: 12px; }
-.loading-metrics span { flex: 1; height: 22px; border-radius: 4px; background: var(--surface-2); }
+.replay-intro { width: 100%; display: grid; gap: 12px; text-align: left; }
+.replay-intro strong { color: var(--text); font-size: 20px; }
 .replay-empty { min-height: 210px; display: grid; place-items: center; text-align: center; color: var(--muted); }
 .notice { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 6px; padding: 9px 12px; color: var(--text-soft); font-size: 13px; }
 .error { border-left-color: var(--down); }
@@ -177,7 +175,7 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 @media (max-width: 850px) {
   .hero-grid, .app-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-chart { max-width: 660px; }
-  .settings-link { display: block; }
+  .app-grid.custom-start .replay-settings { grid-row: 1; }
 }
 
 @media (max-width: 600px) {

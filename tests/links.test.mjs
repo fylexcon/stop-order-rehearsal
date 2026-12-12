@@ -3,6 +3,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { runQuery } from "../lib/api-replay.mjs";
 
 const PORT = 3200 + Math.floor(Math.random() * 500);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -76,6 +77,38 @@ test("hostile or malformed queries never 500", async () => {
   assert.deepEqual(bad, []);
 });
 
+test("the custom workspace renders instructions, settings and recorded results without JavaScript", async () => {
+  const html = (await (await fetch(BASE + "/app")).text()).split("<script>self.__next_f")[0];
+  assert.match(html, /Enter a mint or pool to find the first sell/);
+  assert.match(html, /href="#settings">Edit settings/);
+  assert.match(html, /aria-label="Stop percent below entry"[^>]*value="10"/);
+  assert.ok(hrefs(html).some(h => h.startsWith("/r?demo=fartcoin-")));
+  assert.ok(hrefs(html).some(h => h.startsWith("/r?demo=chadmas-")));
+  const qs = "demo=fartcoin-2026-11-20&stop=0.0735&entry=0.0809333";
+  const demo = (await (await fetch(`${BASE}/app?${qs}`)).text()).split("<script>self.__next_f")[0];
+  const replay = hrefs(demo).find(h => h.startsWith("/r?"));
+  assert.ok(replay, "without JavaScript, a replay URL links to its server-rendered result");
+  assert.deepEqual(Object.fromEntries(new URL(replay, BASE).searchParams), Object.fromEntries(new URLSearchParams(qs)));
+});
+
+test("the recorded share pages identify their verdict and link all three Solscan records", async () => {
+  for (const [qs, title] of [
+    ["demo=fartcoin-2026-11-20&stop=0.07284", "FARTCOIN · Wick only · first sell 39.4 bps below stop"],
+    ["demo=chadmas-gap-2026-12-08&stop=0.000264058", "CHADMAS · Gap through · first sell 415.8 bps below stop"],
+    ["demo=fartcoin-2026-11-20&stop=0.0735&entry=0.0809333", "FARTCOIN · Clean stop out · first sell 14.8 bps below stop"],
+  ]) {
+    const html = await (await fetch(BASE + "/r?" + qs)).text();
+    assert.ok(html.includes(`<title>${title} | Stop Rehearsal</title>`));
+    assert.ok(html.includes(`name="description" content="${title.split(" · first")[0]}`));
+    if (qs.includes("0.0735")) assert.match(html, /9 candles closed at or below the stop, more than the 2 allowed for a wick\. The window ended above it\.<\/h1>/);
+    const { body } = await runQuery(Object.fromEntries(new URLSearchParams(qs)), { verify: async () => null });
+    const links = hrefs(html);
+    assert.ok(links.includes(`https://solscan.io/tx/${body.result.print.tx}`));
+    assert.ok(links.includes(`https://solscan.io/token/${body.mint}`));
+    assert.ok(links.includes(`https://solscan.io/account/${body.pool.address}`));
+  }
+});
+
 test("the share page shows a price and return range for recorded tied sells", async () => {
   const res = await fetch(`${BASE}/r?demo=fartcoin-2026-11-20&stop=0.07648538356082782`);
   assert.equal(res.status, 200);
@@ -83,6 +116,7 @@ test("the share page shows a price and return range for recorded tied sells", as
   assert.match(html, /\$0\.076450–\$0\.076485/);
   assert.match(html, /-5\.54% to -5\.50%/);
   assert.match(html, /2(?:<!-- -->)? sells could have come first/);
+  assert.doesNotMatch(html, /https:\/\/solscan\.io\/tx\/|Transaction and pool checked on Solana/);
 });
 
 test("a rate-limited live OG request serves an uncached fallback image", async () => {
