@@ -158,6 +158,10 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .replay-result-chart .chart, .shared-replay .chart { background: #faf7f0; border: 1px solid var(--border); border-radius: 8px; }
 .result-caption { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .result-caption > div { min-width: 0; }
+.stop-study { margin-bottom: 36px; }
+.stop-study .result-caption { flex-wrap: wrap; align-items: center; }
+.stop-study .metrics { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); font-size: 13px; }
+.stop-study .num { font-size: 23px; }
 .quote-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .quote-controls label:first-child { flex: 2 1 155px; }
 .quote-controls label:nth-child(2) { flex: 1 1 94px; }

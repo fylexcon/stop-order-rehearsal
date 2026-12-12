@@ -13,7 +13,7 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 | [![Stop-order Rehearsal landing page](docs/images/landing.png)](https://stoprehearsal.vercel.app) | [![App replaying the FARTCOIN demo](docs/images/app.png)](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) | [![Share page for the Chadmas gap-through replay](docs/images/share.png)](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08) |
 | "Look below your stop." | FARTCOIN: first sell 39.4 bps below the stop, wick only | Chadmas: first sell 415.8 bps below the stop, gap through |
 
-**Why it matters:** a stop that "got hit" is often a wick, and a chart low says nothing about the first real sell. In a replay of a 10% stop over every rolling 24-hour window of 10 days on **18 Solana pools** (majors, xStocks and long-tail), the median pool touched the stop in **14.8%** of windows, and in a median **42.6%** of those touches, price closed the 24 hours back above the stop. Stop-order Rehearsal answers the next question for one pool and one window: what did the first sell at or below the stop actually look like? Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [script](research/scripts/s3-stops.py)).
+**Why it matters.** A chart low can show a touch without telling you where the first sell happened. We tested a 10% stop over 10 days of overlapping 24-hour windows on **18 Solana pools**. The median touch rate was **14.77%**. Among the 14 pools with a touch, the median share of touched windows that closed back above the stop was **42.55%**. These candle counts include recoveries after prolonged dips as well as brief wicks. Download the per-pool CSV from the replay workspace. Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [corrected WIF](research/data/s3-stops-wif.json), [script](research/scripts/s3-stops.py)).
 
 ## Try it
 
@@ -38,7 +38,7 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 
 ## Building in public
 
-The [recorded demos](data/fixtures/) contain CoinGecko candles and individual trades with Solana slots. The [research](research/), [commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls) document how the replay rules were developed. Run `npm test` for **80 unit tests**. After `npm run build`, run `npm run test:links` for **9 production tests** covering links, rendered results, API responses and forms.
+The [recorded demos](data/fixtures/) contain CoinGecko candles and individual trades with Solana slots. The [research](research/), [commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls) document how the replay rules were developed. Run `npm test` for the unit tests. After `npm run build`, run `npm run test:links` for production tests covering links, rendered results, API responses and forms.
 
 ## Architecture
 

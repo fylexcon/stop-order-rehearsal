@@ -49,6 +49,17 @@ test("every internal link returns 200", async () => {
   assert.deepEqual(bad, []);
 });
 
+test("workspace study links to the 18-pool CSV attachment", async () => {
+  const html = await (await fetch(BASE + "/app")).text();
+  assert.match(html, /14\.77%/);
+  assert.match(html, /42\.55%/);
+  assert.ok(hrefs(html).includes("/study.csv"));
+  const response = await fetch(BASE + "/study.csv");
+  assert.match(response.headers.get("content-type"), /text\/csv/);
+  assert.match(response.headers.get("content-disposition"), /attachment/);
+  assert.equal((await response.text()).trim().split("\n").length, 19);
+});
+
 test("API routes answer without a key: demo works, live degrades politely", async () => {
   const demo = await fetch(`${BASE}/api/replay?demo=fartcoin-2026-11-20&stopPct=10`);
   assert.equal(demo.status, 200);
