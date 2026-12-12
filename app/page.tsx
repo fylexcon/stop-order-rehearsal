@@ -1,9 +1,10 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { Header, Footer, PoweredBy } from "./components/site";
+import { Header, Footer } from "./components/site";
+import { ReplayShowcase } from "./components/ReplayShowcase";
 import { ReplayChart } from "./components/chart";
 import { FeedbackForm, SubscribeForm } from "./components/forms";
-import { price, usd, bps, pct, utc } from "./components/format";
+import { bps, pct } from "./components/format";
 import { DEMO_DEFAULT, DEMO_GAP, DEMOS } from "@/lib/api-replay.mjs";
 import { replay, VERDICTS } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
@@ -58,70 +59,42 @@ function recordedReplay(preset: typeof DEMO_DEFAULT) {
 }
 
 export default function Home() {
-  const { fx, result: r, href: demoHref } = recordedReplay(DEMO_DEFAULT);
+  const wick = recordedReplay(DEMO_DEFAULT);
+  const { result: r, href: demoHref } = wick;
   const gap = recordedReplay(DEMO_GAP);
-  const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
+  const examples = [wick, gap].map(({ fx, result, href }) => {
+    const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
+
+    return {
+      token: fx.pool.name.split("/")[0].trim().toUpperCase(),
+      href,
+      time: fx.start,
+      verdict: result.verdict,
+      stop: result.stop,
+      sell: result.print?.price ?? null,
+      size: result.print?.usd ?? null,
+      gap: result.print?.gapBps ?? null,
+      plot: <ReplayChart candles={candles} stop={result.stop} entry={result.entry} printT={result.print?.t} printPrice={result.print?.price} variant="trace" />,
+    };
+  });
 
   return (
     <>
       <Header />
       <ViewTransition enter="page-in" exit="page-out" default="none">
       <main className="replay-landing" id="main">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow">Solana stop-loss replay</p>
-              <h1>Look below <em>your&nbsp;stop.</em></h1>
-              <p className="lead">
-                Replay a stop-loss against real Solana trades. Find the first sell, see the gap, and check whether price recovered.
-              </p>
-              <div className="hero-actions">
-                <Link className="btn primary" href="/app">
-                  Replay a stop <span aria-hidden="true">→</span>
-                </Link>
-                <Link className="text-link" href={demoHref}>
-                  Try the FARTCOIN example <span aria-hidden="true">↗</span>
-                </Link>
-              </div>
-              <div className="hero-attribution">
-                <span>Read-only · No wallet needed</span><PoweredBy />
-              </div>
-            </div>
-            <figure className="hero-chart">
-              <div className="feature-chart-head">
-                <div>
-                  <span className="feature-chart-label">FARTCOIN / SOL</span>
-                  <strong data-countup>{bps(r.print?.gapBps)}</strong>
-                  <span>First sell below the stop</span>
-                </div>
-                <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
-              </div>
-              <ReplayChart candles={candles} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} variant="trace" />
-              <div className="legend replay-legend">
-                <span><i className="legend-entry" />Entry</span>
-                <span><i className="legend-stop" />Stop</span>
-                <span><i className="legend-sell" />First sell</span>
-              </div>
-              <figcaption>Recorded replay · {utc(fx.start)} · 15-minute closes</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <dl className="wrap replay-snapshot" aria-label="FARTCOIN replay metrics">
-          <div data-reveal><dt>Stop price</dt><dd data-countup>{price(r.stop)}</dd></div>
-          <div data-reveal><dt>First sell price</dt><dd data-countup>{price(r.print?.price)}</dd></div>
-          <div data-reveal><dt>First sell size</dt><dd data-countup>{usd(r.print?.usd)}</dd></div>
-        </dl>
+        <ReplayShowcase examples={examples} />
 
         <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
-            <h2 id="recorded-title" data-reveal>Two recorded replays</h2>
+            <h2 id="recorded-title" data-reveal>One wick. One gap.</h2>
+            <p className="muted" data-reveal>Compare two recorded Solana pools. Each card opens the trades behind its verdict.</p>
             <div className="two-col recorded-grid">
               <Link className="recorded-card" href={demoHref} data-reveal>
                 <div>
                   <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                   <h3>FARTCOIN</h3>
-                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. Price recovered.</p>
+                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. The window closed above the stop.</p>
                   <p className="recorded-returns">Hypothetical returns · {pct(r.stoppedReturnPct)} at first sell · {pct(r.heldReturnPct)} held</p>
                 </div>
                 <span className="recorded-arrow" aria-hidden="true">↗</span>
@@ -217,10 +190,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <p className="wrap hint" style={{ paddingBottom: 24 }}>
-          Example data: {fx.pool.name} pool {fx.pool.address}, window from {utc(fx.start)}, captured {fx.capturedAt.slice(0, 10)}.{" "}
-          {r.depth ? `${usd(r.depth.usd)} traded at or below the stop after the first touch.` : null}
-        </p>
       </main>
       </ViewTransition>
       <Footer />

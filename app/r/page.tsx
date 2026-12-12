@@ -62,7 +62,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
                 </div>
               </div>
             </div>
-            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} printT={r.print?.t} printPrice={r.print?.price} />
+            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} print={r.print} trigger={r.trigger} />
             <div className="metrics">
               <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
               <div className="metric"><div className="k">First sell ≤ stop</div><div className="v">{r.print?.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print?.price)}</div></div>
