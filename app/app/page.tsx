@@ -5,6 +5,7 @@ import { Rehearsal, type Query } from "../components/rehearsal";
 import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { study } from "@/lib/study.mjs";
+import { RULES } from "@/lib/replay.mjs";
 import { pickQuery } from "../site-url";
 
 export const metadata: Metadata = {
@@ -35,11 +36,11 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             </div>
             <div>
               <dt>Wick</dt>
-              <dd>Price briefly touches or dips below your stop, then rebounds.</dd>
+              <dd>Price touches or dips below your stop, then recovers. Here that means at most {RULES.WICK_MAX_CLOSES_BELOW} candles close at or below the stop and the window ends above it.</dd>
             </div>
             <div>
               <dt>Gap</dt>
-              <dd>How far the first qualifying sell landed below your stop.</dd>
+              <dd>How far below your stop the first qualifying sell printed. At {RULES.GAP_THROUGH_BPS} bps or more, or if the trigger candle opened that far below, the replay calls it a gap through.</dd>
             </div>
             <div>
               <dt>Slippage</dt>
