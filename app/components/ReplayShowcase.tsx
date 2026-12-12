@@ -18,7 +18,7 @@ type Example = {
   gap: number | null;
 };
 
-export function ReplayShowcase({ examples }: { examples: Example[] }) {
+export function ReplayShowcase({ examples, hasDemo = false }: { examples: Example[]; hasDemo?: boolean }) {
   const [selected, setSelected] = useState(0);
   const example = examples[selected] ?? examples[0];
   if (!example) return null;
@@ -56,6 +56,11 @@ export function ReplayShowcase({ examples }: { examples: Example[] }) {
                 <Link className="text-link" href="#examples">
                   Compare replays <span aria-hidden="true">↗</span>
                 </Link>
+                {hasDemo && (
+                  <a className="text-link" href="#demo">
+                    Watch the demo <span aria-hidden="true">↓</span>
+                  </a>
+                )}
               </div>
               <div className="hero-attribution">
                 <span>Read-only · No wallet needed</span><PoweredBy />

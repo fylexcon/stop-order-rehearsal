@@ -97,6 +97,10 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .recorded-card p { margin: 0; color: var(--muted); }
 .recorded-card .recorded-returns { margin-top: 8px; color: var(--muted); font-size: 12px; }
 .recorded-arrow { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid var(--border-strong); border-radius: 50%; color: var(--accent); }
+.demo-video { overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--text); }
+.demo-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.demo-link { padding: 22px 0; border-block: 1px solid var(--border); }
+.demo-source { margin: 14px 0 0; }
 .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
 .steps > div { border-top: 1px solid var(--border-strong); padding-top: 15px; }
 .steps p, .ticks { margin: 0; }

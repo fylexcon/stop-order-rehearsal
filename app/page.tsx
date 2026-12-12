@@ -8,6 +8,7 @@ import { bps, pct } from "./components/format";
 import { DEMO_DEFAULT, DEMO_GAP, DEMOS } from "@/lib/api-replay.mjs";
 import { replay, VERDICTS } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
+import { demoVideo } from "@/lib/demo-video.mjs";
 import type { Candle, Result } from "./components/rehearsal";
 
 const FAQ: [string, React.ReactNode][] = [
@@ -62,6 +63,7 @@ export default function Home() {
   const wick = recordedReplay(DEMO_DEFAULT);
   const { result: r, href: demoHref } = wick;
   const gap = recordedReplay(DEMO_GAP);
+  const video = demoVideo();
   const examples = [wick, gap].map(({ fx, result, href }) => {
     const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
 
@@ -83,7 +85,7 @@ export default function Home() {
       <Header />
       <ViewTransition enter="page-in" exit="page-out" default="none">
       <main className="replay-landing" id="main">
-        <ReplayShowcase examples={examples} />
+        <ReplayShowcase examples={examples} hasDemo={!!video} />
 
         <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
@@ -111,6 +113,34 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {video && (
+          <section className="section" id="demo" aria-labelledby="demo-title">
+            <div className="wrap">
+              <h2 id="demo-title" data-reveal>Watch the demo</h2>
+              {video.embedUrl ? (
+                <div className="demo-video" data-reveal>
+                  <iframe src={video.embedUrl} title="Stop-order Rehearsal demo video" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+                </div>
+              ) : (
+                <a className="recorded-card demo-link" href={video.watchUrl} target="_blank" rel="noopener noreferrer" data-reveal>
+                  <div>
+                    <h3>Demo video</h3>
+                    <p>Watch the walkthrough on {video.provider}.</p>
+                  </div>
+                  <span className="recorded-arrow" aria-hidden="true">↗</span>
+                </a>
+              )}
+              {video.embedUrl && (
+                <p className="demo-source">
+                  <a className="text-link" href={video.watchUrl} target="_blank" rel="noopener noreferrer">
+                    Open on {video.provider} <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              )}
+            </div>
+          </section>
+        )}
 
         <section id="how" className="section">
           <div className="wrap">
