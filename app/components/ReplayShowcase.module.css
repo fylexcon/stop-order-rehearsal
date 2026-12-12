@@ -1,0 +1,60 @@
+.sheet {
+  padding: clamp(15px, 1.9vw, 27px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  box-shadow: 0 1px 2px #37260809, 0 12px 32px -16px #664a283d;
+}
+.head, .caption, .switcher, .readout { display: flex; align-items: center; }
+.head, .caption { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.switcher { gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 9px; }
+.switcher button {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  font: 680 12px/1.4 var(--sans);
+  padding: 8px 13px;
+  cursor: pointer;
+}
+.switcher button:hover { color: var(--accent); }
+.switcher button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #483c262a;
+}
+.readout {
+  gap: 16px;
+  margin: 22px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.readout strong {
+  color: var(--accent);
+  font-size: clamp(32px, 4.15vw, 56px);
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: -.062em;
+  font-variant-numeric: tabular-nums;
+}
+.sheet .caption { margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; }
+.sheet .caption a { white-space: nowrap; }
+@media (max-width: 600px) {
+  .switcher button { padding: 7px 9px; font-size: 11px; }
+  .head { gap: 6px; }
+  .readout { gap: 10px; margin-top: 16px; font-size: 12px; }
+  .sheet .caption { gap: 6px; font-size: 11px; }
+}
+@media (max-width: 365px) {
+  .switcher button { padding-inline: 6px; }
+  .head span { font-size: 9px; padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switcher button { transition: background 240ms, color 240ms; }
+}
+
+.copy h1 {
+  letter-spacing: -.054em;
+  word-spacing: .025em;
+}

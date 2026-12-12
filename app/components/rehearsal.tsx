@@ -93,6 +93,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
   const hasResult = useRef(false);
   const [swapped, setSwapped] = useState(false);
+  const [runSeq, setRunSeq] = useState(0);
 
   const run = useCallback(async (query: Query) => {
     setBusy(true);
@@ -109,6 +110,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         const show = () => {
           setData(j);
           setSwapped(hasResult.current);
+          setRunSeq((n) => n + 1);
         };
         if (hasResult.current) startTransition(show);
         else show();
@@ -166,6 +168,60 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const r = data?.result;
   const isDemo = data?.source.kind === "replay";
 
+  const chartResetKey =
+    data && r
+      ? `${runSeq}-${data.source.id ?? data.source.kind}-${data.pool?.address ?? ""}-${r.window?.from ?? ""}-${r.window?.to ?? ""}-${r.stop ?? ""}-${r.entry ?? ""}`
+      : "";
+
+  const headlineGap = !r
+    ? null
+    : r.print?.tie
+      ? {
+          value: `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}`,
+          sub: `${r.print.tie.count} tied sells · range below stop`,
+        }
+      : r.print?.gapBps != null
+        ? {
+            value: bps(r.print.gapBps),
+            sub: `below ${price(r.stop)} stop`,
+          }
+        : r.trigger
+          ? {
+              value: `${bps(r.trigger.lowGapBps)} low`,
+              sub: "candle low vs stop · sell unconfirmed",
+            }
+          : r.verdict === "no_touch"
+            ? {
+                value: "No touch",
+                sub: `window low ${price(r.window?.low)}`,
+              }
+            : {
+                value: "Unjudged",
+                sub: "see abstain note below",
+              };
+
+  const headlineSell = !r
+    ? null
+    : r.print?.tie
+      ? {
+          value: `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}`,
+          sub: `${utc(r.print.t).slice(11, 19)} UTC · slot tie`,
+        }
+      : r.print?.price != null
+        ? {
+            value: price(r.print.price),
+            sub: `${utc(r.print.t).slice(11, 19)} UTC${r.print.usd != null ? ` · ${usd(r.print.usd)}` : ""}`,
+          }
+        : r.verdict === "no_touch"
+          ? {
+              value: "None",
+              sub: "stop never reached",
+            }
+          : {
+              value: "—",
+              sub: r.trigger ? `touch at ${utc(r.trigger.candleStart).slice(11, 16)} UTC` : "no confirmed trigger",
+            };
+
   return (
     <>
       <div className="recorded-presets" role="group" aria-label="Recorded examples">
@@ -205,16 +261,40 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                       {isDemo ? `Recorded replay, captured ${data.source.capturedAt?.slice(0, 10)}` : "Live from CoinGecko"}
                     </div>
                   </div>
-                  <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
+                  <span className={`badge chart-verdict-badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
                 </div>
+                {headlineGap && headlineSell ? (
+                  <dl className="chart-headline" aria-label="Key replay outcome">
+                    <div className="chart-headline-item chart-headline-gap">
+                      <dt>Gap below stop</dt>
+                      <dd className={`num tone-${r.verdict}`}>{headlineGap.value}</dd>
+                      <span className="chart-headline-sub">{headlineGap.sub}</span>
+                    </div>
+                    <div className="chart-headline-item chart-headline-sell">
+                      <dt>First sell ≤ stop</dt>
+                      <dd className="num">{headlineSell.value}</dd>
+                      <span className="chart-headline-sub">{headlineSell.sub}</span>
+                    </div>
+                    <div className="chart-headline-item chart-headline-levels">
+                      <dt>Stop · Entry</dt>
+                      <dd className="num">{price(r.stop)}</dd>
+                      <span className="chart-headline-sub">Entry {price(r.entry)}</span>
+                    </div>
+                  </dl>
+                ) : null}
                 <ReplayChart
                   candles={data.candles}
                   stop={r.stop}
                   entry={r.entry}
                   printT={r.print?.t}
                   printPrice={r.print?.price}
+                  print={r.print}
+                  trigger={r.trigger}
+                  verdict={r.verdict}
+                  interactive
+                  resetKey={chartResetKey}
                 />
-                <div className="legend">
+                <div className="legend chart-legend-row">
                   <span>
                     <i style={{ background: "var(--entry)" }} />
                     Entry
@@ -223,8 +303,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                     <i style={{ background: "var(--accent)" }} />
                     Stop
                   </span>
-                  <span>◎ First sell at or below the stop</span>
-                  <span>15-minute candles, USD</span>
+                  <span>◎ First sell ≤ stop</span>
+                  <span>15m candles, USD (UTC)</span>
+                  <span className="chart-legend-hint">Hover, drag, or ←/→ to inspect</span>
                 </div>
                 <p className="result-explanation">
                   {r.verdict === "abstain" && r.reason ? (ABSTAIN_REASONS[r.reason] ?? r.reason) : VERDICTS[r.verdict]}
