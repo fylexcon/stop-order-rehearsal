@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { Logo } from "../../components/site";
 import { runQuery } from "@/lib/api-replay.mjs";
 import { VERDICTS } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
@@ -56,9 +57,7 @@ export async function GET(request: Request) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f6f4ee", color: "#191a19", borderTop: "12px solid #a93320", padding: 64, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 12, border: "2px solid #a93320", display: "flex", alignItems: "center" }}>
-            <div style={{ width: "100%", height: 4, background: "#a93320" }} />
-          </div>
+          <Logo size={40} />
           Stop Rehearsal
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
