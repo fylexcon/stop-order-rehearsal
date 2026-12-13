@@ -7,7 +7,9 @@ export function usd(n: number | null | undefined): string {
 
 export function pct(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "—";
-  return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  // Round first so tiny values read "0.00%", not "+0.00%" or "-0.00%".
+  const r = Number(n.toFixed(2)) || 0;
+  return (r > 0 ? "+" : "") + r.toFixed(2) + "%";
 }
 
 export function bps(n: number | null | undefined): string {

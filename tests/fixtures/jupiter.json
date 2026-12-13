@@ -1,0 +1,60 @@
+{
+  "capturedAt": "2026-12-12T21:18:51.643Z",
+  "token": {
+    "id": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "decimals": 6,
+    "symbol": "Fartcoin"
+  },
+  "USDC": {
+    "inputMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "inAmount": "1372872048",
+    "outAmount": "78513249",
+    "priceImpactPct": "-0.0044250027151308486",
+    "routePlan": [
+      {
+        "percent": 100,
+        "bps": 10000,
+        "usdValue": 78.5045284889548,
+        "swapInfo": {
+          "ammKey": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+          "label": "JupiterZ",
+          "inputMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+          "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "inAmount": "1372872048",
+          "outAmount": "78513249"
+        }
+      }
+    ],
+    "transaction": null,
+    "taker": null,
+    "outUsdValue": 78.5045284889548,
+    "priceImpact": -0.44250027151308485
+  },
+  "SOL": {
+    "inputMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "outputMint": "So11111111111111111111111111111111111111112",
+    "inAmount": "1372872048",
+    "outAmount": "1367769193",
+    "priceImpactPct": "-0.003109711546607991",
+    "routePlan": [
+      {
+        "percent": 100,
+        "bps": 10000,
+        "usdValue": 78.60824374224278,
+        "swapInfo": {
+          "ammKey": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+          "label": "JupiterZ",
+          "inputMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+          "outputMint": "So11111111111111111111111111111111111111112",
+          "inAmount": "1372872048",
+          "outAmount": "1367769193"
+        }
+      }
+    ],
+    "transaction": null,
+    "taker": null,
+    "outUsdValue": 78.60824374224278,
+    "priceImpact": -0.3109711546607991
+  }
+}

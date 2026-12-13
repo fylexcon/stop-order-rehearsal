@@ -13,7 +13,7 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 | [![Stop-order Rehearsal landing page](docs/images/landing.png)](https://stoprehearsal.vercel.app) | [![App replaying the FARTCOIN demo](docs/images/app.png)](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) | [![Share page for the Chadmas gap-through replay](docs/images/share.png)](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08) |
 | "Look below your stop." | FARTCOIN: first sell 39.4 bps below the stop, wick only | Chadmas: first sell 415.8 bps below the stop, gap through |
 
-**Why it matters:** a stop that "got hit" is often a wick, and a chart low says nothing about the first real sell. In a replay of a 10% stop over every rolling 24-hour window of 10 days on **18 Solana pools** (majors, xStocks and long-tail), the median pool touched the stop in **14.8%** of windows, and in a median **42.6%** of those touches, price closed the 24 hours back above the stop. Stop-order Rehearsal answers the next question for one pool and one window: what did the first sell at or below the stop actually look like? Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [script](research/scripts/s3-stops.py)).
+**Why it matters.** A chart low can show a touch without telling you where the first sell happened. We tested a 10% stop over 10 days of overlapping 24-hour windows on **18 Solana pools**. The median touch rate was **14.77%**. Among the 14 pools with a touch, the median share of touched windows that closed back above the stop was **42.55%**. These candle counts include recoveries after prolonged dips as well as brief wicks. Download the per-pool CSV from the replay workspace. Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [corrected WIF](research/data/s3-stops-wif.json), [script](research/scripts/s3-stops.py)).
 
 ## Try it
 
@@ -38,7 +38,7 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 
 ## Building in public
 
-The [recorded demos](data/fixtures/) contain CoinGecko candles and individual trades with Solana slots. The [research](research/), [commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls) document how the replay rules were developed. Run `npm test` for **80 unit tests**. After `npm run build`, run `npm run test:links` for **9 production tests** covering links, rendered results, API responses and forms.
+The [recorded demos](data/fixtures/) contain CoinGecko candles and individual trades with Solana slots. The [research](research/), [commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls) document how the replay rules were developed. Run `npm test` for the unit tests. After `npm run build`, run `npm run test:links` for production tests covering links, rendered results, API responses and forms.
 
 ## Architecture
 
@@ -68,6 +68,7 @@ flowchart TB
 
   subgraph Solana["Solana mainnet"]
     RPC["JSON-RPC getTransaction"]
+    JUP["Jupiter token metadata and quote"]
     SCAN["Solscan link"]
   end
 
@@ -90,6 +91,7 @@ flowchart TB
   CACHE -- "trigger candle only" --> TRADES
   API -- "first sell's transaction" --> RPC
   APP --> SCAN
+  APP --> QUOTE["Route /api/quote"] --> JUP
   SHARE --> SCAN
   LAND -- "feedback, sign-up" --> FORMS
   FORMS --> REDIS
@@ -105,6 +107,9 @@ flowchart TB
 - **Why read-only:** no wallet, no signing, no orders, no custody. A rehearsal is a check before a trade, and the API key stays on the server.
 
 ## How Solana is used
+
+- After a replay, the app fetches a separate **read-only Jupiter quote**. Enter a USD value at the stop (default $100) and choose USDC or SOL. The server looks up the exact mint’s decimals with Jupiter Tokens V2, divides that value by the stop price and rounds down to whole token units at the mint’s precision. It sends that amount to [Jupiter Swap V2](https://developers.jup.ag/docs/swap/order-and-execute) via `GET /swap/v2/order` without a taker or API key. No transaction is requested, signed or submitted.
+- The quoted price is Jupiter’s USD value of the output divided by tokens sold. Its distance from the historical stop includes market moves since the replay. Jupiter’s price impact is shown separately. Routes may span other pools and the estimate excludes network costs. Quotes show the UTC retrieval time and are cached for 30 seconds per instance. A missing route or timeout leaves the historical result intact.
 
 - The replay orders pool trades by timestamp, then by Solana slot (CoinGecko’s `block_number`) within each second. Sells tied in a slot or missing reliable ordering are shown as a range. If their order could change the verdict, the replay abstains.
 - For a single first sell at or below the stop, the server reads its signature with Solana mainnet `getTransaction`. The card says “Transaction and pool checked on Solana” only if the transaction succeeded, its account keys include the pool and the RPC slot matches the trade’s slot. CoinGecko supplies the trade side, USD price and size.
@@ -128,7 +133,7 @@ An uncached live replay uses two calls for pool discovery and candles, plus up t
 | Folder | What |
 |---|---|
 | [`app/`](app) | Next.js App Router: landing page, `/app` replay workspace, `/r` share page, components and fonts |
-| [`app/api/`](app/api) | Route handlers: `replay`, `og` (preview cards), `feedback`, `subscribe` |
+| [`app/api/`](app/api) | Route handlers: `replay`, `quote`, `og` (preview cards), `feedback`, `subscribe` |
 | [`lib/`](lib) | Pure logic and its tests: replay math and verdicts, CoinGecko client, Solana check, rate limits, forms |
 | [`data/fixtures/`](data/fixtures) | Recorded CoinGecko candles and trades for the FARTCOIN and Chadmas demos |
 | [`scripts/`](scripts) | Build and refresh fixtures, backfill Solana slots, search a pool for a gap-through |

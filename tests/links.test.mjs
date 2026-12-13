@@ -49,6 +49,17 @@ test("every internal link returns 200", async () => {
   assert.deepEqual(bad, []);
 });
 
+test("workspace study links to the 18-pool CSV attachment", async () => {
+  const html = await (await fetch(BASE + "/app")).text();
+  assert.match(html, /14\.77%/);
+  assert.match(html, /42\.55%/);
+  assert.ok(hrefs(html).includes("/study.csv"));
+  const response = await fetch(BASE + "/study.csv");
+  assert.match(response.headers.get("content-type"), /text\/csv/);
+  assert.match(response.headers.get("content-disposition"), /attachment/);
+  assert.equal((await response.text()).trim().split("\n").length, 19);
+});
+
 test("API routes answer without a key: demo works, live degrades politely", async () => {
   const demo = await fetch(`${BASE}/api/replay?demo=fartcoin-2026-11-20&stopPct=10`);
   assert.equal(demo.status, 200);
@@ -80,6 +91,10 @@ test("hostile or malformed queries never 500", async () => {
 test("the custom workspace renders instructions, settings and recorded results without JavaScript", async () => {
   const html = (await (await fetch(BASE + "/app")).text()).split("<script>self.__next_f")[0];
   assert.match(html, /Enter a mint or pool to find the first sell/);
+  const glossary = html.match(/<details class="workspace-glossary">([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(glossary && html.indexOf(glossary) < html.indexOf("Replay mode"));
+  for (const term of ["bps", "Wick", "Gap", "Slippage"]) assert.ok(glossary.includes(`<dt>${term}</dt>`));
+  assert.match(glossary, /100 bps equals 1%/);
   assert.match(html, /href="#settings">Edit settings/);
   assert.match(html, /aria-label="Stop percent below entry"[^>]*value="10"/);
   assert.ok(hrefs(html).some(h => h.startsWith("/r?demo=fartcoin-")));

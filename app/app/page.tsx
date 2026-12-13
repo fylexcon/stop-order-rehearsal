@@ -4,6 +4,8 @@ import { Header, Footer } from "../components/site";
 import { Rehearsal, type Query } from "../components/rehearsal";
 import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
+import { study } from "@/lib/study.mjs";
+import { RULES } from "@/lib/replay.mjs";
 import { pickQuery } from "../site-url";
 
 export const metadata: Metadata = {
@@ -25,7 +27,52 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             <h1>Test your stop.</h1>
           </div>
         </header>
+        <details className="workspace-glossary">
+          <summary>Quick glossary · bps, wick, gap and slippage</summary>
+          <dl>
+            <div>
+              <dt>bps</dt>
+              <dd>Basis points measure small price differences. 100 bps equals 1%.</dd>
+            </div>
+            <div>
+              <dt>Wick</dt>
+              <dd>Price touches or dips below your stop, then recovers. Here that means at most {RULES.WICK_MAX_CLOSES_BELOW} candles close at or below the stop and the window ends above it.</dd>
+            </div>
+            <div>
+              <dt>Gap</dt>
+              <dd>How far below your stop the first qualifying sell printed. At {RULES.GAP_THROUGH_BPS} bps or more, or if the trigger candle opened that far below, the replay calls it a gap through.</dd>
+            </div>
+            <div>
+              <dt>Slippage</dt>
+              <dd>The difference between the price you expected and the price you actually got.</dd>
+            </div>
+          </dl>
+        </details>
         <Rehearsal initial={initial} demos={DEMO_PRESETS} />
+        <section className="card stack stop-study" aria-labelledby="study-title">
+          <div className="result-caption">
+            <div>
+              <h2 id="study-title">A 10% stop across {study.pools} Solana pools</h2>
+              <div className="hint">CoinGecko · 15-minute candles · 10 days ending Dec 10, 2026 at 12:00 UTC</div>
+            </div>
+            <a className="btn" href="/study.csv" download>Download CSV</a>
+          </div>
+          <div className="metrics">
+            <div className="metric">
+              <strong className="num">{study.touchRate}</strong>
+              <div>of 24-hour windows touched the stop</div>
+            </div>
+            <div className="metric">
+              <strong className="num">{study.recoveryRate}</strong>
+              <div>of touched windows closed back above it</div>
+            </div>
+          </div>
+          <div className="hint">
+            Each figure is a median of pool rates. Recovery includes only the {study.touchedPools} pools with a touch.
+            Windows overlap. Any low at least 10% below the starting price counts, even without a confirmed sell.
+            A recovery can include a longer dip than a “wick only” replay.
+          </div>
+        </section>
       </main>
       </ViewTransition>
       <Footer />
