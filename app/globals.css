@@ -388,3 +388,29 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .hero-actions .btn { font-size: 13px; padding-inline: 10px; }
   .hero-actions .text-link { font-size: 12px; }
 }
+
+/* Playback shares one time scale with the SVG plot. */
+.trace-clip, .transport-progress { transform-origin: left center; transform-box: fill-box; }
+.chart-sell-ring, .chart-wick, .chart-gap-connector { transform-origin: center top; transform-box: fill-box; }
+.chart-sell-ring { transform-origin: center; }
+.transport { display: flex; gap: 8px; align-items: center; font: 600 12px var(--mono); color: var(--muted); padding: 14px 0 0; }
+.transport time { font-size: 14px; color: var(--text); }
+.transport-track { flex: 1; margin: 0 6px; height: 16px; background: repeating-linear-gradient(90deg,var(--border-strong) 0 1px,transparent 1px 5px) center/100% 9px no-repeat; }
+.transport-progress { height: 100%; position: relative; background: repeating-linear-gradient(90deg,var(--text) 0 1px,transparent 1px 5px) center/100% 9px no-repeat; }
+.transport-progress::after { content: ""; position: absolute; inset: -2px 0 -2px auto; width: 3px; background: var(--accent); }
+.play-button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; gap: 8px; min-height: 40px; width: 153px; font: 650 13px var(--sans); border-radius: 6px; background: var(--text); color: var(--surface); border: 0; }
+.play-button:hover { background: var(--accent); }
+.gap-measure { display: flex; gap: 9px; align-items: center; color: var(--accent); font: 650 13px/1.4 var(--mono); overflow-wrap: anywhere; margin-top: 12px; }
+.gap-measure i { width: 7px; height: 16px; flex: none; border: 2px solid; border-right: none; }
+.chart-panel .transport, .chart-panel .gap-measure { margin: 0; padding: 10px 12px; background: var(--surface); }
+.chart-panel .transport { border-top: 1px solid var(--border); }
+@media (max-width: 480px) {
+  .play-button { width: 133px; font-size: 12px; }
+  .transport { gap: 4px; font-size: 11px; }
+  .transport time { font-size: 12px; }
+  .gap-measure { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .transport { display: none; }
+}
+

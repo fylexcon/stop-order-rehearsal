@@ -86,7 +86,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
                 <SolscanLinks pool={out.body.pool?.address} mint={out.body.mint} tx={r.print?.tx} verified={isVerified(out.body)} />
               </div>
             </div>
-            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} print={r.print} trigger={r.trigger} />
+            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} print={r.print} trigger={r.trigger} positionUsd={positionUsd} />
             <div className="metrics">
               <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
               <div className="metric"><div className="k">Window close</div><div className="v">{price(r.window?.close)}</div></div>

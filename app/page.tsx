@@ -76,7 +76,7 @@ export default function Home() {
       sell: result.print?.price ?? null,
       size: result.print?.usd ?? null,
       gap: result.print?.gapBps ?? null,
-      plot: <ReplayChart candles={candles} stop={result.stop} entry={result.entry} printT={result.print?.t} printPrice={result.print?.price} variant="trace" />,
+      plot: <ReplayChart candles={candles} stop={result.stop} entry={result.entry} print={result.print} trigger={result.trigger} positionUsd={1000} variant="trace" />,
     };
   });
 
