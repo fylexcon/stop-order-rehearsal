@@ -152,6 +152,7 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .tag { display: inline-block; border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; color: var(--muted); font: 700 10px var(--sans); text-transform: uppercase; letter-spacing: .05em; }
 .tag.observed { color: var(--up); }
 .tag.modelled { color: var(--entry); }
+.tag.live { color: var(--entry); border-color: #c5d0e4; background: var(--surface); }
 /* Grow the final row to fit when there are fewer observations than columns. */
 .app-grid .metrics { display: flex; flex-wrap: wrap; }
 .app-grid .metrics > .metric { flex: 1 1 154px; min-width: 0; }
@@ -174,6 +175,15 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .quote-controls label:first-child { flex: 2 1 155px; }
 .quote-controls label:nth-child(2) { flex: 1 1 94px; }
 .quote-controls button { flex: 1 0 auto; }
+.live-quote-section { margin-top: 26px; padding-top: 22px; border-top: 1px dashed var(--border-strong); }
+.live-quote-panel { background: #f4f6fa; border: 1px solid #cad3e3; border-left: 4px solid var(--entry); border-radius: var(--radius); padding: 21px; }
+.live-quote-header { display: grid; gap: 6px; }
+.live-quote-header h3 { margin: 0; font-size: 20px; }
+.live-quote-header p { margin: 0; }
+.live-quote-kicker-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
+.live-quote-kicker { display: inline-flex; align-items: center; gap: 7px; color: var(--entry); font: 730 11px/1.35 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.live-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--up); }
+.impact-note { margin: 0; padding: 9px 11px; border: 1px solid #d4dceb; border-radius: 7px; background: var(--surface); color: var(--text-soft); font-size: 12.5px; line-height: 1.45; }
 .result-caption h2 { margin: 0 0 3px; font-size: clamp(18px, 3vw, 25px); overflow-wrap: anywhere; }
 .result-explanation { margin-bottom: 0; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-soft); font-size: 13px; }
 .chart-sell-ring { opacity: 0; }
@@ -217,7 +227,7 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .recorded-grid { gap: 0; }
   .recorded-card { padding: 17px 0; }
   .recorded-card + .recorded-card { padding-inline: 0; border-left: 0; border-top: 1px solid var(--border); }
-  .card { padding: 14px; }
+  .card, .live-quote-panel { padding: 14px; }
   .workspace-heading { align-items: start; flex-direction: column; padding-block: 24px 16px; }
   .app-grid { padding-block: 14px 32px; }
   .shared-replay .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -395,10 +395,6 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 </div>
               ) : null}
 
-              {data.mint && r.stop != null && r.stop > 0 ? (
-                <ExitQuote key={runSeq} mint={data.mint} stop={r.stop} />
-              ) : null}
-
               {r.print?.tx ? (
                 <div className="card stack" data-reveal>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -432,6 +428,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </div>
             </div>
             </ViewTransition>
+          ) : null}
+          {data && r && data.mint && r.stop != null && r.stop > 0 ? (
+            <ExitQuote key={runSeq} mint={data.mint} stop={r.stop} />
           ) : null}
         </section>
 
