@@ -23,8 +23,9 @@ export function Header({ workspace = false }: { workspace?: boolean }) {
           Stop Rehearsal
         </Link>
         <nav className="nav" aria-label="Main">
-          <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#examples" className="nav-wide">Examples</Link>
+          <Link href="/#study" className="nav-wide">Study</Link>
+          <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#faq">FAQ</Link>
           {workspace
             ? <a className="nav-open" href="#settings">Edit settings <span aria-hidden="true">↓</span></a>
@@ -56,7 +57,7 @@ export function Footer() {
           <PoweredBy />
           <span>Onchain DEX data via GeckoTerminal. Transaction checks via Solana RPC.</span>
           <span>
-            <Link href="/app">App</Link> · <Link href="/#faq">FAQ</Link> ·{" "}
+            <Link href="/app">App</Link> · <Link href="/study">Study</Link> · <Link href="/#faq">FAQ</Link> ·{" "}
             <a href="https://github.com/fylexcon/stop-order-rehearsal" target="_blank" rel="noopener noreferrer">
               Source
             </a>
