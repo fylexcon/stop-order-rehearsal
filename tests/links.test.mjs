@@ -150,6 +150,20 @@ test("landing describes the RPC check without promising success and shows the up
   assert.doesNotMatch(html, /trade verified on Solana/i);
   assert.match(html, /39\.4 bps/);
   assert.match(html, /-10\.35%/);
+  assert.match(html, /14\.77%/);
+  assert.match(html, /42\.55%/);
+  assert.ok(hrefs(html).includes("/study"));
+  assert.ok(hrefs(html).includes("/study.csv"));
+});
+
+test("full study page renders all 18 pools and links the CSV", async () => {
+  const html = await (await fetch(BASE + "/study")).text();
+  assert.match(html, /14\.77%/);
+  assert.match(html, /42\.55%/);
+  assert.match(html, /JUP \/ SOL/);
+  assert.match(html, /ANT \/ USDC/);
+  assert.match(html, /\$WIF \/ SOL/);
+  assert.ok(hrefs(html).includes("/study.csv"));
 });
 
 test("production form routes reject untrusted POSTs and report disabled for same-origin JSON", async () => {

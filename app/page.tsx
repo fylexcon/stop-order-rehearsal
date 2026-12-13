@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Header, Footer } from "./components/site";
 import { ReplayShowcase } from "./components/ReplayShowcase";
 import { ReplayChart } from "./components/chart";
+import { StudyStrip } from "./components/study-strip";
 import { FeedbackForm, SubscribeForm } from "./components/forms";
 import { bps, pct } from "./components/format";
 import { DEMO_DEFAULT, DEMO_GAP, DEMOS } from "@/lib/api-replay.mjs";
 import { replay, VERDICTS } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
+import { rows as studyRows, study, studyStats } from "@/lib/study.mjs";
 import type { Candle, Result } from "./components/rehearsal";
 
 const FAQ: [string, React.ReactNode][] = [
@@ -109,6 +111,36 @@ export default function Home() {
                 <span className="recorded-arrow" aria-hidden="true">↗</span>
               </Link>
             </div>
+          </div>
+        </section>
+
+        <section className="section study-section" id="study" aria-labelledby="home-study-title">
+          <div className="wrap stack">
+            <div className="study-section-head" data-reveal>
+              <div>
+                <p className="eyebrow">{study.pools}-pool study</p>
+                <h2 id="home-study-title">{study.pools} Solana pools. {study.recoveryRate} median recovery.</h2>
+                <p className="muted study-lead">
+                  Across {studyStats.totalWindows.toLocaleString("en-US")} overlapping 24-hour windows of 15-minute CoinGecko candles
+                  (10 days ending Dec 10, 2026), the median pool touched a 10% stop in <strong>{study.touchRate}</strong> of windows—and in the{" "}
+                  {study.touchedPools} pools with a touch, a median <strong>{study.recoveryRate}</strong> of touched windows closed back above it.
+                </p>
+              </div>
+              <div className="study-actions">
+                <Link className="btn primary" href="/study">
+                  Full {study.pools}-pool study <span aria-hidden="true">→</span>
+                </Link>
+                <a className="btn" href="/study.csv" download>Download CSV</a>
+              </div>
+            </div>
+            <div className="card" data-reveal>
+              <StudyStrip rows={studyRows} study={study} stats={studyStats} />
+            </div>
+            <p className="hint" data-reveal>
+              Each headline figure is the median of per-pool rates. Recovery covers only the {study.touchedPools} pools with a touch;{" "}
+              {studyStats.untouchedPools} pools never hit −10%. Windows overlap, any low at least 10% below the window start counts even without
+              a confirmed sell, and a recovery can include a longer dip than a “wick only” replay.
+            </p>
           </div>
         </section>
 

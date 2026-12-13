@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
+import Link from "next/link";
 import { Header, Footer } from "../components/site";
 import { Rehearsal, type Query } from "../components/rehearsal";
 import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
@@ -49,13 +50,16 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
           </dl>
         </details>
         <Rehearsal initial={initial} demos={DEMO_PRESETS} />
-        <section className="card stack stop-study" aria-labelledby="study-title">
+        <section id="study" className="card stack stop-study" aria-labelledby="study-title">
           <div className="result-caption">
             <div>
               <h2 id="study-title">A 10% stop across {study.pools} Solana pools</h2>
               <div className="hint">CoinGecko · 15-minute candles · 10 days ending Dec 10, 2026 at 12:00 UTC</div>
             </div>
-            <a className="btn" href="/study.csv" download>Download CSV</a>
+            <div className="study-actions">
+              <Link className="btn" href="/study">View all {study.pools} pools</Link>
+              <a className="btn" href="/study.csv" download>Download CSV</a>
+            </div>
           </div>
           <div className="metrics">
             <div className="metric">
