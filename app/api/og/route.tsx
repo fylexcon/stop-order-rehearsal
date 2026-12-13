@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 import { Logo } from "../../components/site";
 import { runQuery } from "@/lib/api-replay.mjs";
-import { VERDICTS } from "@/lib/replay.mjs";
+import { price as fmt, verdictReason } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
 import { clientIp } from "@/lib/ratelimit.mjs";
-import { isVerified } from "@/lib/share.mjs";
+import { isVerified, SOLANA_BADGE } from "@/lib/share.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +15,6 @@ const COLORS: Record<string, string> = {
   clean_stop_out: "#a93320",
   abstain: "#5d5b53",
 };
-
-function fmt(p?: number | null) {
-  if (p == null || !Number.isFinite(p)) return "—";
-  return p >= 1 ? `$${p.toFixed(4)}` : `$${p.toPrecision(5)}`;
-}
 
 export async function GET(request: Request) {
   const q = pickQuery(Object.fromEntries(new URL(request.url).searchParams));
@@ -36,8 +31,9 @@ export async function GET(request: Request) {
       const r = out.body?.result;
       if (out.status === 200 && r) {
         verdict = r.verdict;
-        title = VERDICTS[r.verdict as keyof typeof VERDICTS];
-        pool = `${out.body.pool?.name ?? "Pool"} · ${new Date((r.window?.from ?? 0) * 1000).toISOString().slice(0, 10)}`;
+        title = verdictReason(r);
+        const from = r.window?.from ?? out.body.input.start;
+        pool = `${out.body.pool?.name ?? "Pool"} · ${new Date(from * 1000).toISOString().slice(0, 10)}`;
         const tie = r.print?.tie;
         const gap = tie ? `${tie.gapBpsMin.toFixed(1)}–${tie.gapBpsMax.toFixed(1)}` : r.print?.gapBps?.toFixed(1);
         const sell = tie ? `${fmt(tie.priceMin)}–${fmt(tie.priceMax)}` : fmt(r.print?.price);
@@ -66,7 +62,7 @@ export async function GET(request: Request) {
               {verdict.replace(/_/g, " ")}
             </div>
           </div>
-          <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.1, maxWidth: 1050 }}>{title}</div>
+          <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1.1, maxWidth: 1050 }}>{title}</div>
           <div style={{ fontSize: 28, color: "#5d5b53" }}>{pool}</div>
           {lines.map((l) => (
             <div key={l} style={{ fontSize: 28, color: "#3e403c" }}>
@@ -75,7 +71,7 @@ export async function GET(request: Request) {
           ))}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#5d5b53" }}>
-          <div>{verified ? "Powered by CoinGecko API · trade verified on Solana" : "Powered by CoinGecko API"}</div>
+          <div>{verified ? `Powered by CoinGecko API · ${SOLANA_BADGE}` : "Powered by CoinGecko API"}</div>
           <div>Not financial advice</div>
         </div>
       </div>

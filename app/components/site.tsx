@@ -14,7 +14,7 @@ export function Logo({ size = 22 }: { size?: number }) {
   );
 }
 
-export function Header() {
+export function Header({ workspace = false }: { workspace?: boolean }) {
   return (
     <header className="topbar">
       <div className="wrap">
@@ -26,7 +26,9 @@ export function Header() {
           <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#examples" className="nav-wide">Examples</Link>
           <Link href="/#faq">FAQ</Link>
-          <Link className="nav-open" href="/app">Open replay <span aria-hidden="true">→</span></Link>
+          {workspace
+            ? <a className="nav-open" href="#settings">Edit settings <span aria-hidden="true">↓</span></a>
+            : <Link className="nav-open" href="/app">Open replay <span aria-hidden="true">→</span></Link>}
         </nav>
       </div>
     </header>
@@ -52,7 +54,7 @@ export function Footer() {
         </div>
         <div style={{ display: "grid", gap: 4, textAlign: "right" }}>
           <PoweredBy />
-          <span>Onchain DEX data via GeckoTerminal. Proof via Solana RPC.</span>
+          <span>Onchain DEX data via GeckoTerminal. Transaction checks via Solana RPC.</span>
           <span>
             <Link href="/app">App</Link> · <Link href="/#faq">FAQ</Link> ·{" "}
             <a href="https://github.com/fylexcon/stop-order-rehearsal" target="_blank" rel="noopener noreferrer">

@@ -1,10 +1,12 @@
 # Stop-order Rehearsal
 
-**Look below your stop before the market does.** Pick a Solana token or pool, an entry, a stop and a past window. Stop-order Rehearsal (Stop Rehearsal for short on the site) replays that pool's real trades from the CoinGecko onchain API, finds the first sell at or below your stop, measures the gap, checks the trade on Solana, and gives a fixed-rule verdict: wick, gap through, clean stop-out, or not enough data.
+**Look below your stop before the market does.** Choose a Solana pool, a stop and a past window. Stop-order Rehearsal uses CoinGecko candles and trades to find the first sell at or below your stop, measure the gap and show where the window closed. The replay can report no touch, wick only, gap through or clean stop-out. It abstains when the evidence is inconclusive.
 
 Built for the Long Tail hackathon (CoinGecko × Superteam), track: **Trading & Financial Markets**. Built from Dec 10, 2026.
 
 Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Powered by [CoinGecko API](https://www.coingecko.com/en/api)**
+
+**Server-rendered replays** · [FARTCOIN, wick only (39.4 bps)](https://stoprehearsal.vercel.app/r?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) · [Chadmas, gap through (415.8 bps)](https://stoprehearsal.vercel.app/r?demo=chadmas-gap-2026-12-08&stop=0.000264058&entry=0.000269551)
 
 | Landing | App | Share page |
 |---|---|---|
@@ -18,28 +20,25 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 | | |
 |---|---|
 | **Website** | https://stoprehearsal.vercel.app |
-| **App** | https://stoprehearsal.vercel.app/app: paste a token mint or pool, set an entry, a stop and a window, or open one of the two recorded examples |
+| **App** | [Try your own stop](https://stoprehearsal.vercel.app/app) with a mint or pool. The default is 10% below your entry over the latest completed 24 hours. Leave entry blank to use the window open. |
 | **FARTCOIN demo** | [/app?demo=fartcoin-2026-11-20](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333): a wick through a 10% stop |
 | **Chadmas demo** | [/app?demo=chadmas-gap-2026-12-08](https://stoprehearsal.vercel.app/app?demo=chadmas-gap-2026-12-08&stop=0.000264058&entry=0.000269551): a gap through the stop |
-| **Share page** | [/r?…](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08): every replay gets a page with its own 1200×630 preview card |
 | **How it works and FAQ** | https://stoprehearsal.vercel.app/#how · https://stoprehearsal.vercel.app/#faq |
 | **Repo** | https://github.com/fylexcon/stop-order-rehearsal |
 
 ### How the demo works
 
 1. Open the **FARTCOIN · wick** example. The window starts 2026-11-20 12:00 UTC on the Raydium Fartcoin/SOL pool, with the stop at **$0.07284**, 10% under the open.
-2. The app finds the **trigger candle** (2026-11-21 04:00 UTC) and pulls its trades. Ordered by Solana slot, the **first sell** at or below the stop was **$299.74 at $0.0725532**, **39.38 bps** under the stop. 80 buys also printed down there; they show the touch but don't count as a stop-out.
-3. Price closed below the stop only once and ended the window above it, so the verdict is **wick only**.
+2. The app finds the **trigger candle** (2026-11-21 04:00 UTC) and pulls its trades. Ordered by time and Solana slot, the **first sell** at or below the stop was **$299.74 at $0.0725532**, **39.38 bps** under the stop. Buys at or below the stop also show a touch. Only sells count toward a stop-out.
+3. Price closed at or below the stop only once and ended the window above it, so the verdict is **wick only**.
 4. Switch to **Chadmas · gap through**. The first sell at or below the stop was **$654.05 at $0.00025308**, already **415.75 bps** under it. 300 bps or more is a **gap through**.
-5. Read the two sections under the chart. **Observed** shows what the pool did (stop, first sell, gap, sell volume below the stop, closes below the stop). **Hypothetical** shows the return if sold at that first sell vs held to the window close (FARTCOIN: **-10.35%** vs **-6.67%**; Chadmas: **-6.11%** vs **-14.41%**).
-6. The **Proof on Solana** panel reads the first sell's transaction with RPC `getTransaction`, confirms it succeeded and that the pool account is in it, and links it to **Solscan**.
-7. **Copy share link** opens the same replay as a share page with its preview card.
+5. Read the two sections under the chart. **Observed** shows what the pool did (stop, first sell, gap, sell volume below the stop, closes at or below the stop). **Hypothetical** shows the return if sold at that first sell vs held to the window close (FARTCOIN: **-10.35%** vs **-6.67%**; Chadmas: **-6.11%** vs **-14.41%**).
+6. Check the pool, mint and transaction on Solscan. The **Solana RPC result** panel shows the checks for the first sell.
+7. **Copy share link** copies the replay URL. **Open share page** shows the server-rendered result.
 
 ## Building in public
 
-- **Real data, not a mockup.** The two recorded demos hold **143** fifteen-minute candles and **3,426** individual trades from CoinGecko, each trade with its Solana slot ([`data/fixtures/`](data/fixtures)). The research run behind the idea read **19,129** fifteen-minute candles across 20 pools ([`research/data/`](research/data)).
-- **Tested.** **66** unit tests cover the replay math, the verdict rules, the data layer, the API routes and the forms (`npm test`), plus a link crawl of the production build (`npm run test:links`).
-- **Built in the open.** [32+ commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [3 merged pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls?q=is%3Apr+is%3Amerged) since Dec 10, with the research, the go/no-go tests and the build plan in [`research/`](research).
+The [recorded demos](data/fixtures/) contain CoinGecko candles and individual trades with Solana slots. The [research](research/), [commits](https://github.com/fylexcon/stop-order-rehearsal/commits/main) and [pull requests](https://github.com/fylexcon/stop-order-rehearsal/pulls) document how the replay rules were developed. Run `npm test` for **80 unit tests**. After `npm run build`, run `npm run test:links` for **9 production tests** covering links, rendered results, API responses and forms.
 
 ## Architecture
 
@@ -91,6 +90,7 @@ flowchart TB
   CACHE -- "trigger candle only" --> TRADES
   API -- "first sell's transaction" --> RPC
   APP --> SCAN
+  SHARE --> SCAN
   LAND -- "feedback, sign-up" --> FORMS
   FORMS --> REDIS
   FORMS --> RESEND
@@ -100,22 +100,28 @@ flowchart TB
 ```
 
 - **Why only sells count:** a stop-loss sells. A buy at or below the stop shows that price touched it, but it isn't what a stop order would have met, so the app shows buys as a touch and never as a stop-out.
-- **Why trades only for the trigger candle:** candles find the first 15-minute window that reached the stop, and only that candle's trades are fetched. That keeps a replay at **3–5 calls** while still showing the real first sell, its gap and the volume below the stop.
+- **Why trades only for the trigger candle:** candles find the first 15-minute window that reached the stop, and only that candle's trades are fetched. That keeps a replay to **at most five CoinGecko calls** while still showing the real first sell, its gap and the volume below the stop.
 - **Why it abstains:** when the trade feed for the trigger candle is capped or incomplete, a candle has no valid price, there's no opening price, or several sells share the first slot and their unpublished order would change the verdict, the app says "abstain" instead of guessing.
 - **Why read-only:** no wallet, no signing, no orders, no custody. A rehearsal is a check before a trade, and the API key stays on the server.
 
-## CoinGecko API usage
+## How Solana is used
 
-CoinGecko is the whole data layer. Without it there is no replay.
+- The replay orders pool trades by timestamp, then by Solana slot (CoinGecko’s `block_number`) within each second. Sells tied in a slot or missing reliable ordering are shown as a range. If their order could change the verdict, the replay abstains.
+- For a single first sell at or below the stop, the server reads its signature with Solana mainnet `getTransaction`. The card says “Transaction and pool checked on Solana” only if the transaction succeeded, its account keys include the pool and the RPC slot matches the trade’s slot. CoinGecko supplies the trade side, USD price and size.
+- The app and share pages link the pool account, token mint and available transaction to Solscan. The replay is read-only. There is no wallet connection or order placement.
+
+## How CoinGecko API is used
+
+CoinGecko supplies pool discovery, candle prices and individual trades. Both recorded examples use snapshots of these responses.
 
 | Endpoint | Use | Calls per replay |
 |---|---|---|
 | `GET /onchain/networks/solana/tokens/{mint}/pools` | Pick the highest-reserve pool where the mint is the base token, among the first page CoinGecko lists. Share links then pin that pool. | 1 (skipped when you paste a pool) |
 | `GET /onchain/networks/solana/pools/{pool}` | Check a pasted pool and read its base mint | 1 (only with a pool) |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15` | 15-minute USD candles for the window: find the trigger candle, count closes below the stop | 1 |
-| `GET /onchain/networks/solana/pools/{pool}/trades/range` | Trades in the trigger candle only, up to 3 pages of 300: first sell at or below the stop (ordered by `block_number`), gap, sell volume below the stop | 1–3 |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15` | 15-minute USD candles for the window: find the trigger candle, count closes at or below the stop | 1 |
+| `GET /onchain/networks/solana/pools/{pool}/trades/range` | Trades in the trigger candle only, up to 3 pages of 300: first sell at or below the stop (ordered by `block_number`), gap, sell volume below the stop | 0 if untouched, otherwise 1–3 |
 
-**Call budget:** a live replay costs **3–5 calls**. Past windows are cached for 24 hours, so repeat views, share pages and preview cards are usually free, and the two recorded demos cost **0** calls. The server caps itself at **150 calls per 10 minutes** per instance (`COINGECKO_CALLS_PER_10MIN`), which is at most **648,000 calls a month** if it ran flat out, and each IP gets **20 live replays per 10 minutes**. Building the two demo fixtures used **174** calls (85 and 89, recorded in each fixture file).
+An uncached live replay uses two calls for pool discovery and candles, plus up to three trade pages if the stop was touched. Candle and trade responses are cached for 24 hours when the requested period ended over an hour ago, and for one minute otherwise. Recorded examples need no CoinGecko calls. The [upstream budget](lib/coingecko.mjs) and [per-IP replay limit](lib/api-replay.mjs) protect the live API.
 
 ## Repo map
 
@@ -127,7 +133,7 @@ CoinGecko is the whole data layer. Without it there is no replay.
 | [`data/fixtures/`](data/fixtures) | Recorded CoinGecko candles and trades for the FARTCOIN and Chadmas demos |
 | [`scripts/`](scripts) | Build and refresh fixtures, backfill Solana slots, search a pool for a gap-through |
 | [`tests/`](tests) | Link crawl of the production build |
-| [`research/`](research) | Idea research, go/no-go tests, data, the build plan and the submission draft |
+| [`research/`](research) | Idea research, go/no-go tests, data, the build plan and the submission overview |
 | [`docs/images/`](docs/images) | README screenshots from the live site |
 
 ## Run it locally
