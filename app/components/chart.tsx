@@ -502,7 +502,7 @@ export function ReplayChart({
       }
       if (trigger) {
         const sf = shortfallText(trigger.lowGapBps, positionUsd);
-        return `First touch candle · Low ${price(trigger.candleLow)} (${bps(trigger.lowGapBps)}${sf ? ` · ${sf}` : ""} below stop) · First sell unconfirmed`;
+        return `First touch candle · Low ${price(trigger.candleLow)} (${bps(trigger.lowGapBps)} below stop${sf ? ` · up to ${sf} at the low` : ""}) · First sell unconfirmed`;
       }
     }
     if (effectivePrintTie && effectivePrintT != null) {

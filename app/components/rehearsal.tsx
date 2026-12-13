@@ -228,7 +228,10 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       : r.print?.gapBps != null
         ? shortfallText(r.print.gapBps, positionUsd, "shortfall")
         : r.trigger
-          ? shortfallText(r.trigger.lowGapBps, positionUsd, "shortfall")
+          ? (() => {
+              const t = shortfallText(r.trigger.lowGapBps, positionUsd, "at the candle low");
+              return t ? `up to ${t}` : null;
+            })()
           : null;
 
   const headlineGap = !r
@@ -251,7 +254,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           ? {
               value: `${bps(r.trigger.lowGapBps)} low`,
               sub: printShortfall
-                ? `${printShortfall} · candle low vs stop · sell unconfirmed`
+                ? `${printShortfall} · sell unconfirmed`
                 : "candle low vs stop · sell unconfirmed",
             }
           : r.verdict === "no_touch"

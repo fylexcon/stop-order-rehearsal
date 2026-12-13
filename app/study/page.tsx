@@ -140,7 +140,7 @@ export default function StudyPage() {
             <strong>Method and limits:</strong> Each headline rate is the median of per-pool rates, not a pooled average.
             Recovery covers only the {study.touchedPools} pools that had at least one touch; the {studyStats.untouchedPools} untouched pools
             are left blank in the CSV. Rolling 24-hour windows overlap every 15-minute candle. Any candle low at least 10% below the window’s
-            opening price counts as a touch even without a confirmed sell, and a recovery counts any touched window whose final close ended back
+            starting price (first 15-minute close) counts as a touch even without a confirmed sell, and a recovery counts any touched window whose final close ended back
             above the stop (which can include a longer dip than a “wick only” replay). Past windows do not predict future stops.
           </section>
         </main>

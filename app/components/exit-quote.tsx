@@ -111,7 +111,7 @@ export function ExitQuote({
           )}
         </div>
         <p className="impact-note">
-          <strong>Price impact sign:</strong> a <strong>negative (−)</strong> value means you receive less than Jupiter’s reference price (normal slippage cost for your trade size); a <strong>positive (+)</strong> value means the quoted route beats that reference price (rare, e.g. from RFQ quotes or a stale reference price).
+          <strong>Price impact sign:</strong> a <strong>negative</strong> value (e.g. -0.44%) means you receive less than Jupiter’s reference price (the normal price impact cost of your trade size); a <strong>positive (+)</strong> value means the quoted route beats that reference price (rare, e.g. from RFQ quotes or a stale reference price).
         </p>
         <div className="hint">
           Today’s route can use different pools than the replayed pool, and the comparison to your {price(stop)} stop includes market moves since that window.

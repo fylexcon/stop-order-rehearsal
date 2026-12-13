@@ -143,7 +143,7 @@ export function StudyStrip({
             <span className="hint">median</span>
           </div>
         </div>
-        <svg className="study-strip-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
+        <svg className="study-strip-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={ariaLabel}>
           {/* Interquartile range (middle 50% of pools) */}
           <rect
             x={q1X}

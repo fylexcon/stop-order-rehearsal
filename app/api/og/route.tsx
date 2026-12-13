@@ -45,7 +45,7 @@ export async function GET(request: Request) {
         const sell = tie ? `${fmt(tie.priceMin)}–${fmt(tie.priceMax)}` : fmt(r.print?.price);
         lines = [
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
-          r.print ? `First sell at or below stop: ${sell} (${gap} bps${sf ? `, ${sf}` : ""} below)` : "First sell at or below the stop unavailable",
+          r.print ? `First sell at or below stop: ${sell} (${gap} bps below${sf ? ` · ${sf}` : ""})` : "First sell at or below the stop unavailable",
         ];
         verified = isVerified(out.body);
         cacheControl = "public, max-age=3600";
