@@ -181,3 +181,7 @@ To refresh a demo fixture: `node --env-file=.env.local scripts/build-fixture.mjs
 ## Team
 
 - **Selim** ([@fylexcon](https://github.com/fylexcon)): research, replay engine, app and site
+
+## License
+
+MIT. See [LICENSE](LICENSE).
