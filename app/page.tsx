@@ -8,7 +8,7 @@ import { FeedbackForm, SubscribeForm } from "./components/forms";
 import { bps, pct } from "./components/format";
 import { DEMO_DEFAULT, DEMO_GAP } from "@/lib/api-replay.mjs";
 import { recordedReplay } from "./recording";
-import { VERDICTS } from "@/lib/replay.mjs";
+import { VERDICTS, coverageNote } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
 import { rows as studyRows, study, studyStats } from "@/lib/study.mjs";
 import type { Candle } from "./components/rehearsal";
@@ -34,7 +34,7 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   [
     "Why did I get “abstain”?",
-    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry. An honest “not enough data” beats a confident wrong answer.",
+    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry, or when CoinGecko is missing 15-minute candles that could hide a touch or a close below the stop. An honest “not enough data” beats a confident wrong answer.",
   ],
   [
     "Which pools work?",
@@ -110,6 +110,7 @@ export default function Home() {
                     </div>
                     <p>The window closed {result.closedBelowAtEnd ? "at or below" : "above"} the stop.</p>
                     <p className="recorded-returns"><span>Hypothetical returns</span> <b>{pct(result.stoppedReturnPct)}</b> at first sell <b>{pct(result.heldReturnPct)}</b> held</p>
+                    {coverageNote(result, { short: true }) ? <p className="recorded-coverage">{coverageNote(result, { short: true })}</p> : null}
                   </Link>
                 );
               })}

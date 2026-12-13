@@ -233,7 +233,7 @@ export function StudyStrip({
                   }
                 }}
               >
-                <circle cx={d.x} cy={d.y} r={RADIUS + 5} fill="transparent" />
+                <circle cx={d.x} cy={d.y} r={RADIUS + 8} fill="transparent" />
                 {isActive ? (
                   <circle cx={d.x} cy={d.y} r={RADIUS + 3} fill="none" stroke="var(--text)" strokeWidth="1.6" />
                 ) : null}

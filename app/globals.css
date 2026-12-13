@@ -92,6 +92,7 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
 .recorded-card h3 { font-size: clamp(24px, 2.5vw, 35px); margin: 0; }
 .recorded-card p { margin: 0; color: var(--text-soft); }
 .recorded-card .recorded-returns { border-top: 1px dashed var(--border-strong); padding-top: 14px; color: var(--muted); font-size: 13px; }
+.recorded-card .recorded-coverage { margin-top: 8px; color: var(--muted); font-size: 12px; }
 .recorded-returns b { margin-left: 8px; font-family: var(--mono); color: var(--text); }
 .recorded-arrow { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; border: 1px solid var(--border); border-radius: 50%; color: var(--text); font-size: 18px; }
 .recorded-card:hover .recorded-arrow { background: var(--text); color: var(--surface); }
@@ -146,7 +147,7 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
 .verdict > * { min-width: 0; }
 .badge { display: inline-block; flex-shrink: 0; border-radius: 4px; border: 1px solid currentColor; padding: 4px 9px; white-space: nowrap; font: bold 12px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .badge.no_touch { background: #e4efe8; color: var(--up); }
-.badge.wick_only { background: #eaf4ed; color: var(--up); }
+.badge.wick_only { background: #fbf0d9; color: #7a4f00; }
 .badge.gap_through, .badge.clean_stop_out { background: var(--accent-soft); color: var(--down); }
 .badge.abstain { background: var(--surface-2); color: var(--muted); }
 .tag { display: inline-block; border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; color: var(--muted); font: 700 10px var(--sans); text-transform: uppercase; letter-spacing: .05em; }
@@ -185,7 +186,7 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
 .study-strip-stat strong { font-size: clamp(20px, 2.4vw, 26px); font-weight: 760; letter-spacing: -.045em; }
 .study-strip-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .study-dot { cursor: pointer; outline: none; }
-.study-dot:focus-visible circle:last-of-type { stroke: var(--text); stroke-width: 2; }
+.study-dot:focus-visible circle:last-of-type { stroke: var(--text); stroke-width: 3; }
 .study-inspector { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: #faf7f0; font-size: 12.5px; color: var(--text-soft); min-height: 40px; display: flex; align-items: center; }
 .study-inspector-active, .study-inspector-idle { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; }
 .study-inspector-active strong { color: var(--text); }
@@ -321,7 +322,7 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
 .chart-inspector-time { font-size: 12px; font-weight: 680; color: var(--text); }
 .chart-inspector-badges { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; }
 .chart-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 7px; font: 700 10px/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
-.chart-pill-trigger { background: var(--accent-soft); color: var(--accent); }
+.chart-pill-trigger { background: var(--accent-soft); color: var(--down); }
 .chart-pill-closed_below { background: var(--accent-soft); color: var(--down); }
 .chart-pill-wicked_below { background: #fbedd0; color: #754900; }
 .chart-pill-above_stop, .chart-pill-observed { background: var(--surface-2); color: var(--muted); }

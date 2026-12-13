@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const COLORS: Record<string, string> = {
   no_touch: "#21694f",
-  wick_only: "#21694f",
+  wick_only: "#8a5a00",
   gap_through: "#c9321d",
   clean_stop_out: "#c9321d",
   abstain: "#5d5b53",

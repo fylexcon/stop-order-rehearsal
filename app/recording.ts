@@ -12,6 +12,8 @@ export function recordedReplay(preset: typeof DEMO_DEFAULT) {
     tradesComplete: true,
     stop: preset.stop,
     entry: preset.entry,
+    from: fx.start,
+    to: fx.start + fx.hours * 3600,
   }) as unknown as Result;
   const href = `/app?demo=${preset.id}&stop=${preset.stop}&entry=${Number(preset.entry.toPrecision(6))}&size=1000`;
   const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
