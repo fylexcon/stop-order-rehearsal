@@ -10,16 +10,16 @@ export const dynamic = "force-dynamic";
 
 const COLORS: Record<string, string> = {
   no_touch: "#21694f",
-  wick_only: "#754900",
-  gap_through: "#a93320",
-  clean_stop_out: "#a93320",
+  wick_only: "#21694f",
+  gap_through: "#c9321d",
+  clean_stop_out: "#c9321d",
   abstain: "#5d5b53",
 };
 
 export async function GET(request: Request) {
   const q = pickQuery(Object.fromEntries(new URL(request.url).searchParams));
-  let verdict = "abstain";
-  let title = "Look below your stop.";
+  let verdict = "solana_stop-loss_replay";
+  let title = "Rehearse your stop.";
   let pool = "Solana pools · real trades";
   let lines: string[] = ["Replay a stop against a pool's real CoinGecko trades."];
   let verified = false;
@@ -54,29 +54,29 @@ export async function GET(request: Request) {
       /* fall back to the generic card */
     }
   }
-  const color = COLORS[verdict] ?? COLORS.abstain;
+  const color = COLORS[verdict] ?? "#c9321d";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f6f4ee", color: "#191a19", borderTop: "12px solid #a93320", padding: 64, fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f7f5ed", color: "#191a19", borderTop: "12px solid #c9321d", padding: 52, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}>
           <Logo size={40} />
           Stop Rehearsal
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ display: "flex" }}>
-            <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase", color, border: `2px solid ${color}`, borderRadius: 999, padding: "6px 20px" }}>
+            <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase", color, border: `2px solid ${color}`, borderRadius: 6, padding: "6px 20px" }}>
               {verdict.replace(/_/g, " ")}
             </div>
           </div>
-          <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1.1, maxWidth: 1050 }}>{title}</div>
+          <div style={{ fontSize: title.length > 95 ? 37 : title.length > 35 ? 49 : 78, letterSpacing: -1.8, fontWeight: 800, lineHeight: 1.1, maxWidth: 1080 }}>{title}</div>
           <div style={{ fontSize: 28, color: "#5d5b53" }}>{pool}</div>
           {lines.map((l) => (
-            <div key={l} style={{ fontSize: 28, color: "#3e403c" }}>
+            <div key={l} style={{ fontSize: l.length > 75 ? 22 : 28, color: "#3e403c" }}>
               {l}
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#5d5b53" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px dashed #b9b6aa", paddingTop: 16, fontSize: 22, color: "#5d5b53" }}>
           <div>{verified ? `Powered by CoinGecko API · ${SOLANA_BADGE}` : "Powered by CoinGecko API"}</div>
           <div>Not financial advice</div>
         </div>

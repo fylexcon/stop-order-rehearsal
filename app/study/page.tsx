@@ -26,11 +26,9 @@ export default function StudyPage() {
         <main className="wrap study-page" id="main">
           <header className="study-page-header">
             <p className="eyebrow">{study.pools}-pool study</p>
-            <h1>A 10% stop across {study.pools} Solana pools.</h1>
+            <h1>A <em>10% stop</em> across {study.pools} Solana pools.</h1>
             <p className="lead">
-              Across {studyStats.totalWindows.toLocaleString("en-US")} overlapping 24-hour windows on {study.pools} pools,
-              the median pool touched a 10% stop in <strong>{study.touchRate}</strong> of windows—and across the{" "}
-              {study.touchedPools} pools with a touch, a median <strong>{study.recoveryRate}</strong> of touched windows closed back above it.
+              The median pool touched the stop in <strong>{study.touchRate}</strong> of overlapping 24-hour windows. Among the {study.touchedPools} pools with a touch, a median <strong>{study.recoveryRate}</strong> of touched windows closed back above it.
             </p>
             <div className="study-actions">
               <a className="btn primary" href="/study.csv" download>
@@ -107,9 +105,9 @@ export default function StudyPage() {
                           {r.pool.slice(0, 4)}…{r.pool.slice(-4)} on Solscan ↗
                         </a>
                       </td>
-                      <td className="num num-col">{r.windows.toLocaleString("en-US")}</td>
-                      <td className="num num-col">{r.touches.toLocaleString("en-US")}</td>
-                      <td className="bar-col">
+                      <td className="num num-col" data-label="24h windows">{r.windows.toLocaleString("en-US")}</td>
+                      <td className="num num-col" data-label="Touches">{r.touches.toLocaleString("en-US")}</td>
+                      <td className="bar-col" data-label="Touch rate">
                         <div className="rate-cell">
                           <span className="num">{fmtPct(r.touchRate)}</span>
                           <span className="rate-bar" aria-hidden="true">
@@ -117,8 +115,8 @@ export default function StudyPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="num num-col">{r.recoveries.toLocaleString("en-US")}</td>
-                      <td className="bar-col">
+                      <td className="num num-col" data-label="Closed above">{r.recoveries.toLocaleString("en-US")}</td>
+                      <td className="bar-col" data-label="Recovery rate">
                         {r.recoveryRate === null ? (
                           <span className="muted">— (no touch)</span>
                         ) : (
