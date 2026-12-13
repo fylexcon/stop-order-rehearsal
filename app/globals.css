@@ -621,3 +621,20 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
   .holding { grid-template-columns: minmax(0, 1fr) auto; }
   .holding-actions { grid-column: 1 / -1; }
 }
+
+/* ---------- Stop ladder ---------- */
+.ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ladder-row { display: grid; grid-template-columns: 52px minmax(60px, 120px) minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 7px 10px;
+  border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--muted); }
+.ladder-row.touched { color: var(--text-soft); }
+.ladder-row.current { border-color: var(--accent); background: var(--accent-soft); }
+.ladder-pct { font-weight: 700; color: var(--text); }
+.ladder-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.ladder-bar i { display: block; height: 100%; background: repeating-linear-gradient(-24deg, var(--accent) 0 3px, #c9321d66 3px 5px); }
+.ladder-row:not(.touched) .ladder-bar i { background: var(--border-strong); }
+.ladder-text { min-width: 0; overflow-wrap: anywhere; }
+.ladder-run { min-height: 32px; padding: 4px 11px; }
+@media (max-width: 600px) {
+  .ladder-row { grid-template-columns: 46px minmax(0, 1fr) auto; }
+  .ladder-bar { display: none; }
+}
