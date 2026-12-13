@@ -4,7 +4,7 @@ import { ViewTransition } from "react";
 import Link from "next/link";
 import { Header, Footer, PoweredBy } from "../components/site";
 import { StudyStrip } from "../components/study-strip";
-import { rows, study, studyStats } from "@/lib/study.mjs";
+import { distanceCurve, rows, study, studyStats } from "@/lib/study.mjs";
 
 const fmtPct = (rate: number, digits = 2) => (rate * 100).toFixed(digits) + "%";
 
@@ -69,6 +69,64 @@ export default function StudyPage() {
             <div className="card stack">
               <StudyStrip rows={rows} study={study} stats={studyStats} />
             </div>
+          </section>
+
+          <section className="card stack" aria-labelledby="distance-title">
+            <div className="result-caption">
+              <div>
+                <h2 id="distance-title">Every stop distance, same {study.pools} pools</h2>
+                <div className="hint">
+                  The same {distanceCurve[0].windows.toLocaleString("en-US")} windows, counted at six stop distances. Rates here are pooled: all touches divided by all windows.
+                </div>
+              </div>
+              <Link className="btn" href="/app">Try the ladder in the app <span aria-hidden="true">→</span></Link>
+            </div>
+            <div className="table-wrap">
+              <table className="study-table distance-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Stop</th>
+                    <th scope="col" className="num-col">Pools touched</th>
+                    <th scope="col" className="num-col">Touches</th>
+                    <th scope="col" className="bar-col">Touch rate</th>
+                    <th scope="col" className="bar-col">Closed back above</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {distanceCurve.map(d => (
+                    <tr key={d.pct} className={d.pct === 10 ? "is-headline" : undefined}>
+                      <td><strong className="num">−{d.pct}%</strong>{d.pct === 10 ? <span className="hint"> headline</span> : null}</td>
+                      <td className="num num-col" data-label="Pools touched">{d.touchedPools} of {d.pools}</td>
+                      <td className="num num-col" data-label="Touches">{d.touches.toLocaleString("en-US")}</td>
+                      <td className="bar-col" data-label="Touch rate">
+                        <div className="rate-cell">
+                          <span className="num">{fmtPct(d.touchRate)}</span>
+                          <span className="rate-bar" aria-hidden="true">
+                            <span style={{ width: `${(d.touchRate / distanceCurve[0].touchRate) * 100}%`, background: "var(--accent)" }} />
+                          </span>
+                        </div>
+                      </td>
+                      <td className="bar-col" data-label="Closed back above">
+                        {d.recoveryRate === null ? (
+                          <span className="muted">— (no touch)</span>
+                        ) : (
+                          <div className="rate-cell">
+                            <span className="num">{fmtPct(d.recoveryRate)}</span>
+                            <span className="rate-bar" aria-hidden="true">
+                              <span style={{ width: `${d.recoveryRate * 100}%`, background: "var(--up)" }} />
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="hint">
+              A tighter stop is touched far more often, and about {fmtPct(distanceCurve[0].recoveryRate ?? 0, 0)} of −5% touches closed back above the stop by the end of the
+              window. Wider stops are touched rarely, but by fewer pools, so their rates rest on a handful of pools ({distanceCurve[5].touchedPools} pools touched −30%).
+            </p>
           </section>
 
           <section className="card stack" aria-labelledby="pool-table-title">

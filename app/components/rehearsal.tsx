@@ -1,5 +1,6 @@
 "use client";
 
+import { stopLadder } from "@/lib/ladder.mjs";
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { VERDICTS, explainVerdict, parsePositionUsd, shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
@@ -320,7 +321,7 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
               <div className="replay-intro">
                 <strong>{busy ? "Replaying the selected window…" : "Replay a Solana pool’s trades"}</strong>
                 <span>Enter a mint or pool to find the first sell at or below your stop and see where the window closed.</span>
-                <span>Compare hypothetical returns from selling at that price and holding to the close. No wallet or orders.</span>
+                <span>Compare hypothetical returns from selling at that price and holding to the close. No signing or orders.</span>
                 <noscript>
                   JavaScript is required for custom replays. View recorded results here.
                   <div className="preset-buttons">
@@ -444,6 +445,50 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
                   </div>
                 ) : null}
               </div>
+
+              {r.entry && data.candles.length ? (
+                <div className="card stack stop-ladder" data-reveal>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <strong>Stop ladder: other distances in this window</strong> <span className="tag observed">Observed · candles</span>
+                  </div>
+                  <ul className="ladder">
+                    {stopLadder(data.candles, r.entry).map((row) => {
+                      const current = r.stop != null && Math.abs(row.stop - r.stop) / r.stop < 1e-3;
+                      return (
+                        <li key={row.pct} className={`ladder-row${row.touched ? " touched" : ""}${current ? " current" : ""}`}>
+                          <span className="ladder-pct num">−{row.pct}%</span>
+                          <span className="ladder-bar" aria-hidden="true">
+                            <i style={{ width: `${Math.min(100, row.touched ? 18 + Math.min(82, (row.deepestBps ?? 0) / 20) : 6)}%` }} />
+                          </span>
+                          <span className="ladder-text">
+                            {row.touched
+                              ? `Touched ${utc(row.firstTouch).slice(5, 16)} · ${row.closesBelow} close${row.closesBelow === 1 ? "" : "s"} at or below · ended ${row.endedBelow ? "at or below" : "above"}`
+                              : "Never touched"}
+                          </span>
+                          {current ? (
+                            <span className="hint">This replay</span>
+                          ) : (
+                            <button type="button" className="btn ladder-run" disabled={busy}
+                              onClick={() => {
+                                const next: Query = { ...(shareBase ?? q), stopPct: String(row.pct) };
+                                delete next.stop;
+                                setMode("pct");
+                                setQ((p) => ({ ...p, stop: "", stopPct: String(row.pct) }));
+                                run(next);
+                              }}>
+                              Replay
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="hint">
+                    Distances below the {data.basis?.entry === "window_open" ? "window open" : "entry"} ({price(r.entry)}). Candle lows can come from one small trade or a buy,
+                    so a touch here is not a verdict. Replay a row to find its first real sell.
+                  </div>
+                </div>
+              ) : null}
 
               {r.stoppedReturnPct != null || r.heldReturnPct != null ? (
                 <div className="card stack" data-reveal>

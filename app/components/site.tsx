@@ -19,6 +19,7 @@ export function Header({ workspace = false }: { workspace?: boolean }) {
         </Link>
         <nav className="nav" aria-label="Main">
           <Link href="/#examples" className="nav-wide">Examples</Link>
+          <Link href="/wallet" className="nav-wide">Your wallet</Link>
           <Link href="/study" className="nav-wide">Study</Link>
           <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#faq">FAQ</Link>
@@ -40,17 +41,18 @@ export function PoweredBy() {
   );
 }
 
-export function Footer() {
+export function Footer({ children }: { children?: React.ReactNode } = {}) {
   return (
     <footer className="footer">
+      {children}
       <div className="wrap">
         <div>
           <div>Stop Rehearsal: replay a stop-loss against a Solana pool&apos;s real trades.</div>
-          <div>Not financial advice. Read-only: no wallet, no orders, no custody.</div>
+          <div>Not financial advice. Read-only: no signing, no orders, no custody.</div>
         </div>
         <div style={{ display: "grid", gap: 4, textAlign: "right" }}>
           <PoweredBy />
-          <span>Onchain DEX data via GeckoTerminal. Transaction checks via Solana RPC.</span>
+          <span>Onchain DEX data via the CoinGecko API (GeckoTerminal). Transaction checks via Solana RPC.</span>
           <span>
             <Link href="/app">App</Link> · <Link href="/study">Study</Link> · <Link href="/#faq">FAQ</Link> ·{" "}
             <a href="https://github.com/fylexcon/stop-order-rehearsal" target="_blank" rel="noopener noreferrer">

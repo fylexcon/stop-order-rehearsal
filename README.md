@@ -25,6 +25,9 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 | **App** | [Try your own stop](https://stoprehearsal.vercel.app/app) with a mint or pool. The default is 10% below your entry over the latest completed 24 hours. Leave entry blank to use the window open. |
 | **FARTCOIN demo** | [/app?demo=fartcoin-2026-11-20](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333): a wick through a 10% stop |
 | **Chadmas demo** | [/app?demo=chadmas-gap-2026-12-08](https://stoprehearsal.vercel.app/app?demo=chadmas-gap-2026-12-08&stop=0.000264058&entry=0.000269551): a gap through the stop |
+| **Your wallet** | [/wallet](https://stoprehearsal.vercel.app/wallet): paste a Solana address or use Phantom's public key. Balances come from Solana RPC (SOL, SPL and Token-2022), prices from CoinGecko, and each priced token gets a one-click 5%, 10% or 20% stop replay |
+| **Stop ladder** | Under every replay: the same window at 2%, 5%, 10%, 15%, 20% and 30% stops, with when each was first touched, how many closes stayed at or below it, and a Replay button for each rung |
+| **Study** | [/study](https://stoprehearsal.vercel.app/study): the 10% headline plus the same 18 pools counted at six stop distances, from 29.6% of windows touched at 5% to 0.6% at 30% |
 | **How it works and FAQ** | https://stoprehearsal.vercel.app/#how · https://stoprehearsal.vercel.app/#faq |
 | **Repo** | https://github.com/fylexcon/stop-order-rehearsal |
 
@@ -106,7 +109,7 @@ flowchart TB
 - **Why only sells count:** a stop-loss sells. A buy at or below the stop shows that price touched it, but it isn't what a stop order would have met, so the app shows buys as a touch and never as a stop-out.
 - **Why trades only for the trigger candle:** candles find the first 15-minute window that reached the stop, and only that candle's trades are fetched. That keeps a replay to **at most five CoinGecko calls** while still showing the real first sell, its gap and the volume below the stop.
 - **Why it abstains:** when the trade feed for the trigger candle is capped or incomplete, a candle has no valid price, there's no opening price, or several sells share the first slot and their unpublished order would change the verdict, the app says "abstain" instead of guessing.
-- **Why read-only:** no wallet, no signing, no orders, no custody. A rehearsal is a check before a trade, and the API key stays on the server.
+- **Why read-only:** no signing, no orders, no custody. The wallet page reads a public address only. A rehearsal is a check before a trade, and the API key stays on the server.
 
 ## How Solana is used
 
@@ -115,7 +118,7 @@ flowchart TB
 
 - The replay orders pool trades by timestamp, then by Solana slot (CoinGecko’s `block_number`) within each second. Sells tied in a slot or missing reliable ordering are shown as a range. If their order could change the verdict, the replay abstains.
 - For a single first sell at or below the stop, the server reads its signature with Solana mainnet `getTransaction`. The card says “Transaction and pool checked on Solana” only if the transaction succeeded, its account keys include the pool and the RPC slot matches the trade’s slot. CoinGecko supplies the trade side, USD price and size.
-- The app and share pages link the pool account, token mint and available transaction to Solscan. The replay is read-only. There is no wallet connection or order placement.
+- The app and share pages link the pool account, token mint and available transaction to Solscan. The replay is read-only. The optional wallet page reads only a public address (pasted, or the public key Phantom shares on connect) and never asks to sign. There is no order placement.
 
 ## How CoinGecko API is used
 
