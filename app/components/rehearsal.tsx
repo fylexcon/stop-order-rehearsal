@@ -224,11 +224,11 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const printShortfall = !r || positionUsd == null
     ? null
     : r.print?.tie
-      ? shortfallRangeText(r.print.tie.gapBpsMin, r.print.tie.gapBpsMax, positionUsd)
+      ? shortfallRangeText(r.print.tie.gapBpsMin, r.print.tie.gapBpsMax, positionUsd, "shortfall")
       : r.print?.gapBps != null
-        ? shortfallText(r.print.gapBps, positionUsd)
+        ? shortfallText(r.print.gapBps, positionUsd, "shortfall")
         : r.trigger
-          ? shortfallText(r.trigger.lowGapBps, positionUsd)
+          ? shortfallText(r.trigger.lowGapBps, positionUsd, "shortfall")
           : null;
 
   const headlineGap = !r
@@ -237,14 +237,14 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       ? {
           value: `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}`,
           sub: printShortfall
-            ? `${printShortfall} shortfall · ${r.print.tie.count} tied sells`
+            ? `${printShortfall} · ${r.print.tie.count} tied sells`
             : `${r.print.tie.count} tied sells · range below stop`,
         }
       : r.print?.gapBps != null
         ? {
             value: bps(r.print.gapBps),
             sub: printShortfall
-              ? `${printShortfall} shortfall · below ${price(r.stop)} stop`
+              ? `${printShortfall} · below ${price(r.stop)} stop`
               : `below ${price(r.stop)} stop`,
           }
         : r.trigger
@@ -305,7 +305,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       <div className={`app-grid${!data && !busy ? " custom-start" : ""}`}>
         <section className="stack replay-results" aria-label="Replay results" aria-busy={busy}>
           <div className="sr-only" role="status" aria-atomic="true">
-            {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}${printShortfall ? `, ${printShortfall} shortfall` : ""}.` : ""}
+            {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}${printShortfall ? `, ${printShortfall}` : ""}.` : ""}
           </div>
           {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
           {!data && (
@@ -407,7 +407,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <Metric
                     k="Gap below stop"
                     v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"}
-                    sub={r.print && printShortfall ? `${printShortfall} shortfall` : null}
+                    sub={r.print && printShortfall ? printShortfall : null}
                   />
                   <Metric
                     k="Sell volume ≤ stop from the trigger slot or second"

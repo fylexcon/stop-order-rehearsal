@@ -22,7 +22,7 @@ function gapText(r: Result) {
 function gapShortfall(r: Result, positionUsd: number | null) {
   if (positionUsd == null || !r.print) return null;
   const tie = r.print.tie;
-  return tie ? shortfallRangeText(tie.gapBpsMin, tie.gapBpsMax, positionUsd) : shortfallText(r.print.gapBps, positionUsd);
+  return tie ? shortfallRangeText(tie.gapBpsMin, tie.gapBpsMax, positionUsd, "shortfall") : shortfallText(r.print.gapBps, positionUsd, "shortfall");
 }
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -94,7 +94,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
               <div className="metric">
                 <div className="k">Gap below stop</div>
                 <div className="v">{gapText(r)}</div>
-                {shortfall ? <div className="hint">{shortfall} shortfall</div> : null}
+                {shortfall ? <div className="hint">{shortfall}</div> : null}
               </div>
               <div className="metric"><div className="k">Sell volume ≤ stop</div><div className="v">{usd(r.depth?.sellUsd)}</div></div>
               <div className="metric"><div className="k">Hypothetical: stopped vs held</div><div className="v">{r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}</div></div>
