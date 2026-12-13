@@ -422,7 +422,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 Limits: this is one pool on one window. A candle low set by one small trade does not prove your exchange or keeper would have triggered.
                 Other pools and RFQ venues may have traded differently. Not financial advice.
               </div>
-              <div style={{ display: "flex", gap: 10 }} data-reveal>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }} data-reveal>
                 <button className="btn" type="button" onClick={share}>
                   {copied ? "Link copied" : "Copy share link"}
                 </button>
@@ -456,7 +456,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
             <input value={q.entry ?? ""} onChange={set("entry")} inputMode="decimal" placeholder="defaults to the window open" />
           </label>
           <div className="field">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="field-head">
               <span>Stop</span>
               <span className="seg" role="group" aria-label="Stop unit">
                 <button type="button" aria-pressed={mode === "price"} onClick={() => setMode("price")}>

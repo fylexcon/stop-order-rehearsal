@@ -132,9 +132,12 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .replay-settings p { margin: 4px 0 0; }
 .form-grid { display: grid; gap: 13px; }
 .field { display: grid; gap: 5px; min-width: 0; color: var(--text-soft); font-size: 13px; }
-.field :is(input, select, textarea) { width: 100%; min-height: 39px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: var(--text); font: 14px var(--sans); }
+.field-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; }
+.field :is(input, select, textarea) { width: 100%; min-width: 0; max-width: 100%; min-height: 39px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: var(--text); font: 14px var(--sans); }
 .field textarea { min-height: 90px; resize: vertical; }
-.row2 { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 9px; }
+.row2 { display: flex; flex-wrap: wrap; align-items: end; gap: 13px 9px; }
+.row2 > .field:first-child { flex: 1.65 1 250px; }
+.row2 > .field:last-child { flex: 1 1 115px; }
 .seg { display: inline-flex; width: max-content; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 7px; }
 .seg button { border: 0; background: transparent; padding: 5px 9px; color: var(--muted); font: 640 12px var(--sans); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
@@ -395,6 +398,11 @@ code { font: .92em var(--mono); overflow-wrap: anywhere; }
   .chart-interactive .chart-axis-text { font-size: 10.5px; }
   .chart-interactive .chart-axis-pill-text { font-size: 11px; }
   .chart-legend-hint { flex-basis: 100%; }
+}
+
+@media (max-width: 480px) {
+  .row2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .row2 > .field { flex: none; }
 }
 
 @media (max-width: 380px) {
