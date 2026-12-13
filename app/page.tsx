@@ -71,6 +71,18 @@ export default function Home() {
       <main className="replay-landing" id="main">
         <ReplayShowcase examples={examples} />
 
+        <section className="start-band" aria-label="Start from what you hold">
+          <div className="wrap start-band-inner">
+            <p>
+              <strong>Holding long-tail Solana tokens?</strong> Paste your address and see which 5%, 10% and 20% stops were touched in the last 24 hours, then replay any of them.
+            </p>
+            <div className="start-band-actions">
+              <Link className="btn primary" href="/wallet">Check your wallet <span aria-hidden="true">→</span></Link>
+              <Link className="btn" href="/app">Replay any token</Link>
+            </div>
+          </div>
+        </section>
+
         <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
             <p className="eyebrow">Recorded replays</p>

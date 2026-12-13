@@ -663,3 +663,10 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
   .risk-cells { grid-template-columns: 1fr; }
   .risk-headline { font-size: 1.1rem; }
 }
+
+/* Landing: start from your wallet */
+.start-band { border-block: 1px solid var(--border); background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--accent-soft) 10px 11px), var(--surface); }
+.start-band-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 18px; }
+.start-band-inner p { margin: 0; max-width: 62ch; }
+.start-band-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 380px) { .start-band-actions .btn { flex: 1 1 100%; justify-content: center; } }
