@@ -49,11 +49,16 @@ export function Playback({ children, start, end, event, interval, measure }: Pro
       { transform: "scaleY(0.08)", opacity: .25 }, { transform: "scaleY(1)", opacity: 1 }
     ], 300 * speed, hit);
     animate(".chart-sell-dot", [
-      { transform: "translateY(-26px)", opacity: .2 }, { transform: "translateY(0)", opacity: 1 }
+      { transform: "translateY(-26px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }
     ], 270 * speed, hit + 180 * speed);
     animate(".chart-sell-ring", [
-      { transform: "scale(1)", opacity: .9 }, { transform: "scale(3.5)", opacity: 0 }
+      { transform: "scale(1)", opacity: 0 },
+      { transform: "scale(1.1)", opacity: .9, offset: .05 },
+      { transform: "scale(3.5)", opacity: 0 }
     ], 780 * speed, hit + 420 * speed);
+    animate(".sell-caption", [
+      { transform: "translateY(-3px)", opacity: .7 }, { transform: "none", opacity: 1 }
+    ], 270 * speed, hit);
     animate(".gap-measure", [
       { transform: "translateY(-4px)", opacity: .55 }, { transform: "translateY(0)", opacity: 1 }
     ], 380 * speed, hit + 400 * speed);
@@ -61,6 +66,10 @@ export function Playback({ children, start, end, event, interval, measure }: Pro
     if (bracket) animations.push(bracket.animate([
       { transform: "translateY(-4px)", opacity: .65 }, { transform: "none", opacity: 1 }
     ], { delay: hit + 400 * speed, duration: 410 * speed, fill: "both" }));
+    const badge = node.closest("figure, .replay-result-chart, .shared-replay, .sample-card")?.querySelector(".badge");
+    if (take && badge) animations.push(badge.animate([
+      { transform: "scale(1)" }, { transform: "scale(1.1) rotate(-3deg)" }, { transform: "none" }
+    ], { duration: 340, delay: duration - 350 }));
     const began = performance.now();
     let frame = 0;
     const finish = () => {
@@ -73,8 +82,11 @@ export function Playback({ children, start, end, event, interval, measure }: Pro
       const elapsed = Math.max(0, now - began);
       if (elapsed >= duration) return finish();
       const progress = (elapsed - Math.min(hold, Math.max(0, elapsed - hit))) / sweep;
-      const time = start + Math.floor(progress * span / interval) * interval;
-      if (clock.current) clock.current.textContent = formatTimeTick(time, false);
+      const time = event != null && elapsed >= hit && elapsed < hit + hold
+        ? event
+        : start + Math.floor(progress * span / interval) * interval;
+      const label = formatTimeTick(time, false);
+      if (clock.current && clock.current.textContent !== label) clock.current.textContent = label;
       frame = requestAnimationFrame(tick);
     };
     stop.current = finish;

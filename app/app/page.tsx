@@ -98,7 +98,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
 function Sample() {
   const { result, candles, fx } = recordedReplay(DEMO_DEFAULT);
   return (
-    <div className="sample-card card stack">
+    <div className="sample-card stack">
       <div className="result-caption">
         <div>
           <p className="eyebrow">Recorded example</p>

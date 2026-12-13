@@ -174,7 +174,7 @@ export function ReplayChart({
     const H = compact ? 206 : 244;
     const padL = 8;
     const padR = compact ? 72 : 86;
-    const padT = 15;
+    const padT = 26;
     const padB = 26;
     const values = candles.flatMap((c) => [c[2], c[3]]);
     if (stop) values.push(stop);
@@ -207,7 +207,8 @@ export function ReplayChart({
     }
     const entryY = entry ? y(entry) : 0;
     const stopY = stop ? y(stop) : 0;
-    const labelOffset = stop && entry && Math.abs(stopY - entryY) < 20 ? (20 - Math.abs(stopY - entryY)) / 2 : 0;
+    // The two lines in each rail label need space even on the tight Chadmas stop.
+    const labelOffset = stop && entry ? Math.max(0, 36 - Math.abs(stopY - entryY)) / 2 : 0;
 
     return (
       <Playback {...play} measure={null}>
@@ -265,6 +266,12 @@ export function ReplayChart({
         {effectivePrintT && effectivePrintPrice ? (
           <g className="chart-first-sell">
             {trigger && <line className="chart-wick" x1={x(trigger.candleStart + interval / 2)} x2={x(trigger.candleStart + interval / 2)} y1={y(trigger.candleOpen)} y2={y(trigger.candleLow)} stroke="var(--accent)" strokeWidth="2.5" />}
+            <g className="sell-caption">
+              <text x={x(effectivePrintT)} y={14} textAnchor="middle" fontSize={compact ? 11 : 12} fontWeight="bold" fontFamily="var(--mono)" fill="var(--accent)">
+                {compact ? "SELL" : "FIRST SELL"} {hhmm(effectivePrintT)}
+              </text>
+              <path d={`M${x(effectivePrintT) - 4} 18h8l-4 5Z`} fill="var(--accent)" />
+            </g>
             <line className="chart-sell-guide" x1={x(effectivePrintT)} x2={x(effectivePrintT)} y1={padT} y2={H - padB} stroke="var(--accent)" strokeOpacity=".35" strokeDasharray="3 5" />
             <circle className="chart-sell-ring" cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
             <g className="chart-sell-dot">

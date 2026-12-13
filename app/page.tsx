@@ -109,7 +109,7 @@ export default function Home() {
                       <MiniTrace candles={candles} stop={stop} />
                     </div>
                     <p>The window closed {result.closedBelowAtEnd ? "at or below" : "above"} the stop.</p>
-                    <p className="recorded-returns">Hypothetical returns <b>{pct(result.stoppedReturnPct)}</b> at first sell <b>{pct(result.heldReturnPct)}</b> held</p>
+                    <p className="recorded-returns"><span>Hypothetical returns</span> <b>{pct(result.stoppedReturnPct)}</b> at first sell <b>{pct(result.heldReturnPct)}</b> held</p>
                   </Link>
                 );
               })}

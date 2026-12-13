@@ -90,9 +90,8 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
   const [error, setError] = useState<string | null>(response?.error ? SOURCE_ERRORS[response.error] ?? response.error : null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
+  // Crossfade successive results when the browser supports view transitions.
   const hasResult = useRef(!!loaded);
-  const [swapped, setSwapped] = useState(false);
   const [runSeq, setRunSeq] = useState(0);
 
   const sizeRef = useRef(size);
@@ -119,7 +118,6 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
       } else {
         const show = () => {
           setData(j);
-          setSwapped(hasResult.current);
           setRunSeq((n) => n + 1);
         };
         if (hasResult.current) startTransition(show);
@@ -334,7 +332,7 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
                 </noscript>
               </div>
             </div>
-            {!busy && <div className="sample">
+            {!busy && <div className="sample card stack">
               {example}
               <button className="btn" type="button" onClick={() => loadDemo(demos[0].query)}>Inspect the recorded trades ↗</button>
             </div>}
@@ -342,7 +340,7 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
           )}
           {data && r ? (
             <ViewTransition key={`${r.window?.from}-${r.stop}-${data.pool?.address}`} enter="swap-in" exit="swap-out" default="none">
-            <div className="stack" data-swap={swapped ? "" : undefined}>
+            <div className="stack">
               <div className="card stack replay-result-chart">
                 <div className="result-caption">
                   <div>

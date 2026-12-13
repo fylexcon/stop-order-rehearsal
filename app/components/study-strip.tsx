@@ -132,7 +132,7 @@ export function StudyStrip({
     const medX = scaleX(summary.median, maxValue);
     const q1X = scaleX(summary.q1, maxValue);
     const q3X = scaleX(summary.q3, maxValue);
-    const pillW = 130;
+    const pillW = 144;
     const pillX = Math.max(PAD_L, Math.min(W - PAD_R - pillW, medX - pillW / 2));
 
     return (
@@ -233,7 +233,6 @@ export function StudyStrip({
                   }
                 }}
               >
-                <title>{label}</title>
                 <circle cx={d.x} cy={d.y} r={RADIUS + 5} fill="transparent" />
                 {isActive ? (
                   <circle cx={d.x} cy={d.y} r={RADIUS + 3} fill="none" stroke="var(--text)" strokeWidth="1.6" />
@@ -244,7 +243,7 @@ export function StudyStrip({
                   r={isActive ? RADIUS + 0.8 : RADIUS}
                   fill={untouched ? "var(--surface)" : accentVar}
                   fillOpacity={isDimmed ? 0.32 : untouched ? 1 : 0.88}
-                  stroke={isActive ? "var(--text)" : untouched ? "var(--border-strong)" : "var(--surface)"}
+                  stroke={isActive ? "var(--text)" : untouched ? "var(--muted)" : "var(--surface)"}
                   strokeWidth={isActive ? 1.6 : untouched ? 1.5 : 1.1}
                 />
               </g>
