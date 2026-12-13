@@ -6,7 +6,7 @@ import { ConnectWallet } from "../components/wallet-connect";
 import { price, usd } from "../components/format";
 import { clientIp } from "@/lib/ratelimit.mjs";
 import { BASE58 } from "@/lib/coingecko.mjs";
-import { walletHoldings } from "@/lib/wallet.mjs";
+import { holdingsRisk, RISK_PCTS, walletHoldings } from "@/lib/wallet.mjs";
 
 export const metadata: Metadata = {
   title: "Rehearse the tokens you hold · Stop Rehearsal",
@@ -27,6 +27,10 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const rows: Row[] = out?.status === 200 ? out.body.rows : [];
   const priced = rows.filter(r => r.usd != null);
   const unpriced = rows.filter(r => r.usd == null);
+  const risk: Record<string, any> = priced.length ? await holdingsRisk(rows) : {};
+  const checked = priced.filter(r => risk[r.mint] && !risk[r.mint].error);
+  const hitAt = (pct: number) => checked.filter(r => risk[r.mint].ladder.find((l: any) => l.pct === pct)?.touched);
+  const hm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
   return (
     <>
       <Header />
@@ -65,6 +69,26 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
               <h2 id="holdings-title">
                 {priced.length} priced {priced.length === 1 ? "token" : "tokens"} on {short(address)}
               </h2>
+              {checked.length ? (
+                <div className="card risk-summary" role="group" aria-label="Stops over the last 24 hours">
+                  <p className="eyebrow">Last 24 hours · {checked.length} largest {checked.length === 1 ? "holding" : "holdings"}</p>
+                  <p className="risk-headline">
+                    A 10% stop would have been touched on <strong>{hitAt(10).length} of {checked.length}</strong>.
+                  </p>
+                  <div className="risk-cells">
+                    {RISK_PCTS.map(pct => (
+                      <div key={pct} className={`risk-cell${hitAt(pct).length ? " is-hit" : ""}`}>
+                        <span className="num">−{pct}%</span>
+                        <strong className="num">{hitAt(pct).length}/{checked.length}</strong>
+                        <span className="hint">{hitAt(pct).length ? hitAt(pct).map(r => (r.symbol ?? short(r.mint)).toUpperCase()).join(", ") : "none touched"}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="hint">
+                    Stops measured from each token’s open {hm(checked.map(r => risk[r.mint].from)[0])} UTC, CoinGecko 15-minute candles on its highest-reserve pool. A touch is a candle low at or below the stop; open a replay to see the first sell and whether it was a wick or a gap.
+                  </p>
+                </div>
+              ) : null}
               {priced.length ? (
                 <ul className="holdings">
                   {priced.map(r => {
@@ -80,6 +104,20 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                           <span className="muted">{usd(r.usd)}</span>
                           {r.price != null ? <span className="hint">{price(r.price)}</span> : null}
                         </div>
+                        {risk[r.mint] && !risk[r.mint].error ? (
+                          <div className="holding-risk" aria-label="Stops over the last 24 hours">
+                            {risk[r.mint].ladder.map((l: any) => (
+                              <span key={l.pct} className={`risk-chip${l.touched ? " is-hit" : ""}`}>
+                                −{l.pct}% {l.touched ? `hit ${hm(l.firstTouch)}` : "held"}
+                              </span>
+                            ))}
+                            <span className="hint">
+                              24h low {(((risk[r.mint].low - risk[r.mint].open) / risk[r.mint].open) * 100).toFixed(1)}% from open, now {(((risk[r.mint].last - risk[r.mint].open) / risk[r.mint].open) * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                        ) : risk[r.mint]?.error ? (
+                          <div className="holding-risk"><span className="hint">{risk[r.mint].error}</span></div>
+                        ) : null}
                         <div className="holding-actions">
                           <Link className="btn" href={`/app?mint=${r.mint}&stopPct=10`}>Rehearse 10% stop</Link>
                           <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=5`}>5%</Link>

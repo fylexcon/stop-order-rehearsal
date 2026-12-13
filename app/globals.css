@@ -647,3 +647,19 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
 
 /* Study: every stop distance */
 .distance-table tr.is-headline td { background: var(--accent-soft); }
+
+/* Wallet: stops over the last 24 hours */
+.risk-summary { margin: 12px 0 16px; display: grid; gap: 10px; border-left: 4px solid var(--accent); }
+.risk-headline { font-size: 1.25rem; margin: 0; }
+.risk-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.risk-cell { display: grid; gap: 2px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+.risk-cell strong { font-size: 1.4rem; }
+.risk-cell.is-hit { border-color: var(--accent); background: var(--accent-soft); }
+.risk-cell .hint { overflow-wrap: anywhere; }
+.holding-risk { order: 1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; grid-column: 1 / -1; }
+.risk-chip { font-family: var(--mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--up); }
+.risk-chip.is-hit { border-color: var(--accent); color: var(--down); background: var(--accent-soft); }
+@media (max-width: 380px) {
+  .risk-cells { grid-template-columns: 1fr; }
+  .risk-headline { font-size: 1.1rem; }
+}
