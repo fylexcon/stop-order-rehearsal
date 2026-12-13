@@ -40,9 +40,10 @@ export function PoweredBy() {
   );
 }
 
-export function Footer() {
+export function Footer({ children }: { children?: React.ReactNode } = {}) {
   return (
     <footer className="footer">
+      {children}
       <div className="wrap">
         <div>
           <div>Stop Rehearsal: replay a stop-loss against a Solana pool&apos;s real trades.</div>
@@ -50,7 +51,7 @@ export function Footer() {
         </div>
         <div style={{ display: "grid", gap: 4, textAlign: "right" }}>
           <PoweredBy />
-          <span>Onchain DEX data via GeckoTerminal. Transaction checks via Solana RPC.</span>
+          <span>Onchain DEX data via the CoinGecko API (GeckoTerminal). Transaction checks via Solana RPC.</span>
           <span>
             <Link href="/app">App</Link> · <Link href="/study">Study</Link> · <Link href="/#faq">FAQ</Link> ·{" "}
             <a href="https://github.com/fylexcon/stop-order-rehearsal" target="_blank" rel="noopener noreferrer">

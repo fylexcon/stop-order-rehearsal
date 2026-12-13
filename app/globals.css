@@ -558,3 +558,44 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
   .study-strip-stat { display: flex; align-items: center; gap: 5px; }
 }
 
+
+/* ---------- Section artwork (drawn from replay candles and study rows) ---------- */
+.art-rule { position: relative; height: clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--border); background:
+  linear-gradient(#423b230d 1px, transparent 1px) 0 0 / 36px 36px, linear-gradient(90deg, #423b230d 1px, transparent 1px) 0 0 / 36px 36px; overflow: hidden; }
+.art-rule svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.footer .art-rule { margin: -25px 0 22px; border-bottom: 0; height: 44px; opacity: .8; }
+
+.recorded-card { position: relative; overflow: hidden; }
+.recorded-card::after { content: ""; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 7px, #c9321d14 7px 8px); pointer-events: none; }
+.art-trace { width: clamp(150px, 22vw, 220px); height: auto; display: block; }
+.ticket-body { gap: 14px; }
+
+.study-art { display: grid; place-items: center; }
+.art-frame { margin: 0; display: grid; justify-items: center; gap: 10px; padding: clamp(14px, 3vw, 28px); width: 100%;
+  border: 1px solid var(--border); border-radius: var(--radius); background:
+  radial-gradient(circle at 50% 45%, var(--surface) 0 42%, transparent 70%), repeating-linear-gradient(-24deg, transparent 0 9px, #423b230a 9px 10px), var(--surface-2); }
+.art-frame figcaption { text-align: center; max-width: 52ch; }
+.art-rosette { width: min(100%, 360px); height: auto; display: block; }
+.art-rosette-core { font: 700 13px var(--mono); fill: var(--accent); }
+
+.art-step { width: 100%; height: 56px; display: block; margin-bottom: 14px; border-bottom: 1px dashed var(--border-strong); }
+.steps > div::before { margin-bottom: 10px; }
+
+.verdict-list .verdict { align-items: center; }
+.art-verdict { flex: 0 0 44px; width: 44px; height: 32px; }
+
+.faq { position: relative; isolation: isolate; }
+.art-contour { position: absolute; z-index: -1; right: 0; top: 0; width: min(46%, 520px); height: 260px; opacity: .9;
+  mask-image: linear-gradient(90deg, transparent, black 40%); -webkit-mask-image: linear-gradient(90deg, transparent, black 40%); pointer-events: none; }
+
+@media (max-width: 600px) {
+  .art-contour { width: 70%; height: 180px; opacity: .55; }
+  .art-trace { width: 140px; }
+  .art-rosette { width: min(100%, 280px); }
+}
+@media (max-width: 380px) {
+  .art-trace { width: 112px; }
+  .ticket-body { gap: 8px; }
+  .art-verdict { flex-basis: 34px; width: 34px; }
+}

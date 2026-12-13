@@ -4,19 +4,18 @@ import { Header, Footer } from "./components/site";
 import { ReplayShowcase } from "./components/ReplayShowcase";
 import { ReplayChart } from "./components/chart";
 import { StudyStrip } from "./components/study-strip";
+import { ContourField, DataRule, StepArt, StudyRosette, TraceArt, VerdictGlyph } from "./components/art";
 import { FeedbackForm, SubscribeForm } from "./components/forms";
 import { bps, pct } from "./components/format";
 import { DEMO_DEFAULT, DEMO_GAP } from "@/lib/api-replay.mjs";
 import { recordedReplay } from "./recording";
 import { VERDICTS, coverageNote } from "@/lib/replay.mjs";
-import { INTERVAL } from "@/lib/rehearse.mjs";
 import { rows as studyRows, study, studyStats } from "@/lib/study.mjs";
-import type { Candle } from "./components/rehearsal";
 
 const FAQ: [string, React.ReactNode][] = [
   [
     "What does Stop Rehearsal actually tell me?",
-    "It takes a stop price you are thinking about and replays it against a real past window of one Solana pool. It shows whether that pool's price reached your stop, the first real sell at or below it (in Solana slot order), how far below the stop that sell was, how much was sold down there, and whether the price recovered. Then it gives one of five plain verdicts.",
+    "It takes a stop price you are thinking about and replays it against a real past window of one Solana pool. It shows whether that pool's price reached your stop, the first real sell at or below it (in Solana slot order), how far below the stop that sell was, how much was sold down there, and whether the price closed back above the stop. Then it gives one of five plain verdicts.",
   ],
   [
     "Is this a prediction of what my stop will do next time?",
@@ -34,7 +33,7 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   [
     "Why did I get “abstain”?",
-    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry, or when CoinGecko is missing 15-minute candles that could hide a touch or a close below the stop. An honest “not enough data” beats a confident wrong answer.",
+    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry. Missing 15-minute candles from CoinGecko also lead to abstain when they come before the first touch (they could hide an earlier one), or after it when the closes that separate a wick from a clean stop-out can’t be confirmed. Gaps after the trigger that change neither the verdict nor the first sell are shown as a coverage note instead. An honest “not enough data” beats a confident wrong answer.",
   ],
   [
     "Which pools work?",
@@ -46,21 +45,6 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   ["Is this financial advice?", "No. It is an educational replay of public market data. You are responsible for your own trading decisions."],
 ];
-
-function MiniTrace({ candles, stop }: { candles: Candle[]; stop: number | null }) {
-  const low = Math.min(...candles.map(c => c[3]));
-  const high = Math.max(...candles.map(c => c[2]));
-  const y = (price: number) => 4 + 62 * (high - price) / (high - low || 1);
-  const duration = candles.at(-1)![0] - candles[0][0];
-  const path = candles.map(([t, , , , close], i) => {
-    const pen = i && candles[i - 1][0] + INTERVAL === t ? "L" : "M";
-    return `${pen}${(t - candles[0][0]) / duration * 180} ${y(close)}`;
-  }).join(" ");
-  return <svg aria-hidden="true" viewBox="0 0 180 70" fill="none">
-    <path d={path} stroke="var(--text)" strokeWidth="1.8" strokeLinejoin="round" />
-    {stop && <path d={`M0 ${y(stop)}H180`} stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />}
-  </svg>;
-}
 
 export default function Home() {
   const wick = recordedReplay(DEMO_DEFAULT);
@@ -106,7 +90,7 @@ export default function Home() {
                         <h3>{token}</h3>
                         <strong className="num">{bps(gap)} below stop</strong>
                       </div>
-                      <MiniTrace candles={candles} stop={stop} />
+                      <TraceArt candles={candles} stop={stop} sell={result.print?.price ?? null} id={`trace-${i}`} />
                     </div>
                     <p>The window closed {result.closedBelowAtEnd ? "at or below" : "above"} the stop.</p>
                     <p className="recorded-returns"><span>Hypothetical returns</span> <b>{pct(result.stoppedReturnPct)}</b> at first sell <b>{pct(result.heldReturnPct)}</b> held</p>
@@ -117,6 +101,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <DataRule candles={wick.candles} stop={wick.result.stop} id="rule-wick" />
 
         <section className="section study-section" id="study" aria-labelledby="home-study-title">
           <div className="wrap stack">
@@ -137,6 +123,14 @@ export default function Home() {
                 <a className="btn" href="/study.csv" download>Download CSV</a>
               </div>
             </div>
+            <div className="study-art" data-reveal>
+              <figure className="art-frame">
+                <StudyRosette rows={studyRows} />
+                <figcaption className="hint">
+                  One spoke per pool. Length: share of windows that touched a 10% stop. Red: share of touched windows that closed back above it.
+                </figcaption>
+              </figure>
+            </div>
             <div className="card" data-reveal>
               <StudyStrip rows={studyRows} study={study} stats={studyStats} />
             </div>
@@ -148,16 +142,20 @@ export default function Home() {
           </div>
         </section>
 
+        <DataRule candles={gap.candles} stop={gap.result.stop} id="rule-gap" />
+
         <section id="how" className="section">
           <div className="wrap">
             <p className="eyebrow">Method</p>
             <h2 data-reveal>How it works</h2>
             <div className="steps">
               <div data-reveal>
+                <StepArt step={0} candles={wick.candles} stop={wick.result.stop} entry={wick.result.entry ?? null} />
                 <h3>Pick the setup</h3>
                 <p className="muted">A token mint or pool, your entry, a stop (price or % below entry) and a past window of 6 to 48 hours.</p>
               </div>
               <div data-reveal>
+                <StepArt step={1} candles={wick.candles} stop={wick.result.stop} entry={wick.result.entry ?? null} />
                 <h3>Replay real trades</h3>
                 <p className="muted">
                   We load the pool&apos;s 15-minute candles from CoinGecko, find the first candle that reached your stop, then pull the individual
@@ -165,6 +163,7 @@ export default function Home() {
                 </p>
               </div>
               <div data-reveal>
+                <StepArt step={2} candles={wick.candles} stop={wick.result.stop} entry={wick.result.entry ?? null} />
                 <h3>Read the verdict</h3>
                 <p className="muted">
                   Fixed rules use the first sell, candle opens and closes to distinguish a wick, a gap through the stop and a clean stop-out. When the
@@ -195,6 +194,7 @@ export default function Home() {
               <strong>The five verdicts</strong>
               {Object.entries(VERDICTS).map(([k, v]) => (
                 <div key={k} className="verdict">
+                  <VerdictGlyph verdict={k} />
                   <span className={`badge ${k}`}>{k.replace(/_/g, " ")}</span>
                   <span className="muted">{v}</span>
                 </div>
@@ -205,6 +205,7 @@ export default function Home() {
 
         <section id="faq" className="section">
           <div className="wrap faq">
+            <ContourField series={[wick.candles, gap.candles]} />
             <h2 data-reveal>FAQ</h2>
             {FAQ.map(([q, a]) => (
               <details key={q} data-reveal>
@@ -229,7 +230,9 @@ export default function Home() {
         </section>
       </main>
       </ViewTransition>
-      <Footer />
+      <Footer>
+        <DataRule candles={[...wick.candles]} stop={null} id="rule-footer" />
+      </Footer>
     </>
   );
 }
