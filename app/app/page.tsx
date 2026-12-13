@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Link from "next/link";
-import { Header, Footer } from "../components/site";
+import { Header, Footer, PoweredBy } from "../components/site";
 import { Rehearsal, type Query } from "../components/rehearsal";
-import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
+import { headers } from "next/headers";
+import { clientIp } from "@/lib/ratelimit.mjs";
+import { recordedReplay } from "../recording";
+import { ReplayChart } from "../components/chart";
+import { Count } from "../components/motion";
+import { price, usd } from "../components/format";
+import { DEMO_DEFAULT, DEMO_PRESETS, runQuery } from "@/lib/api-replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { study } from "@/lib/study.mjs";
 import { RULES } from "@/lib/replay.mjs";
@@ -17,6 +23,9 @@ export const metadata: Metadata = {
 export default async function AppPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query: Query = pickQuery(await searchParams);
   const initial = query.demo ? query : { ...customSettings(query), ...query };
+  const result = initial.demo || initial.mint || initial.pool
+    ? await runQuery(initial, { ip: clientIp({ headers: await headers() }) })
+    : null;
   return (
     <>
       <Header workspace />
@@ -25,8 +34,9 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
         <header className="workspace-heading">
           <div>
             <p className="eyebrow">Replay workspace</p>
-            <h1>Test your stop.</h1>
+            <h1>Test your <em>stop.</em></h1>
           </div>
+          <PoweredBy />
         </header>
         <details className="workspace-glossary">
           <summary>Quick glossary · bps, wick, gap and slippage</summary>
@@ -49,7 +59,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             </div>
           </dl>
         </details>
-        <Rehearsal initial={initial} demos={DEMO_PRESETS} />
+        <Rehearsal key={JSON.stringify(query)} initial={initial} response={result?.body} demos={DEMO_PRESETS} example={<Sample />} />
         <section id="study" className="card stack stop-study" aria-labelledby="study-title">
           <div className="result-caption">
             <div>
@@ -63,11 +73,11 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
           </div>
           <div className="metrics">
             <div className="metric">
-              <strong className="num">{study.touchRate}</strong>
+              <strong className="num"><Count value={study.touchRate} /></strong>
               <div>of 24-hour windows touched the stop</div>
             </div>
             <div className="metric">
-              <strong className="num">{study.recoveryRate}</strong>
+              <strong className="num"><Count value={study.recoveryRate} /></strong>
               <div>of touched windows closed back above it</div>
             </div>
           </div>
@@ -81,5 +91,28 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
       </ViewTransition>
       <Footer />
     </>
+  );
+}
+
+
+function Sample() {
+  const { result, candles, fx } = recordedReplay(DEMO_DEFAULT);
+  return (
+    <div className="sample-card stack">
+      <div className="result-caption">
+        <div>
+          <p className="eyebrow">Recorded example</p>
+          <h2>{fx.pool.name}</h2>
+          <div className="hint">{new Date(fx.start * 1000).toISOString().slice(0, 10)} · 15m closes in USD</div>
+        </div>
+        <span className={`badge ${result.verdict}`}>{result.verdict.replace(/_/g, " ")}</span>
+      </div>
+      <ReplayChart candles={candles} stop={result.stop} entry={result.entry} trigger={result.trigger} print={result.print} variant="trace" />
+      <div className="metrics">
+        <div className="metric"><div className="k">Stop</div><div className="v">{price(result.stop)}</div></div>
+        <div className="metric"><div className="k">First sell</div><div className="v">{price(result.print?.price)}</div></div>
+        <div className="metric"><div className="k">Sell size</div><div className="v">{usd(result.print?.usd)}</div></div>
+      </div>
+    </div>
   );
 }

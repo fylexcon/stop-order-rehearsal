@@ -6,11 +6,12 @@ import { ReplayChart } from "./components/chart";
 import { StudyStrip } from "./components/study-strip";
 import { FeedbackForm, SubscribeForm } from "./components/forms";
 import { bps, pct } from "./components/format";
-import { DEMO_DEFAULT, DEMO_GAP, DEMOS } from "@/lib/api-replay.mjs";
-import { replay, VERDICTS } from "@/lib/replay.mjs";
+import { DEMO_DEFAULT, DEMO_GAP } from "@/lib/api-replay.mjs";
+import { recordedReplay } from "./recording";
+import { VERDICTS, coverageNote } from "@/lib/replay.mjs";
 import { INTERVAL } from "@/lib/rehearse.mjs";
 import { rows as studyRows, study, studyStats } from "@/lib/study.mjs";
-import type { Candle, Result } from "./components/rehearsal";
+import type { Candle } from "./components/rehearsal";
 
 const FAQ: [string, React.ReactNode][] = [
   [
@@ -33,7 +34,7 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   [
     "Why did I get “abstain”?",
-    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry. An honest “not enough data” beats a confident wrong answer.",
+    "We abstain rather than guess. That happens when the window has too few candles, when the trade feed for the trigger candle was capped or unconfirmed, when only buys (no sells) printed at or below the stop, when several sells share the first Solana slot and the verdict depends on their unpublished order, or when there is no opening price and you gave no entry, or when CoinGecko is missing 15-minute candles that could hide a touch or a close below the stop. An honest “not enough data” beats a confident wrong answer.",
   ],
   [
     "Which pools work?",
@@ -46,27 +47,26 @@ const FAQ: [string, React.ReactNode][] = [
   ["Is this financial advice?", "No. It is an educational replay of public market data. You are responsible for your own trading decisions."],
 ];
 
-function recordedReplay(preset: typeof DEMO_DEFAULT) {
-  const fx = DEMOS[preset.id];
-  const result = replay({
-    candles: fx.candles,
-    interval: INTERVAL,
-    trades: fx.trades.filter((t: { t: number }) => t.t >= fx.start),
-    tradesComplete: true,
-    stop: preset.stop,
-    entry: preset.entry,
-  }) as unknown as Result;
-  const href = `/app?demo=${preset.id}&stop=${preset.stop}&entry=${Number(preset.entry.toPrecision(6))}`;
-  return { fx, result, href };
+function MiniTrace({ candles, stop }: { candles: Candle[]; stop: number | null }) {
+  const low = Math.min(...candles.map(c => c[3]));
+  const high = Math.max(...candles.map(c => c[2]));
+  const y = (price: number) => 4 + 62 * (high - price) / (high - low || 1);
+  const duration = candles.at(-1)![0] - candles[0][0];
+  const path = candles.map(([t, , , , close], i) => {
+    const pen = i && candles[i - 1][0] + INTERVAL === t ? "L" : "M";
+    return `${pen}${(t - candles[0][0]) / duration * 180} ${y(close)}`;
+  }).join(" ");
+  return <svg aria-hidden="true" viewBox="0 0 180 70" fill="none">
+    <path d={path} stroke="var(--text)" strokeWidth="1.8" strokeLinejoin="round" />
+    {stop && <path d={`M0 ${y(stop)}H180`} stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />}
+  </svg>;
 }
 
 export default function Home() {
   const wick = recordedReplay(DEMO_DEFAULT);
-  const { result: r, href: demoHref } = wick;
   const gap = recordedReplay(DEMO_GAP);
-  const examples = [wick, gap].map(({ fx, result, href }) => {
-    const candles = fx.candles.map((c: { t: number; o: number; h: number; l: number; c: number; v: number }) => [c.t, c.o, c.h, c.l, c.c, c.v]) as Candle[];
-
+  const recordings = [wick, gap];
+  const examples = recordings.map(({ fx, result, href, candles }) => {
     return {
       token: fx.pool.name.split("/")[0].trim().toUpperCase(),
       href,
@@ -76,7 +76,7 @@ export default function Home() {
       sell: result.print?.price ?? null,
       size: result.print?.usd ?? null,
       gap: result.print?.gapBps ?? null,
-      plot: <ReplayChart candles={candles} stop={result.stop} entry={result.entry} printT={result.print?.t} printPrice={result.print?.price} variant="trace" />,
+      plot: <ReplayChart candles={candles} stop={result.stop} entry={result.entry} print={result.print} trigger={result.trigger} positionUsd={1000} variant="trace" />,
     };
   });
 
@@ -89,27 +89,31 @@ export default function Home() {
 
         <section className="section recorded-section" id="examples" aria-labelledby="recorded-title">
           <div className="wrap">
+            <p className="eyebrow">Recorded replays</p>
             <h2 id="recorded-title" data-reveal>One wick. One gap.</h2>
-            <p className="muted" data-reveal>Compare two recorded Solana pools. Each card opens the trades behind its verdict.</p>
             <div className="two-col recorded-grid">
-              <Link className="recorded-card" href={demoHref} data-reveal>
-                <div>
-                  <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
-                  <h3>FARTCOIN</h3>
-                  <p>The first sell was {bps(r.print?.gapBps)} below the stop. The window closed above the stop.</p>
-                  <p className="recorded-returns">Hypothetical returns · {pct(r.stoppedReturnPct)} at first sell · {pct(r.heldReturnPct)} held</p>
-                </div>
-                <span className="recorded-arrow" aria-hidden="true">↗</span>
-              </Link>
-              <Link className="recorded-card" href={gap.href} data-reveal>
-                <div>
-                  <span className={`badge ${gap.result.verdict}`}>{gap.result.verdict.replace(/_/g, " ")}</span>
-                  <h3>Chadmas</h3>
-                  <p>The first sell was already {bps(gap.result.print?.gapBps)} below the stop.</p>
-                  <p className="recorded-returns">Hypothetical returns · {pct(gap.result.stoppedReturnPct)} at first sell · {pct(gap.result.heldReturnPct)} held</p>
-                </div>
-                <span className="recorded-arrow" aria-hidden="true">↗</span>
-              </Link>
+              {examples.map(({ token, href, stop, verdict, gap, time }, i) => {
+                const { result, candles } = recordings[i];
+                return (
+                  <Link className="recorded-card" href={href} key={token}>
+                    <div className="ticket-head">
+                      <span className={`badge ${verdict}`}>{verdict.replace(/_/g, " ")}</span>
+                      <span className="num">{new Date(time * 1000).toISOString().slice(0, 10)}</span>
+                      <span className="recorded-arrow" aria-hidden="true">↗</span>
+                    </div>
+                    <div className="ticket-body">
+                      <div>
+                        <h3>{token}</h3>
+                        <strong className="num">{bps(gap)} below stop</strong>
+                      </div>
+                      <MiniTrace candles={candles} stop={stop} />
+                    </div>
+                    <p>The window closed {result.closedBelowAtEnd ? "at or below" : "above"} the stop.</p>
+                    <p className="recorded-returns"><span>Hypothetical returns</span> <b>{pct(result.stoppedReturnPct)}</b> at first sell <b>{pct(result.heldReturnPct)}</b> held</p>
+                    {coverageNote(result, { short: true }) ? <p className="recorded-coverage">{coverageNote(result, { short: true })}</p> : null}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -118,8 +122,8 @@ export default function Home() {
           <div className="wrap stack">
             <div className="study-section-head" data-reveal>
               <div>
-                <p className="eyebrow">{study.pools}-pool study</p>
-                <h2 id="home-study-title">{study.pools} Solana pools. {study.recoveryRate} median recovery.</h2>
+                <p className="eyebrow">Pool study</p>
+                <h2 id="home-study-title">How often did prices recover?</h2>
                 <p className="muted study-lead">
                   Across {studyStats.totalWindows.toLocaleString("en-US")} overlapping 24-hour windows of 15-minute CoinGecko candles
                   (10 days ending Dec 10, 2026), the median pool touched a 10% stop in <strong>{study.touchRate}</strong> of windows—and in the{" "}
@@ -146,6 +150,7 @@ export default function Home() {
 
         <section id="how" className="section">
           <div className="wrap">
+            <p className="eyebrow">Method</p>
             <h2 data-reveal>How it works</h2>
             <div className="steps">
               <div data-reveal>

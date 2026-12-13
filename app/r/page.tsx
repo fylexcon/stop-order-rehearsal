@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Header, Footer, PoweredBy } from "../components/site";
+import { Count } from "../components/motion";
 import { ReplayChart } from "../components/chart";
 import { SolscanLinks } from "../components/solscan-links";
 import { price, bps, pct, usd, utc } from "../components/format";
@@ -76,24 +77,26 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
           </div>
         ) : (
           <div className="card stack">
-            <div className="verdict">
-              <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
-              <div>
-                <h1 style={{ margin: 0, fontSize: 26 }}>{explainVerdict(r, { positionUsd })}</h1>
-                <div className="hint">
-                  {out.body.pool?.name} · window from {utc(r.window?.from ?? out.body.input.start)} · {out.body.source.kind === "replay" ? "recorded replay" : "live data"}
-                </div>
-                <SolscanLinks pool={out.body.pool?.address} mint={out.body.mint} tx={r.print?.tx} verified={isVerified(out.body)} />
+            <header className="share-header">
+              <p className="eyebrow">Shared rehearsal</p>
+              <div className="share-title">
+                <strong>{out.body.pool?.name}</strong>
+                <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
               </div>
-            </div>
-            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} print={r.print} trigger={r.trigger} />
+              <div className="hint">
+                {utc(r.window?.from ?? out.body.input.start)} · {out.body.source.kind === "replay" ? "Recorded replay" : "Live data"} · 15m candles in USD
+              </div>
+              <h1>{explainVerdict(r, { positionUsd })}</h1>
+              <SolscanLinks pool={out.body.pool?.address} mint={out.body.mint} tx={r.print?.tx} verified={isVerified(out.body)} />
+            </header>
+            <ReplayChart candles={out.body.candles as Candle[]} stop={r.stop} entry={r.entry} print={r.print} trigger={r.trigger} positionUsd={positionUsd} />
             <div className="metrics">
               <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
               <div className="metric"><div className="k">Window close</div><div className="v">{price(r.window?.close)}</div></div>
               <div className="metric"><div className="k">First sell ≤ stop</div><div className="v">{r.print?.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print?.price)}</div></div>
               <div className="metric">
                 <div className="k">Gap below stop</div>
-                <div className="v">{gapText(r)}</div>
+                <div className="v"><Count value={gapText(r)} /></div>
                 {shortfall ? <div className="hint">{shortfall}</div> : null}
               </div>
               <div className="metric"><div className="k">Sell volume ≤ stop</div><div className="v">{usd(r.depth?.sellUsd)}</div></div>

@@ -5,6 +5,7 @@
 // a responsive candle inspector with pointer, tap/drag, and keyboard arrow navigation.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
+import { Playback } from "./playback";
 import { price, bps, usd } from "./format";
 import {
   buildChartGeometry,
@@ -157,13 +158,23 @@ export function ReplayChart({
 
   if (!candles.length) return <p className="notice">No candles were returned for this window. Try another time or a recorded replay.</p>;
 
+  const start = candles[0][0];
+  const end = candles[candles.length - 1][0] + interval;
+  const event = effectivePrintT ?? (triggerStart == null ? null : triggerStart + interval / 2);
+  const amount = shortfallText(print?.gapBps, positionUsd);
+  const measure = print?.gapBps != null && !effectivePrintTie
+    ? `${bps(print.gapBps)} below stop${amount ? " · " + amount : ""}`
+    : null;
+  const play = { start, end, event, interval, measure };
+  const seriesId = `series-${uid}`;
+
   // Draw completed observations only. A blank interval has no trade-derived price.
   if (variant === "trace") {
-    const W = Math.min(chartWidth, 580);
-    const H = compact ? 186 : 252;
+    const W = chartWidth;
+    const H = compact ? 206 : 244;
     const padL = 8;
-    const padR = compact ? 78 : 94;
-    const padT = 12;
+    const padR = compact ? 72 : 86;
+    const padT = 26;
     const padB = 26;
     const values = candles.flatMap((c) => [c[2], c[3]]);
     if (stop) values.push(stop);
@@ -172,7 +183,7 @@ export function ReplayChart({
     let lo = Math.min(...values);
     let hi = Math.max(...values);
     const span = hi - lo || hi * 0.01 || 1;
-    lo -= span * 0.06;
+    lo -= span * 0.11;
     hi += span * 0.06;
     const t0 = candles[0][0];
     const t1 = candles[candles.length - 1][0] + interval;
@@ -188,7 +199,7 @@ export function ReplayChart({
       if (!prev || prev.time + interval !== time) {
         segments.push({start: end, end, time, path: `M${end} ${y(close)}`, close});
       } else {
-        prev.path += ` H${end} V${y(close)}`;
+        prev.path += ` L${end} ${y(close)}`;
         prev.end = end;
         prev.time = time;
         prev.close = close;
@@ -196,10 +207,12 @@ export function ReplayChart({
     }
     const entryY = entry ? y(entry) : 0;
     const stopY = stop ? y(stop) : 0;
-    const labelOffset = stop && entry && Math.abs(stopY - entryY) < 20 ? (20 - Math.abs(stopY - entryY)) / 2 : 0;
+    // The two lines in each rail label need space even on the tight Chadmas stop.
+    const labelOffset = stop && entry ? Math.max(0, 36 - Math.abs(stopY - entryY)) / 2 : 0;
 
     return (
-      <svg ref={svgRef} className="chart chart-trace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="15-minute closing prices, entry, stop and first sell">
+      <Playback {...play} measure={null}>
+      <svg ref={svgRef} className="chart chart-trace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`15-minute closes, entry ${price(entry)}, stop ${price(stop)}, trigger wick and first sell ${price(effectivePrintPrice)}`}>
         {[0.2, 0.4, 0.6, 0.8].map((fraction) => {
           const level = padT + (H - padT - padB) * fraction;
           return <line key={fraction} x1={padL} x2={W - padR} y1={level} y2={level} stroke="var(--border)" />;
@@ -207,29 +220,36 @@ export function ReplayChart({
         {ticks.map((t, k) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={padT} y2={H - padB} stroke="var(--border)" strokeWidth="1" />
-            <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize={compact ? 11 : 14} textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"} fontFamily="var(--mono)">
+            <text x={x(t)} y={H - 8} fill="var(--muted)" fontSize={compact ? 11 : 12} textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"} fontFamily="var(--mono)">
               {hhmm(t)}
             </text>
           </g>
         ))}
         <defs>
+          <pattern id={gapPatternId} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="var(--text)" strokeOpacity=".16" />
+          </pattern>
           <clipPath id={clipId}>
-            <rect className="trace-clip" x="0" y="0" width={W} height={H} />
+            <rect className="trace-clip" x={padL} y="0" width={W - padR - padL} height={H} />
           </clipPath>
+          <g id={seriesId}>
+            {segments.map(({start, end, path, close}) => (
+              <g key={start}>
+                <path d={`${path} V${H - padB} H${start} Z`} fill={`url(#${gapPatternId})`} />
+                <path d={path} fill="none" stroke="var(--text)" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                <circle cx={end} cy={y(close)} r={3} fill="var(--text)" />
+              </g>
+            ))}
+          </g>
         </defs>
-        <g className="price-close-trace" clipPath={`url(#${clipId})`}>
-          {segments.map(({start, end, path, close}) => (
-            <g key={start}>
-              <path d={`${path} V${H - padB} H${start} Z`} fill="var(--trace-fill)" />
-              <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              <circle cx={end} cy={y(close)} r={3} fill="var(--accent)" />
-            </g>
-          ))}
-        </g>
+        <rect x={padL} y={stopY} width={W - padL - padR} height={H - padB - stopY} fill="var(--accent)" opacity=".07" />
+        <use href={`#${seriesId}`} opacity=".2" />
+        <use href={`#${seriesId}`} clipPath={`url(#${clipId})`} />
         {entry ? (
           <g className="chart-entry">
             <line x1={padL} x2={W - padR} y1={y(entry)} y2={y(entry)} stroke="var(--entry)" strokeDasharray="4 4" />
-            <text x={W - padR + 6} y={entryY + 5 - labelOffset} fill="var(--entry)" fontSize={compact ? 11 : 14} fontFamily="var(--mono)">
+            <text x={W - padR + 6} y={entryY - 5 - labelOffset} fill="var(--entry)" fontSize="10" fontWeight="700">ENTRY</text>
+            <text x={W - padR + 6} y={entryY + 9 - labelOffset} fill="var(--entry)" fontSize={compact ? 11 : 12} fontFamily="var(--mono)">
               {fmt(entry)}
             </text>
           </g>
@@ -237,22 +257,31 @@ export function ReplayChart({
         {stop ? (
           <g className="chart-stop">
             <line x1={padL} x2={W - padR} y1={y(stop)} y2={y(stop)} stroke="var(--accent)" strokeWidth="1.5" />
-            <text x={W - padR + 6} y={stopY + 5 + labelOffset} fill="var(--accent)" fontSize={compact ? 11 : 14} fontFamily="var(--mono)">
+            <text x={W - padR + 6} y={stopY - 5 + labelOffset} fill="var(--accent)" fontSize="10" fontWeight="700">STOP</text>
+            <text x={W - padR + 6} y={stopY + 9 + labelOffset} fill="var(--accent)" fontSize={compact ? 11 : 12} fontFamily="var(--mono)">
               {fmt(stop)}
             </text>
           </g>
         ) : null}
         {effectivePrintT && effectivePrintPrice ? (
           <g className="chart-first-sell">
+            {trigger && <line className="chart-wick" x1={x(trigger.candleStart + interval / 2)} x2={x(trigger.candleStart + interval / 2)} y1={y(trigger.candleOpen)} y2={y(trigger.candleLow)} stroke="var(--accent)" strokeWidth="2.5" />}
+            <g className="sell-caption">
+              <text x={x(effectivePrintT)} y={14} textAnchor="middle" fontSize={compact ? 11 : 12} fontWeight="bold" fontFamily="var(--mono)" fill="var(--accent)">
+                {compact ? "SELL" : "FIRST SELL"} {hhmm(effectivePrintT)}
+              </text>
+              <path d={`M${x(effectivePrintT) - 4} 18h8l-4 5Z`} fill="var(--accent)" />
+            </g>
             <line className="chart-sell-guide" x1={x(effectivePrintT)} x2={x(effectivePrintT)} y1={padT} y2={H - padB} stroke="var(--accent)" strokeOpacity=".35" strokeDasharray="3 5" />
             <circle className="chart-sell-ring" cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="5" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
             <g className="chart-sell-dot">
-              <circle cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="5" fill="none" stroke="var(--text)" strokeWidth="2" />
-              <circle cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="1.5" fill="var(--text)" />
+              <circle cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="6" fill="var(--accent)" stroke="var(--surface)" strokeWidth="1.5" />
+              <circle cx={x(effectivePrintT)} cy={y(effectivePrintPrice)} r="2" fill="var(--surface)" />
             </g>
           </g>
         ) : null}
       </svg>
+      </Playback>
     );
   }
 
@@ -570,6 +599,11 @@ export function ReplayChart({
         </pattern>
       </defs>
 
+      <defs>
+        <clipPath id={clipId}>
+          <rect className="trace-clip" x={padL} y="0" width={plotRight - padL} height={H} />
+        </clipPath>
+      </defs>
       {/* Horizontal price gridlines */}
       {priceTicks.map((pt, idx) => (
         <line
@@ -660,7 +694,7 @@ export function ReplayChart({
       ) : null}
 
       {/* Observed candlesticks */}
-      <g className="chart-candles" style={{ "--n": candles.length } as React.CSSProperties}>
+      <defs><g id={seriesId} className="chart-candles">
         {candles.map(([t, o, h, l, c], k) => {
           const up = c >= o;
           const col = up ? "var(--up)" : "var(--down)";
@@ -673,7 +707,6 @@ export function ReplayChart({
             <g
               key={t}
               className={isInspected ? "chart-candle chart-candle-active" : "chart-candle"}
-              style={{ "--i": k } as React.CSSProperties}
             >
               <line x1={cx} x2={cx} y1={y(h)} y2={y(l)} stroke={col} strokeWidth={isInspected ? 1.6 : 1.1} />
               <rect
@@ -689,7 +722,9 @@ export function ReplayChart({
             </g>
           );
         })}
-      </g>
+      </g></defs>
+      <use href={`#${seriesId}`} opacity=".23" />
+      <use href={`#${seriesId}`} clipPath={`url(#${clipId})`} />
 
       {/* Entry overlay line */}
       {entry != null && Number.isFinite(entry) && entry > 0 ? (
@@ -914,7 +949,7 @@ export function ReplayChart({
     </svg>
   );
 
-  if (!interactive) return svg;
+  if (!interactive) return <Playback {...play}>{svg}</Playback>;
 
   const displayCandle = displayView.kind === "candle" ? displayView.candle : null;
   const displayRelation = displayCandle ? describeCandleRelation(displayCandle, { stop, triggerStart }) : null;
@@ -990,6 +1025,7 @@ export function ReplayChart({
         </div>
       </div>
 
+      <Playback {...play}>
       <div
         ref={stageRef}
         className="chart-stage"
@@ -1012,6 +1048,7 @@ export function ReplayChart({
         {svg}
       </div>
 
+      </Playback>
       <p id={helpId} className="sr-only">
         Use arrow keys to step through observed candles. Home and End select the first and last.
         {triggerIdx >= 0 && " T selects the trigger candle."} Escape resets the inspector.

@@ -4,6 +4,7 @@ import { startTransition, useCallback, useEffect, useRef, useState, ViewTransiti
 import { VERDICTS, explainVerdict, parsePositionUsd, shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { SolscanLinks } from "./solscan-links";
+import { Count } from "./motion";
 import { ReplayChart } from "./chart";
 import { ExitQuote } from "./exit-quote";
 import { toLocalInput, fromLocalInput } from "@/lib/time.mjs";
@@ -70,21 +71,27 @@ const SOURCE_ERRORS: Record<string, string> = {
   no_cursor_metadata: "CoinGecko's trade feed did not confirm it was complete.",
 };
 
-export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
+export function Rehearsal({ initial, response, demos, example }: { initial: Query; example: React.ReactNode; response?: Payload; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
-  const [q, setQ] = useState<Query>(initial);
+  const loaded = response?.result ? response : null;
+  const [q, setQ] = useState<Query>(() => loaded?.input
+    ? { ...initial, start: String(loaded.input.start), hours: String(loaded.input.hours) }
+    : initial);
   const [size, setSize] = useState<string>(initial.size ?? "100");
-  const [shareBase, setShareBase] = useState<Record<string, string> | null>(null);
+  const [shareBase, setShareBase] = useState<Record<string, string> | null>(() => {
+    const base = { ...initial };
+    delete base.size;
+    return loaded ? shareQuery(base, loaded) : null;
+  });
   const [mode, setMode] = useState<"price" | "pct">(initial.stopPct ? "pct" : "price");
   const edited = useRef(new Set<keyof Query>());
   const pending = useRef<AbortController | null>(null);
-  const [data, setData] = useState<Payload | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(hasQuery);
+  const [data, setData] = useState<Payload | null>(loaded);
+  const [error, setError] = useState<string | null>(response?.error ? SOURCE_ERRORS[response.error] ?? response.error : null);
+  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
-  const hasResult = useRef(false);
-  const [swapped, setSwapped] = useState(false);
+  // Crossfade successive results when the browser supports view transitions.
+  const hasResult = useRef(!!loaded);
   const [runSeq, setRunSeq] = useState(0);
 
   const sizeRef = useRef(size);
@@ -111,7 +118,6 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       } else {
         const show = () => {
           setData(j);
-          setSwapped(hasResult.current);
           setRunSeq((n) => n + 1);
         };
         if (hasResult.current) startTransition(show);
@@ -140,11 +146,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
     }
   }, []);
 
-  useEffect(() => {
-    if (hasQuery) run(initial);
-    return () => pending.current?.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => pending.current?.abort(), []);
 
   const positionUsd = parsePositionUsd(size);
 
@@ -292,7 +294,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   return (
     <>
       <div className="recorded-presets" role="group" aria-label="Replay mode">
-        <span>Replay mode</span>
+        <span className="mode-label">Replay mode</span>
         <div className="preset-buttons">
           <button className="btn" type="button" aria-pressed={!fixedWindow} onClick={() => fixedWindow && startCustom()}>
             Custom
@@ -300,7 +302,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           {demos.map((d) => (
             <button key={d.label} className="btn" type="button" onClick={() => loadDemo(d.query)} disabled={busy}
               aria-pressed={(data ? data.source.id : q.demo) === d.query.demo}>
-              {d.label}
+              <span className="preset-long">{d.label}</span><span className="preset-short">{d.label.split(" · ")[0]}</span>
             </button>
           ))}
         </div>
@@ -310,9 +312,11 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           <div className="sr-only" role="status" aria-atomic="true">
             {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}${printShortfall ? `, ${printShortfall}` : ""}.` : ""}
           </div>
+          {loaded && <noscript><a className="btn" href={`/r?${new URLSearchParams(initial)}`}>This replay</a></noscript>}
           {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
           {!data && (
-            <div className="card replay-empty">
+            <div className="stack starter">
+            <div className="replay-empty">
               <div className="replay-intro">
                 <strong>{busy ? "Replaying the selected window…" : "Replay a Solana pool’s trades"}</strong>
                 <span>Enter a mint or pool to find the first sell at or below your stop and see where the window closed.</span>
@@ -328,10 +332,15 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 </noscript>
               </div>
             </div>
+            {!busy && <div className="sample card stack">
+              {example}
+              <button className="btn" type="button" onClick={() => loadDemo(demos[0].query)}>Inspect the recorded trades ↗</button>
+            </div>}
+            </div>
           )}
           {data && r ? (
             <ViewTransition key={`${r.window?.from}-${r.stop}-${data.pool?.address}`} enter="swap-in" exit="swap-out" default="none">
-            <div className="stack" data-swap={swapped ? "" : undefined}>
+            <div className="stack">
               <div className="card stack replay-result-chart">
                 <div className="result-caption">
                   <div>
@@ -348,7 +357,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <dl className="chart-headline" aria-label="Key replay outcome">
                     <div className="chart-headline-item chart-headline-gap">
                       <dt>Gap below stop</dt>
-                      <dd className={`num tone-${r.verdict}`}>{headlineGap.value}</dd>
+                      <dd className={`num tone-${r.verdict}`}><Count value={headlineGap.value} /></dd>
                       <span className="chart-headline-sub">{headlineGap.sub}</span>
                     </div>
                     <div className="chart-headline-item chart-headline-sell">
