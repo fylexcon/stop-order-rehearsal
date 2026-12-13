@@ -163,7 +163,7 @@ export function ReplayChart({
   const event = effectivePrintT ?? (triggerStart == null ? null : triggerStart + interval / 2);
   const amount = shortfallText(print?.gapBps, positionUsd);
   const measure = print?.gapBps != null && !effectivePrintTie
-    ? `${bps(print.gapBps)} below stop${amount ? " ? " + amount : ""}`
+    ? `${bps(print.gapBps)} below stop${amount ? " · " + amount : ""}`
     : null;
   const play = { start, end, event, interval, measure };
   const seriesId = `series-${uid}`;
@@ -210,7 +210,7 @@ export function ReplayChart({
     const labelOffset = stop && entry && Math.abs(stopY - entryY) < 20 ? (20 - Math.abs(stopY - entryY)) / 2 : 0;
 
     return (
-      <Playback {...play}>
+      <Playback {...play} measure={null}>
       <svg ref={svgRef} className="chart chart-trace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`15-minute closes, entry ${price(entry)}, stop ${price(stop)}, trigger wick and first sell ${price(effectivePrintPrice)}`}>
         {[0.2, 0.4, 0.6, 0.8].map((fraction) => {
           const level = padT + (H - padT - padB) * fraction;

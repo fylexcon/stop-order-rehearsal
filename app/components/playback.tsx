@@ -57,6 +57,10 @@ export function Playback({ children, start, end, event, interval, measure }: Pro
     animate(".gap-measure", [
       { transform: "translateY(-4px)", opacity: .55 }, { transform: "translateY(0)", opacity: 1 }
     ], 380 * speed, hit + 400 * speed);
+    const bracket = node.closest("figure")?.querySelector("[data-measure]");
+    if (bracket) animations.push(bracket.animate([
+      { transform: "translateY(-4px)", opacity: .65 }, { transform: "none", opacity: 1 }
+    ], { delay: hit + 400 * speed, duration: 410 * speed, fill: "both" }));
     const began = performance.now();
     let frame = 0;
     const finish = () => {
