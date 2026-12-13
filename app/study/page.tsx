@@ -1,3 +1,4 @@
+import { Count } from "../components/motion";
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Link from "next/link";
@@ -47,17 +48,17 @@ export default function StudyPage() {
             <div className="metrics study-summary-metrics">
               <div className="metric">
                 <div className="k">Median touch rate ({study.pools} pools)</div>
-                <div className="v">{study.touchRate}</div>
+                <div className="v"><Count value={study.touchRate} /></div>
                 <div className="hint">Spread {fmtPct(studyStats.touch.min, 1)}–{fmtPct(studyStats.touch.max, 1)}</div>
               </div>
               <div className="metric">
                 <div className="k">Median recovery ({study.touchedPools} touched pools)</div>
-                <div className="v">{study.recoveryRate}</div>
+                <div className="v"><Count value={study.recoveryRate} /></div>
                 <div className="hint">Spread {fmtPct(studyStats.recovery.min, 1)}–{fmtPct(studyStats.recovery.max, 1)}</div>
               </div>
               <div className="metric">
                 <div className="k">Total 24h windows checked</div>
-                <div className="v">{studyStats.totalWindows.toLocaleString("en-US")}</div>
+                <div className="v"><Count value={studyStats.totalWindows.toLocaleString("en-US")} /></div>
                 <div className="hint">{studyStats.totalTouches.toLocaleString("en-US")} touches · {studyStats.totalRecoveries.toLocaleString("en-US")} closed above</div>
               </div>
               <div className="metric">

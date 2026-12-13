@@ -70,20 +70,23 @@ const SOURCE_ERRORS: Record<string, string> = {
   no_cursor_metadata: "CoinGecko's trade feed did not confirm it was complete.",
 };
 
-export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
+export function Rehearsal({ initial, response, demos }: { initial: Query; response?: Payload; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
-  const [q, setQ] = useState<Query>(initial);
+  const loaded = response?.result ? response : null;
+  const [q, setQ] = useState<Query>(() => loaded?.input
+    ? { ...initial, start: String(loaded.input.start), hours: String(loaded.input.hours) }
+    : initial);
   const [size, setSize] = useState<string>(initial.size ?? "100");
-  const [shareBase, setShareBase] = useState<Record<string, string> | null>(null);
+  const [shareBase, setShareBase] = useState<Record<string, string> | null>(() => loaded ? shareQuery(initial, loaded) : null);
   const [mode, setMode] = useState<"price" | "pct">(initial.stopPct ? "pct" : "price");
   const edited = useRef(new Set<keyof Query>());
   const pending = useRef<AbortController | null>(null);
-  const [data, setData] = useState<Payload | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(hasQuery);
+  const [data, setData] = useState<Payload | null>(loaded);
+  const [error, setError] = useState<string | null>(response?.error ? SOURCE_ERRORS[response.error] ?? response.error : null);
+  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   // After the first result, a new result crossfades in (a view transition) instead of re-running the card entrance.
-  const hasResult = useRef(false);
+  const hasResult = useRef(!!loaded);
   const [swapped, setSwapped] = useState(false);
   const [runSeq, setRunSeq] = useState(0);
 
@@ -140,11 +143,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
     }
   }, []);
 
-  useEffect(() => {
-    if (hasQuery) run(initial);
-    return () => pending.current?.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => pending.current?.abort(), []);
 
   const positionUsd = parsePositionUsd(size);
 
@@ -310,6 +309,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
           <div className="sr-only" role="status" aria-atomic="true">
             {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}${printShortfall ? `, ${printShortfall}` : ""}.` : ""}
           </div>
+          {loaded && <noscript><a className="btn" href={`/r?${new URLSearchParams(initial)}`}>This replay</a></noscript>}
           {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
           {!data && (
             <div className="card replay-empty">

@@ -18,14 +18,13 @@ export const metadata: Metadata = {
 };
 
 import "./globals.css";
-import { Motion } from "./components/motion";
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable}>
       <body>
         {children}
-        <Motion />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Count } from "./motion";
+import { useMemo, useState, useRef } from "react";
 import { layoutStripDots } from "@/lib/study.mjs";
 
 export type StudyRow = {
@@ -39,7 +40,7 @@ export type StudyStats = {
   recovery: RateSummary;
 };
 
-const W = 460;
+const W = 370;
 const H = 120;
 const PAD_L = 16;
 const PAD_R = 16;
@@ -66,10 +67,13 @@ export function StudyStrip({
   study: StudyHeadline;
   stats: StudyStats;
 }) {
+  const strips = useRef<HTMLDivElement>(null);
+  const [tabStop, setTabStop] = useState(0);
+  const [focused, setFocused] = useState<string | null>(null);
   const [hoveredPool, setHoveredPool] = useState<string | null>(null);
   const [pinnedPool, setPinnedPool] = useState<string | null>(null);
 
-  const activePool = hoveredPool ?? pinnedPool;
+  const activePool = hoveredPool ?? focused ?? pinnedPool;
   const activeRow = useMemo(
     () => (activePool ? rows.find((r) => r.pool === activePool) ?? null : null),
     [rows, activePool],
@@ -128,7 +132,7 @@ export function StudyStrip({
     const medX = scaleX(summary.median, maxValue);
     const q1X = scaleX(summary.q1, maxValue);
     const q3X = scaleX(summary.q3, maxValue);
-    const pillW = 104;
+    const pillW = 130;
     const pillX = Math.max(PAD_L, Math.min(W - PAD_R - pillW, medX - pillW / 2));
 
     return (
@@ -139,7 +143,7 @@ export function StudyStrip({
             <span className="hint">{subtitle}</span>
           </div>
           <div className="study-strip-stat">
-            <strong className="num" style={{ color: accentVar }}>{medianLabel}</strong>
+            <strong className="num" style={{ color: accentVar }}><Count value={medianLabel} /></strong>
             <span className="hint">median</span>
           </div>
         </div>
@@ -164,7 +168,7 @@ export function StudyStrip({
                   x={tx}
                   y={112}
                   fill="var(--muted)"
-                  fontSize="10.5"
+                  fontSize="14"
                   fontFamily="var(--mono)"
                   textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}
                 >
@@ -180,9 +184,9 @@ export function StudyStrip({
           <rect x={pillX} y={4} width={pillW} height={18} rx={9} fill={accentVar} />
           <text
             x={pillX + pillW / 2}
-            y={16.5}
+            y={17.5}
             fill="var(--accent-ink)"
-            fontSize="10"
+            fontSize="14"
             fontWeight="650"
             fontFamily="var(--mono)"
             textAnchor="middle"
@@ -190,7 +194,8 @@ export function StudyStrip({
             Median {medianLabel}
           </text>
           {/* Per-pool dots */}
-          {dots.map((d) => {
+          {dots.map((d, i) => {
+            const index = i + (dots === touchDots ? 0 : touchDots.length);
             const isActive = activePool === d.id;
             const isDimmed = activePool != null && !isActive;
             const untouched = d.row.touches === 0;
@@ -202,17 +207,24 @@ export function StudyStrip({
               <g
                 key={d.id}
                 className="study-dot"
-                tabIndex={0}
+                style={{ "--delay": `${d.x}ms` } as React.CSSProperties}
+                tabIndex={tabStop === index ? 0 : -1}
                 role="button"
                 aria-label={label}
                 aria-pressed={pinnedPool === d.id}
                 onMouseEnter={() => setHoveredPool(d.id)}
                 onMouseLeave={() => setHoveredPool((cur) => (cur === d.id ? null : cur))}
-                onFocus={() => setHoveredPool(d.id)}
-                onBlur={() => setHoveredPool((cur) => (cur === d.id ? null : cur))}
-                onClick={() => togglePin(d.id)}
+                onFocus={() => { setTabStop(index); setHoveredPool(null); setFocused(d.id); }}
+                onBlur={() => setFocused(null)}
+                onClick={(e) => { e.currentTarget.focus(); togglePin(d.id); }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
+                  const dots = strips.current?.querySelectorAll<SVGGElement>(".study-dot");
+                  if (dots && ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(e.key)) {
+                    e.preventDefault();
+                    const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+                    const next = e.key === "Home" ? 0 : e.key === "End" ? dots.length - 1 : (index + delta + dots.length) % dots.length;
+                    dots[next].focus();
+                  } else if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     togglePin(d.id);
                   } else if (e.key === "Escape") {
@@ -245,7 +257,7 @@ export function StudyStrip({
 
   return (
     <div className="study-strip-wrap stack">
-      <div className="study-strips">
+      <div className="study-strips" ref={strips}>
         {renderStrip({
           title: `Windows touching a 10% stop · ${study.pools} pools`,
           subtitle: `Spread ${fmtPct(stats.touch.min)}–${fmtPct(stats.touch.max)} (${stats.untouchedPools} pools at 0%)`,
@@ -270,7 +282,7 @@ export function StudyStrip({
         })}
       </div>
 
-      <div className="study-inspector" role="status" aria-live="polite">
+      <div className="study-inspector">
         {activeRow ? (
           <div className="study-inspector-active">
             <strong>{activeRow.name}</strong>
@@ -290,7 +302,7 @@ export function StudyStrip({
           </div>
         ) : (
           <div className="study-inspector-idle">
-            <span>Each dot is one pool. Hover, tap or focus a dot to highlight the same pool across both strips.</span>
+            <span>Each dot is one pool. Hover, tap or use the arrow keys to compare a pool across both strips.</span>
             <span className="study-strip-legend">
               <span><i className="study-swatch-iqr" />Middle 50%</span>
               <span><i className="study-swatch-zero" />0% touch ({stats.untouchedPools})</span>

@@ -3,7 +3,9 @@ import { ViewTransition } from "react";
 import Link from "next/link";
 import { Header, Footer } from "../components/site";
 import { Rehearsal, type Query } from "../components/rehearsal";
-import { DEMO_PRESETS } from "@/lib/api-replay.mjs";
+import { headers } from "next/headers";
+import { clientIp } from "@/lib/ratelimit.mjs";
+import { DEMO_PRESETS, runQuery } from "@/lib/api-replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { study } from "@/lib/study.mjs";
 import { RULES } from "@/lib/replay.mjs";
@@ -17,6 +19,9 @@ export const metadata: Metadata = {
 export default async function AppPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query: Query = pickQuery(await searchParams);
   const initial = query.demo ? query : { ...customSettings(query), ...query };
+  const result = initial.demo || initial.mint || initial.pool
+    ? await runQuery(initial, { ip: clientIp({ headers: await headers() }) })
+    : null;
   return (
     <>
       <Header workspace />
@@ -49,7 +54,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             </div>
           </dl>
         </details>
-        <Rehearsal initial={initial} demos={DEMO_PRESETS} />
+        <Rehearsal initial={initial} response={result?.body} demos={DEMO_PRESETS} />
         <section id="study" className="card stack stop-study" aria-labelledby="study-title">
           <div className="result-caption">
             <div>
