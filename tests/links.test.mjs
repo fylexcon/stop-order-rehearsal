@@ -134,6 +134,15 @@ test("the share page shows a price and return range for recorded tied sells", as
   assert.doesNotMatch(html, /https:\/\/solscan\.io\/tx\/|Transaction and pool checked on Solana/);
 });
 
+test("share pages include dollar shortfall alongside basis points when size is given", async () => {
+  const wick = await (await fetch(`${BASE}/r?demo=fartcoin-2026-11-20&stop=0.07284&size=1000`)).text();
+  assert.match(wick, /39\.4 bps/);
+  assert.match(wick, /\$3\.94 on \$1,000/);
+  const gap = await (await fetch(`${BASE}/r?demo=chadmas-gap-2026-12-08&stop=0.000264058&size=1000`)).text();
+  assert.match(gap, /415\.8 bps/);
+  assert.match(gap, /\$41\.58 on \$1,000/);
+});
+
 test("a rate-limited live OG request serves an uncached fallback image", async () => {
   const q = "mint=9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump&stop=0.07&start=1795176000";
   let res;

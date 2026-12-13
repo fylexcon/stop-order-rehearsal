@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useCallback, useEffect, useRef, useState, ViewTransition } from "react";
-import { VERDICTS, explainVerdict } from "@/lib/replay.mjs";
+import { VERDICTS, explainVerdict, parsePositionUsd, shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
 import { customSettings } from "@/lib/settings.mjs";
 import { SolscanLinks } from "./solscan-links";
 import { ReplayChart } from "./chart";
@@ -60,6 +60,7 @@ export type Query = {
   start?: string;
   hours?: string;
   demo?: string;
+  size?: string;
 };
 
 const SOURCE_ERRORS: Record<string, string> = {
@@ -72,6 +73,8 @@ const SOURCE_ERRORS: Record<string, string> = {
 export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: string; query: Query }[] }) {
   const hasQuery = Boolean(initial.mint || initial.pool || initial.demo);
   const [q, setQ] = useState<Query>(initial);
+  const [size, setSize] = useState<string>(initial.size ?? "100");
+  const [shareBase, setShareBase] = useState<Record<string, string> | null>(null);
   const [mode, setMode] = useState<"price" | "pct">(initial.stopPct ? "pct" : "price");
   const edited = useRef(new Set<keyof Query>());
   const pending = useRef<AbortController | null>(null);
@@ -84,6 +87,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   const [swapped, setSwapped] = useState(false);
   const [runSeq, setRunSeq] = useState(0);
 
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+
   const run = useCallback(async (query: Query) => {
     pending.current?.abort();
     const controller = new AbortController();
@@ -91,8 +97,9 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
     setBusy(true);
     setCopied(false);
     setError(null);
-    const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== "") as [string, string][]);
-    let shareParams = params;
+    const replayEntries = Object.entries(query).filter(([k, v]) => k !== "size" && v != null && v !== "") as [string, string][];
+    const params = new URLSearchParams(replayEntries);
+    let nextShareBase: Record<string, string> = Object.fromEntries(params);
     try {
       const res = await fetch(`/api/replay?${params}`, { signal: controller.signal });
       const j = await res.json();
@@ -100,6 +107,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       if (!res.ok || !j.result) {
         setError(SOURCE_ERRORS[j.error] ?? j.error ?? `Request failed (${res.status}).`);
         setData(null);
+        setShareBase(null);
       } else {
         const show = () => {
           setData(j);
@@ -111,17 +119,21 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
         hasResult.current = true;
         // Show what was actually replayed: the normalized start, and the pool a mint resolved
         // to. The pool goes into the URL so a share link can't switch pools later.
-        shareParams = new URLSearchParams(shareQuery(Object.fromEntries(params), j));
+        nextShareBase = shareQuery(Object.fromEntries(params), j);
+        setShareBase(nextShareBase);
         setQ((p) => ({
           ...p,
           start: j.input?.start ? String(j.input.start) : p.start,
           hours: String(j.input?.hours ?? p.hours ?? "24"),
         }));
       }
-      window.history.replaceState(null, "", `/app?${shareParams}`);
+      const urlParams = new URLSearchParams(nextShareBase);
+      if (parsePositionUsd(sizeRef.current) != null) urlParams.set("size", sizeRef.current.trim());
+      window.history.replaceState(null, "", `/app?${urlParams}`);
     } catch {
       if (controller.signal.aborted) return;
       setData(null);
+      setShareBase(null);
       setError("Could not load trades. Try again or select a recorded replay.");
     } finally {
       if (!controller.signal.aborted) setBusy(false);
@@ -134,11 +146,27 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const positionUsd = parsePositionUsd(size);
+
+  const shareQueryString = shareBase
+    ? new URLSearchParams({
+        ...shareBase,
+        ...(positionUsd != null ? { size: size.trim() } : {}),
+      }).toString()
+    : "";
+  const shareHref = shareQueryString ? `/r?${shareQueryString}` : "/r";
+
+  useEffect(() => {
+    if (!shareBase) return;
+    window.history.replaceState(null, "", shareQueryString ? `/app?${shareQueryString}` : "/app");
+  }, [shareBase, shareQueryString]);
+
   const startCustom = (address?: Pick<Query, "mint" | "pool">) => {
     // A late demo response must not restore its window after the user switches pools.
     pending.current?.abort();
     setBusy(false);
     setData(null);
+    setShareBase(null);
     setError(null);
     const next: Query = customSettings({
       entry: edited.current.has("entry") ? q.entry : undefined,
@@ -176,7 +204,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
 
   const share = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href.replace("/app?", "/r?"));
+      await navigator.clipboard.writeText(new URL(shareHref, window.location.origin).toString());
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -193,22 +221,38 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       ? `${runSeq}-${data.source.id ?? data.source.kind}-${data.pool?.address ?? ""}-${r.window?.from ?? ""}-${r.window?.to ?? ""}-${r.stop ?? ""}-${r.entry ?? ""}`
       : "";
 
+  const printShortfall = !r || positionUsd == null
+    ? null
+    : r.print?.tie
+      ? shortfallRangeText(r.print.tie.gapBpsMin, r.print.tie.gapBpsMax, positionUsd)
+      : r.print?.gapBps != null
+        ? shortfallText(r.print.gapBps, positionUsd)
+        : r.trigger
+          ? shortfallText(r.trigger.lowGapBps, positionUsd)
+          : null;
+
   const headlineGap = !r
     ? null
     : r.print?.tie
       ? {
           value: `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}`,
-          sub: `${r.print.tie.count} tied sells · range below stop`,
+          sub: printShortfall
+            ? `${printShortfall} shortfall · ${r.print.tie.count} tied sells`
+            : `${r.print.tie.count} tied sells · range below stop`,
         }
       : r.print?.gapBps != null
         ? {
             value: bps(r.print.gapBps),
-            sub: `below ${price(r.stop)} stop`,
+            sub: printShortfall
+              ? `${printShortfall} shortfall · below ${price(r.stop)} stop`
+              : `below ${price(r.stop)} stop`,
           }
         : r.trigger
           ? {
               value: `${bps(r.trigger.lowGapBps)} low`,
-              sub: "candle low vs stop · sell unconfirmed",
+              sub: printShortfall
+                ? `${printShortfall} · candle low vs stop · sell unconfirmed`
+                : "candle low vs stop · sell unconfirmed",
             }
           : r.verdict === "no_touch"
             ? {
@@ -261,7 +305,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
       <div className={`app-grid${!data && !busy ? " custom-start" : ""}`}>
         <section className="stack replay-results" aria-label="Replay results" aria-busy={busy}>
           <div className="sr-only" role="status" aria-atomic="true">
-            {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}.` : ""}
+            {busy ? "Loading replay" : r ? `${data?.pool?.name ?? "Replay"}. ${r.verdict.replace(/_/g, " ")}. Gap below stop ${headlineGap?.value}${printShortfall ? `, ${printShortfall} shortfall` : ""}.` : ""}
           </div>
           {busy && data ? <div className="notice">Updating replay. Previous results are shown below.</div> : null}
           {!data && (
@@ -323,6 +367,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   print={r.print}
                   trigger={r.trigger}
                   verdict={r.verdict}
+                  positionUsd={positionUsd}
                   interactive
                   resetKey={chartResetKey}
                 />
@@ -340,7 +385,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                   <span className="chart-legend-hint">Tap, drag or use ←/→ to inspect</span>
                 </div>
                 <p className="result-explanation">
-                  {explainVerdict(r)}
+                  {explainVerdict(r, { positionUsd })}
                 </p>
               </div>
 
@@ -359,7 +404,11 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                     k="First sell ≤ stop"
                     v={r.print ? (r.print.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print.price)) : "—"}
                   />
-                  <Metric k="Gap below stop" v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"} />
+                  <Metric
+                    k="Gap below stop"
+                    v={r.print ? (r.print.tie ? `${bps(r.print.tie.gapBpsMin)}–${bps(r.print.tie.gapBpsMax)}` : bps(r.print.gapBps)) : "—"}
+                    sub={r.print && printShortfall ? `${printShortfall} shortfall` : null}
+                  />
                   <Metric
                     k="Sell volume ≤ stop from the trigger slot or second"
                     v={r.depth ? `${usd(r.depth.sellUsd)} · ${r.depth.sellCount} sells${r.depth.unknownUsd ? ` (+${r.depth.unknownUsd} unsized)` : ""}` : "—"}
@@ -369,6 +418,11 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 {r.print?.tie ? (
                   <div className="notice">
                     {r.print.tie.count} sells could have come first. CoinGecko&apos;s data leaves their order unresolved, so these metrics show the range.
+                  </div>
+                ) : null}
+                {r.print && printShortfall ? (
+                  <div className="hint">
+                    Dollar shortfall multiplies the observed basis-point gap by your entered position value at the stop — arithmetic on the observed print, not a guaranteed fill.
                   </div>
                 ) : null}
                 {r.buysAtOrBelow ? (
@@ -422,7 +476,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
                 <button className="btn" type="button" onClick={share}>
                   {copied ? "Link copied" : "Copy share link"}
                 </button>
-                <a className="btn" href={typeof window !== "undefined" ? window.location.search.replace(/^/, "/r") : "/r"}>
+                <a className="btn" href={shareHref}>
                   Open share page
                 </a>
               </div>
@@ -430,7 +484,7 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
             </ViewTransition>
           ) : null}
           {data && r && data.mint && r.stop != null && r.stop > 0 ? (
-            <ExitQuote key={runSeq} mint={data.mint} stop={r.stop} />
+            <ExitQuote key={runSeq} mint={data.mint} stop={r.stop} size={size} onSizeChange={setSize} />
           ) : null}
         </section>
 
@@ -494,6 +548,19 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
               </select>
             </label>
           </div>
+          <label className="field">
+            Position size at stop, USD (optional)
+            <input
+              type="number"
+              min="0"
+              step="any"
+              inputMode="decimal"
+              value={size}
+              onChange={(e) => setSize(e.target.value)}
+              placeholder="e.g. 1000"
+            />
+            <span className="hint">Shows the dollar shortfall alongside basis points and sets today’s live quote size.</span>
+          </label>
           {error && <div role="alert" className="notice error">{error}</div>}
           <button className="btn primary" disabled={busy} type="submit">
             {busy ? "Replaying…" : "Replay this stop"}
@@ -504,11 +571,12 @@ export function Rehearsal({ initial, demos }: { initial: Query; demos: { label: 
   );
 }
 
-function Metric({ k, v }: { k: string; v: string }) {
+function Metric({ k, v, sub }: { k: string; v: string; sub?: string | null }) {
   return (
     <div className="metric">
       <div className="k">{k}</div>
       <div className="v">{v}</div>
+      {sub ? <div className="hint">{sub}</div> : null}
     </div>
   );
 }

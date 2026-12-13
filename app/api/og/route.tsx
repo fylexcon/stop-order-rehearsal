@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { Logo } from "../../components/site";
 import { runQuery } from "@/lib/api-replay.mjs";
-import { price as fmt, verdictReason } from "@/lib/replay.mjs";
+import { price as fmt, parsePositionUsd, shortfallRangeText, shortfallText, verdictReason } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
 import { clientIp } from "@/lib/ratelimit.mjs";
 import { isVerified, SOLANA_BADGE } from "@/lib/share.mjs";
@@ -36,10 +36,16 @@ export async function GET(request: Request) {
         pool = `${out.body.pool?.name ?? "Pool"} · ${new Date(from * 1000).toISOString().slice(0, 10)}`;
         const tie = r.print?.tie;
         const gap = tie ? `${tie.gapBpsMin.toFixed(1)}–${tie.gapBpsMax.toFixed(1)}` : r.print?.gapBps?.toFixed(1);
+        const positionUsd = parsePositionUsd(q.size);
+        const sf = positionUsd != null && r.print
+          ? tie
+            ? shortfallRangeText(tie.gapBpsMin, tie.gapBpsMax, positionUsd)
+            : shortfallText(r.print.gapBps, positionUsd)
+          : null;
         const sell = tie ? `${fmt(tie.priceMin)}–${fmt(tie.priceMax)}` : fmt(r.print?.price);
         lines = [
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
-          r.print ? `First sell at or below stop: ${sell} (${gap} bps below)` : "First sell at or below the stop unavailable",
+          r.print ? `First sell at or below stop: ${sell} (${gap} bps${sf ? `, ${sf}` : ""} below)` : "First sell at or below the stop unavailable",
         ];
         verified = isVerified(out.body);
         cacheControl = "public, max-age=3600";

@@ -6,7 +6,7 @@ export function siteUrl(): string {
   return explicit ? explicit.replace(/\/$/, "") : CANONICAL_URL;
 }
 
-export const SHARE_KEYS = ["mint", "pool", "stop", "stopPct", "entry", "start", "hours", "demo"] as const;
+export const SHARE_KEYS = ["mint", "pool", "stop", "stopPct", "entry", "start", "hours", "demo", "size"] as const;
 
 export function pickQuery(sp: Record<string, string | string[] | undefined>): Record<string, string> {
   const out: Record<string, string> = {};

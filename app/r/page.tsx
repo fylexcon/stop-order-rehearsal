@@ -9,7 +9,7 @@ import { price, bps, pct, usd, utc } from "../components/format";
 import type { Candle, Result } from "../components/rehearsal";
 import { runQuery } from "@/lib/api-replay.mjs";
 import { clientIp } from "@/lib/ratelimit.mjs";
-import { explainVerdict } from "@/lib/replay.mjs";
+import { explainVerdict, parsePositionUsd, shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
 import { isVerified } from "@/lib/share.mjs";
 import { pickQuery } from "../site-url";
 
@@ -17,6 +17,12 @@ import { pickQuery } from "../site-url";
 function gapText(r: Result) {
   const tie = r.print?.tie;
   return tie ? `${bps(tie.gapBpsMin)}–${bps(tie.gapBpsMax)}` : bps(r.print?.gapBps);
+}
+
+function gapShortfall(r: Result, positionUsd: number | null) {
+  if (positionUsd == null || !r.print) return null;
+  const tie = r.print.tie;
+  return tie ? shortfallRangeText(tie.gapBpsMin, tie.gapBpsMax, positionUsd) : shortfallText(r.print.gapBps, positionUsd);
 }
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -54,6 +60,8 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
   const qs = new URLSearchParams(q).toString();
   const out = await loadReplay(qs);
   const r: Result | undefined = out.body?.result;
+  const positionUsd = parsePositionUsd(q.size);
+  const shortfall = r ? gapShortfall(r, positionUsd) : null;
   return (
     <>
       <Header />
@@ -71,7 +79,7 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
             <div className="verdict">
               <span className={`badge ${r.verdict}`}>{r.verdict.replace(/_/g, " ")}</span>
               <div>
-                <h1 style={{ margin: 0, fontSize: 26 }}>{explainVerdict(r)}</h1>
+                <h1 style={{ margin: 0, fontSize: 26 }}>{explainVerdict(r, { positionUsd })}</h1>
                 <div className="hint">
                   {out.body.pool?.name} · window from {utc(r.window?.from ?? out.body.input.start)} · {out.body.source.kind === "replay" ? "recorded replay" : "live data"}
                 </div>
@@ -83,7 +91,11 @@ export default async function SharePage({ searchParams }: { searchParams: SP }) 
               <div className="metric"><div className="k">Stop</div><div className="v">{price(r.stop)}</div></div>
               <div className="metric"><div className="k">Window close</div><div className="v">{price(r.window?.close)}</div></div>
               <div className="metric"><div className="k">First sell ≤ stop</div><div className="v">{r.print?.tie ? `${price(r.print.tie.priceMin)}–${price(r.print.tie.priceMax)}` : price(r.print?.price)}</div></div>
-              <div className="metric"><div className="k">Gap below stop</div><div className="v">{gapText(r)}</div></div>
+              <div className="metric">
+                <div className="k">Gap below stop</div>
+                <div className="v">{gapText(r)}</div>
+                {shortfall ? <div className="hint">{shortfall} shortfall</div> : null}
+              </div>
               <div className="metric"><div className="k">Sell volume ≤ stop</div><div className="v">{usd(r.depth?.sellUsd)}</div></div>
               <div className="metric"><div className="k">Hypothetical: stopped vs held</div><div className="v">{r.stoppedReturnRange ? `${pct(r.stoppedReturnRange[0])} to ${pct(r.stoppedReturnRange[1])}` : pct(r.stoppedReturnPct)} / {pct(r.heldReturnPct)}</div></div>
             </div>

@@ -4,6 +4,7 @@
 // Draws entry, stop, first-sell marker/range, missing-candle gaps, and (when interactive)
 // a responsive candle inspector with pointer, tap/drag, and keyboard arrow navigation.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { shortfallRangeText, shortfallText } from "@/lib/replay.mjs";
 import { price, bps, usd } from "./format";
 import {
   buildChartGeometry,
@@ -72,6 +73,7 @@ export function ReplayChart({
   print,
   trigger,
   verdict,
+  positionUsd = null,
   interval = 900,
   variant = "candles",
   interactive = false,
@@ -85,6 +87,7 @@ export function ReplayChart({
   print?: ChartPrintRef | null;
   trigger?: ChartTriggerRef | null;
   verdict?: string;
+  positionUsd?: number | null;
   interval?: number;
   variant?: "candles" | "trace";
   interactive?: boolean;
@@ -487,22 +490,27 @@ export function ReplayChart({
     const onTrigger = displayView.kind === "candle" && triggerIdx >= 0 && displayView.index === triggerIdx;
     if (onTrigger) {
       if (effectivePrintTie && effectivePrintT != null) {
-        return `First sell (${effectivePrintTie.count} tied): ${price(effectivePrintTie.priceMin)}–${price(effectivePrintTie.priceMax)} · ${bps(effectivePrintTie.gapBpsMin)}–${bps(effectivePrintTie.gapBpsMax)} below stop · ${formatUtcClock(effectivePrintT)}`;
+        const sf = shortfallRangeText(effectivePrintTie.gapBpsMin, effectivePrintTie.gapBpsMax, positionUsd);
+        const sfPart = sf ? ` (${sf})` : "";
+        return `First sell (${effectivePrintTie.count} tied): ${price(effectivePrintTie.priceMin)}–${price(effectivePrintTie.priceMax)} · ${bps(effectivePrintTie.gapBpsMin)}–${bps(effectivePrintTie.gapBpsMax)}${sfPart} below stop · ${formatUtcClock(effectivePrintT)}`;
       }
       if (effectivePrintPrice != null && effectivePrintT != null) {
         const sizePart = print?.usd != null ? ` · ${usd(print.usd)}` : "";
-        const gapPart = print?.gapBps != null ? ` (${bps(print.gapBps)} below stop)` : "";
+        const sf = print?.gapBps != null ? shortfallText(print.gapBps, positionUsd) : null;
+        const gapPart = print?.gapBps != null ? ` (${bps(print.gapBps)}${sf ? ` · ${sf}` : ""} below stop)` : "";
         return `First sell ≤ stop: ${price(effectivePrintPrice)}${gapPart} · ${formatUtcClock(effectivePrintT)}${sizePart}`;
       }
       if (trigger) {
-        return `First touch candle · Low ${price(trigger.candleLow)} (${bps(trigger.lowGapBps)} below stop) · First sell unconfirmed`;
+        const sf = shortfallText(trigger.lowGapBps, positionUsd);
+        return `First touch candle · Low ${price(trigger.candleLow)} (${bps(trigger.lowGapBps)}${sf ? ` · ${sf}` : ""} below stop) · First sell unconfirmed`;
       }
     }
     if (effectivePrintTie && effectivePrintT != null) {
       return `Replay first sell (${effectivePrintTie.count} tied): ${price(effectivePrintTie.priceMin)}–${price(effectivePrintTie.priceMax)} · ${formatUtcClock(effectivePrintT)}`;
     }
     if (effectivePrintPrice != null && effectivePrintT != null) {
-      const gapPart = print?.gapBps != null ? ` · ${bps(print.gapBps)} below stop` : "";
+      const sf = print?.gapBps != null ? shortfallText(print.gapBps, positionUsd) : null;
+      const gapPart = print?.gapBps != null ? ` · ${bps(print.gapBps)}${sf ? ` (${sf})` : ""} below stop` : "";
       return `Replay first sell: ${price(effectivePrintPrice)}${gapPart} · ${formatUtcClock(effectivePrintT)}`;
     }
     if (verdict === "no_touch" && stop != null) {
