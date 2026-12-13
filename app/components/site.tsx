@@ -48,7 +48,7 @@ export function Footer({ children }: { children?: React.ReactNode } = {}) {
       <div className="wrap">
         <div>
           <div>Stop Rehearsal: replay a stop-loss against a Solana pool&apos;s real trades.</div>
-          <div>Not financial advice. Read-only: no wallet, no orders, no custody.</div>
+          <div>Not financial advice. Read-only: no signing, no orders, no custody.</div>
         </div>
         <div style={{ display: "grid", gap: 4, textAlign: "right" }}>
           <PoweredBy />

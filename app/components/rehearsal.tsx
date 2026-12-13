@@ -321,7 +321,7 @@ export function Rehearsal({ initial, response, demos, example }: { initial: Quer
               <div className="replay-intro">
                 <strong>{busy ? "Replaying the selected window…" : "Replay a Solana pool’s trades"}</strong>
                 <span>Enter a mint or pool to find the first sell at or below your stop and see where the window closed.</span>
-                <span>Compare hypothetical returns from selling at that price and holding to the close. No wallet or orders.</span>
+                <span>Compare hypothetical returns from selling at that price and holding to the close. No signing or orders.</span>
                 <noscript>
                   JavaScript is required for custom replays. View recorded results here.
                   <div className="preset-buttons">

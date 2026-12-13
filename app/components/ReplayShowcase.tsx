@@ -60,7 +60,7 @@ export function ReplayShowcase({ examples }: { examples: Example[] }) {
                 </Link>
               </div>
               <div className="hero-attribution">
-                <span>Read-only · No wallet</span><PoweredBy />
+                <span>Read-only · No signing</span><PoweredBy />
               </div>
             </div>
           <figure className={`hero-chart ${styles.sheet}`}>

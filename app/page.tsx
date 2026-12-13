@@ -41,7 +41,7 @@ const FAQ: [string, React.ReactNode][] = [
   ],
   [
     "Do I need to connect a wallet?",
-    "No. Stop Rehearsal is read-only. It never asks for a wallet, never places orders, and never holds funds.",
+    "No. Every replay works without one. The optional Your wallet page can read your public address from Phantom, or you can paste any address, to list the tokens you hold. It never asks you to sign, never places orders, and never holds funds.",
   ],
   ["Is this financial advice?", "No. It is an educational replay of public market data. You are responsible for your own trading decisions."],
 ];
