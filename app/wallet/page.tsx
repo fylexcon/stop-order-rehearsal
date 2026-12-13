@@ -85,7 +85,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                     ))}
                   </div>
                   <p className="hint">
-                    Stops measured from each token’s open {hm(checked.map(r => risk[r.mint].from)[0])} UTC, CoinGecko 15-minute candles on its highest-reserve pool. A touch is a candle low at or below the stop; open a replay to see the first sell and whether it was a wick or a gap.
+                    Stops measured from each token’s first price after {hm(checked.map(r => risk[r.mint].from)[0])} UTC, CoinGecko 15-minute candles on its highest-reserve pool. A touch is a candle low at or below the stop; open a replay to see the first sell and whether it was a wick or a gap.
                   </p>
                 </div>
               ) : null}
@@ -113,6 +113,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
                             ))}
                             <span className="hint">
                               24h low {(((risk[r.mint].low - risk[r.mint].open) / risk[r.mint].open) * 100).toFixed(1)}% from open, now {(((risk[r.mint].last - risk[r.mint].open) / risk[r.mint].open) * 100).toFixed(1)}%
+                              {risk[r.mint].traded < 96 ? ` · traded in ${risk[r.mint].traded} of 96 quarter-hours` : ""}
                             </span>
                           </div>
                         ) : risk[r.mint]?.error ? (
