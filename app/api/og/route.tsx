@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { Logo } from "../../components/site";
 import { runQuery } from "@/lib/api-replay.mjs";
-import { price as fmt, parsePositionUsd, shortfallRangeText, shortfallText, verdictReason } from "@/lib/replay.mjs";
+import { coverageNote, price as fmt, parsePositionUsd, shortfallRangeText, shortfallText, verdictReason } from "@/lib/replay.mjs";
 import { pickQuery } from "../../site-url";
 import { clientIp } from "@/lib/ratelimit.mjs";
 import { isVerified, SOLANA_BADGE } from "@/lib/share.mjs";
@@ -46,6 +46,7 @@ export async function GET(request: Request) {
         lines = [
           `Stop ${fmt(r.stop)}${r.entry ? ` · entry ${fmt(r.entry)}` : ""}`,
           r.print ? `First sell at or below stop: ${sell} (${gap} bps below${sf ? ` · ${sf}` : ""})` : "First sell at or below the stop unavailable",
+          ...[coverageNote(r, { short: true })].filter((l): l is string => !!l),
         ];
         verified = isVerified(out.body);
         cacheControl = "public, max-age=3600";

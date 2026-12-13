@@ -29,7 +29,7 @@ for (const { i, c } of drops) {
     const k = i - back;
     if (k < 0) continue;
     const win = candles.filter((z) => z.t >= candles[k].t && z.t < candles[k].t + 12 * 3600);
-    const r = replay({ candles: win, interval: 900, trades: tr, tradesComplete: true, stop: best.stop });
+    const r = replay({ candles: win, interval: 900, trades: tr, tradesComplete: true, stop: best.stop, from: candles[k].t, to: candles[k].t + 12 * 3600 });
     console.log(JSON.stringify({ start: candles[k].t, hours: 12, stop: Number(best.stop.toPrecision(6)), gapPct: +(best.gap * 100).toFixed(1), verdict: r.verdict, reason: r.reason, printGap: r.print?.gapBps, trig: r.trigger?.candleStart === c.t }));
   }
 }
