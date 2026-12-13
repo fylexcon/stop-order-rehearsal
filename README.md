@@ -11,7 +11,9 @@ Website: [stoprehearsal.vercel.app](https://stoprehearsal.vercel.app) · **Power
 | Landing | App | Share page |
 |---|---|---|
 | [![Stop-order Rehearsal landing page](docs/images/landing.png)](https://stoprehearsal.vercel.app) | [![App replaying the FARTCOIN demo](docs/images/app.png)](https://stoprehearsal.vercel.app/app?demo=fartcoin-2026-11-20&stop=0.07284&entry=0.0809333) | [![Share page for the Chadmas gap-through replay](docs/images/share.png)](https://stoprehearsal.vercel.app/r?stop=0.000264058&entry=0.000269551&demo=chadmas-gap-2026-12-08) |
-| "Look below your stop." | FARTCOIN: first sell 39.4 bps below the stop, wick only | Chadmas: first sell 415.8 bps below the stop, gap through |
+| "Rehearse your stop." | FARTCOIN: first sell 39.4 bps below the stop, wick only | Chadmas: first sell 415.8 bps below the stop, gap through |
+
+<p align="center"><a href="https://stoprehearsal.vercel.app"><img src="docs/images/landing-phone.png" alt="Stop-order Rehearsal landing page at phone width" width="300"></a><br><sub>Landing page at phone width</sub></p>
 
 **Why it matters.** A chart low can show a touch without telling you where the first sell happened. We tested a 10% stop over 10 days of overlapping 24-hour windows on **18 Solana pools**. The median touch rate was **14.77%**. Among the 14 pools with a touch, the median share of touched windows that closed back above the stop was **42.55%**. These candle counts include recoveries after prolonged dips as well as brief wicks. Download the per-pool CSV from the replay workspace. Details in [`research/sprint-3-ideas.md`](research/sprint-3-ideas.md#measured-results-and-build-scope) ([data](research/data/s3-stops.json), [corrected WIF](research/data/s3-stops-wif.json), [script](research/scripts/s3-stops.py)).
 
