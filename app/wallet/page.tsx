@@ -26,6 +26,7 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   const out = valid ? await walletHoldings(address, { ip: clientIp({ headers: await headers() }) }) : null;
   const rows: Row[] = out?.status === 200 ? out.body.rows : [];
   const priced = rows.filter(r => r.usd != null);
+  const unpriced = rows.filter(r => r.usd == null);
   return (
     <>
       <Header />
@@ -64,32 +65,51 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
               <h2 id="holdings-title">
                 {priced.length} priced {priced.length === 1 ? "token" : "tokens"} on {short(address)}
               </h2>
-              <ul className="holdings">
-                {rows.map(r => {
-                  const label = r.symbol ? r.symbol.toUpperCase() : short(r.mint);
-                  return (
-                    <li key={r.mint} className="holding">
-                      <div className="holding-name">
-                        <strong>{label}</strong>
-                        <span className="hint">{r.name ?? short(r.mint)}</span>
-                      </div>
-                      <div className="holding-nums num">
-                        <span>{amountText(r.amount)}</span>
-                        <span className="muted">{r.usd != null ? usd(r.usd) : "no CoinGecko price"}</span>
-                        {r.price != null ? <span className="hint">{price(r.price)}</span> : null}
-                      </div>
-                      <div className="holding-actions">
-                        <Link className="btn" href={`/app?mint=${r.mint}&stopPct=10`}>Rehearse 10% stop</Link>
-                        <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=5`}>5%</Link>
-                        <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=20`}>20%</Link>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              {priced.length ? (
+                <ul className="holdings">
+                  {priced.map(r => {
+                    const label = r.symbol ? r.symbol.toUpperCase() : short(r.mint);
+                    return (
+                      <li key={r.mint} className="holding">
+                        <div className="holding-name">
+                          <strong>{label}</strong>
+                          {r.name && r.name.toUpperCase() !== label ? <span className="hint">{r.name}</span> : null}
+                        </div>
+                        <div className="holding-nums num">
+                          <span>{amountText(r.amount)}</span>
+                          <span className="muted">{usd(r.usd)}</span>
+                          {r.price != null ? <span className="hint">{price(r.price)}</span> : null}
+                        </div>
+                        <div className="holding-actions">
+                          <Link className="btn" href={`/app?mint=${r.mint}&stopPct=10`}>Rehearse 10% stop</Link>
+                          <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=5`}>5%</Link>
+                          <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=20`}>20%</Link>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="muted">CoinGecko has no price for any token on this address, so there is no pool to replay.</p>
+              )}
+              {unpriced.length ? (
+                <details className="wallet-unpriced">
+                  <summary>
+                    {unpriced.length} more {unpriced.length === 1 ? "token" : "tokens"} CoinGecko does not price
+                  </summary>
+                  <p className="hint">Often airdropped spam. Without a CoinGecko pool there are no trades to replay, so these have no rehearse button.</p>
+                  <ul className="wallet-unpriced-list">
+                    {unpriced.map(r => (
+                      <li key={r.mint} className="num">
+                        <span>{r.symbol ? r.symbol.toUpperCase() : short(r.mint)}</span>
+                        <span className="muted">{amountText(r.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
               <p className="hint">
-                Balances from Solana RPC (confirmed) at {new Date(out.body.fetchedAt).toISOString().slice(11, 16)} UTC. Prices from CoinGecko onchain data;
-                tokens CoinGecko does not price are listed last. Each replay uses the token’s highest-reserve pool on CoinGecko and a stop below the
+                Balances from Solana RPC (confirmed) at {new Date(out.body.fetchedAt).toISOString().slice(11, 16)} UTC. Prices from CoinGecko onchain data. Each replay uses the token’s highest-reserve pool on CoinGecko and a stop below the
                 window open, so it tests the stop distance, not your own entry.
               </p>
             </section>

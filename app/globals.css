@@ -638,3 +638,9 @@ h1 em { color: var(--accent); font: italic 1.12em/.82 Georgia, "Times New Roman"
   .ladder-row { grid-template-columns: 46px minmax(0, 1fr) auto; }
   .ladder-bar { display: none; }
 }
+
+/* Wallet: tokens without a CoinGecko price */
+.wallet-unpriced { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+.wallet-unpriced summary { cursor: pointer; font-weight: 600; }
+.wallet-unpriced-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; max-width: 420px; }
+.wallet-unpriced-list li { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; overflow-wrap: anywhere; }
