@@ -19,6 +19,7 @@ export function Header({ workspace = false }: { workspace?: boolean }) {
         </Link>
         <nav className="nav" aria-label="Main">
           <Link href="/#examples" className="nav-wide">Examples</Link>
+          <Link href="/wallet" className="nav-wide">Your wallet</Link>
           <Link href="/study" className="nav-wide">Study</Link>
           <Link href="/#how" className="nav-wide">How it works</Link>
           <Link href="/#faq">FAQ</Link>

@@ -59,6 +59,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             </div>
           </dl>
         </details>
+        <p className="wallet-cta"><Link className="text-link" href="/wallet">Rehearse the tokens you hold <span aria-hidden="true">→</span></Link></p>
         <Rehearsal key={JSON.stringify(query)} initial={initial} response={result?.body} demos={DEMO_PRESETS} example={<Sample />} />
         <section id="study" className="card stack stop-study" aria-labelledby="study-title">
           <div className="result-caption">

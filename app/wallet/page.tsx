@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { headers } from "next/headers";
+import { Header, Footer, PoweredBy } from "../components/site";
+import { ConnectWallet } from "../components/wallet-connect";
+import { price, usd } from "../components/format";
+import { clientIp } from "@/lib/ratelimit.mjs";
+import { BASE58 } from "@/lib/coingecko.mjs";
+import { walletHoldings } from "@/lib/wallet.mjs";
+
+export const metadata: Metadata = {
+  title: "Rehearse the tokens you hold · Stop Rehearsal",
+  description: "Paste a Solana address and replay a stop on each token it holds.",
+  robots: { index: false },
+};
+
+type Row = { mint: string; amount: number; symbol: string | null; name: string | null; price: number | null; usd: number | null };
+
+const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
+const amountText = (n: number) => n.toLocaleString("en-US", { maximumSignificantDigits: 6 });
+
+export default async function WalletPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const raw = (await searchParams).address;
+  const address = typeof raw === "string" ? raw.trim() : "";
+  const valid = BASE58.test(address);
+  const out = valid ? await walletHoldings(address, { ip: clientIp({ headers: await headers() }) }) : null;
+  const rows: Row[] = out?.status === 200 ? out.body.rows : [];
+  const priced = rows.filter(r => r.usd != null);
+  return (
+    <>
+      <Header />
+      <main className="wrap wallet-page" id="main">
+        <header className="workspace-heading">
+          <div>
+            <p className="eyebrow">Your holdings</p>
+            <h1>Rehearse what you <em>hold.</em></h1>
+          </div>
+          <PoweredBy />
+        </header>
+        <p className="muted wallet-lead">
+          Paste a Solana address. We read its public token balances from Solana RPC, price them with CoinGecko, and let you replay a stop on
+          each one against the last 24 hours of real trades. Read-only: nothing is signed, and the address is not stored.
+        </p>
+        <div className="card wallet-form">
+          <form action="/wallet" method="get" className="wallet-row">
+            <label className="field">
+              <span>Solana address</span>
+              <input name="address" defaultValue={address} placeholder="wallet address" spellCheck={false} autoComplete="off" required />
+            </label>
+            <button className="btn primary" type="submit">Show holdings</button>
+          </form>
+          <ConnectWallet />
+        </div>
+
+        {address && !valid ? <p className="wallet-error" role="alert">That does not look like a Solana address.</p> : null}
+        {out && out.status !== 200 ? <p className="wallet-error" role="alert">{out.body.error}</p> : null}
+        {out?.status === 200 && out.body.priceError ? <p className="hint" role="status">{out.body.priceError}</p> : null}
+
+        {out?.status === 200 ? (
+          rows.length === 0 ? (
+            <p className="muted">No fungible token balances on {short(address)}.</p>
+          ) : (
+            <section className="wallet-holdings" aria-labelledby="holdings-title">
+              <h2 id="holdings-title">
+                {priced.length} priced {priced.length === 1 ? "token" : "tokens"} on {short(address)}
+              </h2>
+              <ul className="holdings">
+                {rows.map(r => {
+                  const label = r.symbol ? r.symbol.toUpperCase() : short(r.mint);
+                  return (
+                    <li key={r.mint} className="holding">
+                      <div className="holding-name">
+                        <strong>{label}</strong>
+                        <span className="hint">{r.name ?? short(r.mint)}</span>
+                      </div>
+                      <div className="holding-nums num">
+                        <span>{amountText(r.amount)}</span>
+                        <span className="muted">{r.usd != null ? usd(r.usd) : "no CoinGecko price"}</span>
+                        {r.price != null ? <span className="hint">{price(r.price)}</span> : null}
+                      </div>
+                      <div className="holding-actions">
+                        <Link className="btn" href={`/app?mint=${r.mint}&stopPct=10`}>Rehearse 10% stop</Link>
+                        <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=5`}>5%</Link>
+                        <Link className="text-link" href={`/app?mint=${r.mint}&stopPct=20`}>20%</Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="hint">
+                Balances from Solana RPC (confirmed) at {new Date(out.body.fetchedAt).toISOString().slice(11, 16)} UTC. Prices from CoinGecko onchain data;
+                tokens CoinGecko does not price are listed last. Each replay uses the token’s highest-reserve pool on CoinGecko and a stop below the
+                window open, so it tests the stop distance, not your own entry.
+              </p>
+            </section>
+          )
+        ) : null}
+      </main>
+      <Footer />
+    </>
+  );
+}
